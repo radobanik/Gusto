@@ -1,6 +1,6 @@
 package gusto.view;
 
-import gusto.QuitAction;
+import gusto.actions.QuitAction;
 import gusto.view.panels.*;
 
 import javax.swing.*;
@@ -50,6 +50,7 @@ public class MainWindow {
     }
 
     public void show() {
+        frame.setSize(500, 500);
         frame.setVisible(true);
     }
 }
