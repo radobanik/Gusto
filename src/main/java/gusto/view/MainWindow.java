@@ -1,5 +1,8 @@
 package gusto.view;
 
+import gusto.QuitAction;
+import gusto.view.panels.*;
+
 import javax.swing.*;
 
 public class MainWindow {
@@ -8,17 +11,42 @@ public class MainWindow {
      */
     public final MainJFrame frame;
 
+    public Action quitAction;
     /* Place for Actions */
+
 
     public MainWindow() {
         frame = createMainFrame();
+
+        quitAction = new QuitAction();
+
+        frame.setJMenuBar(createMenuBar());
         frame.pack();
     }
 
     private MainJFrame createMainFrame() {
-        var frame = new MainJFrame();
+        var frame = new MainJFrame("CookBook");
+
+        var tabs = new JTabbedPane();
+        tabs.add("Recipes", new RecipePanel());
+        tabs.add("Ingredients", new IngredientPanel());
+        tabs.add("Categories", new CategoryPanel());
+        tabs.add("Units", new UnitPanel());
+        tabs.add("Statistics", new StatisticsPanel());
+        frame.add(tabs);
+
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         return frame;
+    }
+
+    private JMenuBar createMenuBar() {
+        var menuBar = new JMenuBar();
+        var fileMenu = new JMenu("File");
+        fileMenu.setMnemonic('F');
+        fileMenu.add(quitAction);
+
+        menuBar.add(fileMenu);
+        return menuBar;
     }
 
     public void show() {
