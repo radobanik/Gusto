@@ -4,13 +4,11 @@ import gusto.DAL.database.H2DbContext;
 import gusto.DAL.entity.Category;
 import gusto.DAL.entity.Ingredient;
 import gusto.DAL.entity.Unit;
+import gusto.DAL.entity.enums.BaseUnit;
 import gusto.DAL.repository.CategoryRepositoryImpl;
 import gusto.DAL.repository.IngredientRepositoryImpl;
 import gusto.DAL.repository.UnitRepositoryImpl;
 
-/**
- * The entry point of the application.
- */
 public class Main {
 
     private Main() {
@@ -21,25 +19,43 @@ public class Main {
         // TODO: Replace with your code
         System.out.println("Hello World!");
 
-
+        // Initialize the database, stays in Main
         H2DbContext.initializeDatabase();
 
+        // Example usage of repositories
+        // In controllers, repositories will be used for data access (all CRUD operations and more, see the interfaces)
         var unitRepo = new UnitRepositoryImpl();
         var categoryRepo = new CategoryRepositoryImpl();
         var ingredientRepo = new IngredientRepositoryImpl();
 
+        // Use a debugger to inspect the database contents at each step
+
+        // Fetch and display all units, categories, and ingredients from the database
         var allUnits = unitRepo.getAll();
         var allCategories = categoryRepo.getAll();
         var allIngredients = ingredientRepo.getAll();
 
-        var newCategory = new Category("Dezert", "Grenn");
+        // Add a new unit to the database
+        var unit = new Unit("pohar", BaseUnit.GRAM, 250);
+        unitRepo.add(unit);
+
+        // Fetch and display all units again to check if the new unit was added
+        allUnits = unitRepo.getAll();
+
+        // Add a new category to the database
+        var newCategory = new Category("Dezert", "Green");
         categoryRepo.add(newCategory);
 
+        // Fetch and display all categories again to check if the new category was added
         allCategories = categoryRepo.getAll();
 
+        // Add a new ingredient to the database
         var ing = new Ingredient("maslo", 250, unitRepo.getById(1));
         ingredientRepo.add(ing);
 
+        // Fetch and display all ingredients again to check if the new ingredient was added
         allIngredients = ingredientRepo.getAll();
+
+        // Rerun the application to observe data persistence. Newly added records should remain in the database after each rerun.
     }
 }
