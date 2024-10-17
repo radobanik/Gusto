@@ -51,9 +51,8 @@ public class H2DbContext {
 
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(createTableSql);
-            System.out.println("Category table created successfully.");
         } catch (SQLException e) {
-            System.err.println("Error creating category table: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
@@ -68,10 +67,8 @@ public class H2DbContext {
 
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(createTableSql);
-            System.out.println("Ingredients table initialized successfully.");
         } catch (SQLException e) {
             e.printStackTrace();
-            System.err.println("Failed to initialize ingredients table.");
         }
     }
 
