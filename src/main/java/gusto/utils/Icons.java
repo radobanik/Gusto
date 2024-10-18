@@ -9,6 +9,9 @@ public final class Icons {
     public static final Icon ADD_ICON = createIcon("/add.png");
     public static final Icon EDIT_ICON = createIcon("/edit.png");
     public static final Icon DELETE_ICON = createIcon("/delete.png");
+
+    public static final Icon IMPORT_ICON = createIcon("/import.png");
+    public static final Icon EXPORT_ICON = createIcon("/export.png");
     public static final Icon QUIT_ICON = createIcon("/quit.png");
 
     private Icons() {
