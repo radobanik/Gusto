@@ -7,7 +7,7 @@ import java.awt.*;
 
 public class CategoryDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());
-    private final JTextField categoryName = new JTextField("Sample text");
+    private final JTextField categoryName = new JTextField();
     private final JPanel colorBox = new JPanel();
 
 
@@ -25,11 +25,11 @@ public class CategoryDialog extends EntityDialog {
     }
 
     public String getName() {
-        return categoryName.getName();
+        return categoryName.getText();
     }
 
     public void setName(String name) {
-        categoryName.setName(name);
+        categoryName.setText(name);
     }
 
     public Color getColor() {
