@@ -1,6 +1,7 @@
 package gusto.DAL.entity;
 
-import gusto.DAL.entity.enums.BaseUnit;
+
+import gusto.COMMON.enums.BaseUnit;
 
 public class Unit {
     private int id;

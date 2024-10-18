@@ -1,4 +1,4 @@
-package gusto.DAL.entity.enums;
+package gusto.COMMON.enums;
 
 public enum Nutrient {
     CALORIES("Calories"),

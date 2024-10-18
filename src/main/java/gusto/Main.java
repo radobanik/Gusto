@@ -1,10 +1,10 @@
 package gusto;
 
+import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.entity.Category;
 import gusto.DAL.entity.Ingredient;
 import gusto.DAL.entity.Unit;
-import gusto.DAL.entity.enums.BaseUnit;
 import gusto.DAL.repository.CategoryRepositoryImpl;
 import gusto.DAL.repository.IngredientRepositoryImpl;
 import gusto.DAL.repository.UnitRepositoryImpl;
