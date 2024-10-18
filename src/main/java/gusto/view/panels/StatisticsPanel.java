@@ -1,5 +1,7 @@
 package gusto.view.panels;
 
+import gusto.utils.utils;
+
 import javax.swing.*;
 import java.awt.*;
 import java.util.HashMap;
@@ -51,17 +53,6 @@ public class StatisticsPanel extends JPanel {
         var categoryScrollPanel = createCategoryStatisticsScrollPanel(categoryColorMap);
         this.add(categoryScrollPanel, BorderLayout.CENTER);
 
-//        SpringLayout sl = (SpringLayout) this.getLayout();
-//        sl.putConstraint(SpringLayout.NORTH, nameLabel, 0, SpringLayout.NORTH, this);
-//        sl.putConstraint(SpringLayout.WEST, nameLabel, 0, SpringLayout.WEST, this);
-//        sl.putConstraint(SpringLayout.EAST, nameLabel, 0, SpringLayout.EAST, this);
-//
-//        sl.putConstraint(SpringLayout.SOUTH, nameLabel, 0, SpringLayout.NORTH, categoryScrollPanel);
-//
-//        sl.putConstraint(SpringLayout.WEST, nameLabel, 0, SpringLayout.WEST, this);
-//        sl.putConstraint(SpringLayout.EAST, nameLabel, 0, SpringLayout.EAST, this);
-//        sl.putConstraint(SpringLayout.SOUTH, categoryScrollPanel, 0, SpringLayout.SOUTH, this);
-
 
     }
 
@@ -78,6 +69,7 @@ public class StatisticsPanel extends JPanel {
             label.setOpaque(true);
             label.setFont(new Font("Serif", Font.PLAIN, 20));
             label.setBackground(Color.decode(categoryColorMap.get(category)));
+            label.setForeground(utils.getGoodForegroundColor(Color.decode(categoryColorMap.get(category))));
             panel.add(label);
         }
         var scroll = new JScrollPane(panel, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
