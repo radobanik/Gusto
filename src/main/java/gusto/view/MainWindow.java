@@ -1,6 +1,8 @@
 package gusto.view;
 
+import gusto.actions.ExportAction;
 import gusto.actions.QuitAction;
+import gusto.actions.ImportAction;
 import gusto.view.panels.*;
 
 import javax.swing.*;
@@ -11,14 +13,18 @@ public class MainWindow {
      */
     public final MainJFrame frame;
 
-    public Action quitAction;
     /* Place for Actions */
+    public final Action quitAction;
+    public final Action importAction;
+    public final Action exportAction;
 
 
     public MainWindow() {
         frame = createMainFrame();
 
         quitAction = new QuitAction();
+        importAction = new ImportAction();
+        exportAction = new ExportAction();
 
         frame.setJMenuBar(createMenuBar());
         frame.pack();
@@ -43,7 +49,12 @@ public class MainWindow {
         var menuBar = new JMenuBar();
         var fileMenu = new JMenu("File");
         fileMenu.setMnemonic('F');
+
+        fileMenu.add(importAction);
+        fileMenu.add(exportAction);
+        fileMenu.addSeparator();
         fileMenu.add(quitAction);
+
 
         menuBar.add(fileMenu);
         return menuBar;
