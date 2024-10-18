@@ -4,9 +4,6 @@ import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
-
-import static javax.swing.JOptionPane.*;
-
 public class EntityDialog {
     private final JPanel mainPanel = new JPanel(new MigLayout("wrap 1"));
 
