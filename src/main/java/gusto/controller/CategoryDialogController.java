@@ -35,7 +35,6 @@ public class CategoryDialogController extends EntityDialogController<Category, C
                 ColorPickerController colorPicker = new ColorPickerController(dialog.getColor());
                 Optional<Color> result = colorPicker.showDialog(dialog.getMainPanel(), "Select color");
                 if (result.isPresent()) {
-                    category.setColor(utils.colorToHexConvertor(result.get()));
                     dialog.setColor(result.get());
                 }
             }
@@ -53,7 +52,15 @@ public class CategoryDialogController extends EntityDialogController<Category, C
         });
     }
 
+    @Override
     public Category getEntity() {
+        category.setName(dialog.getName());
+        category.setColor(utils.colorToHexConvertor(dialog.getColor()));
         return category;
+    }
+
+    @Override
+    public boolean validate() {
+        return !dialog.getName().isEmpty();
     }
 }

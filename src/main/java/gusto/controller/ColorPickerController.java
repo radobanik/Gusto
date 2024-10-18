@@ -13,7 +13,13 @@ public class ColorPickerController extends EntityDialogController<Color, ColorPi
         dialog.setColor(color);
     }
 
+    @Override
     public Color getEntity() {
         return dialog.getColor();
+    }
+
+    @Override
+    public boolean validate() {
+        return true;
     }
 }
