@@ -18,7 +18,7 @@ public class RecipePanel extends MainPanel {
             var filterFrame = new JFrame();
             filterFrame.setSize(200, 200);
 
-            var saveButton = new JButton("Save");
+            var saveButton = new JButton("Filter");
             saveButton.addActionListener(f -> {
                 // Set filter properties to RecipePanel
                 filterFrame.dispose();
