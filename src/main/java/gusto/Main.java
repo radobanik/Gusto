@@ -8,6 +8,16 @@ import gusto.DAL.entity.enums.BaseUnit;
 import gusto.DAL.repository.CategoryRepositoryImpl;
 import gusto.DAL.repository.IngredientRepositoryImpl;
 import gusto.DAL.repository.UnitRepositoryImpl;
+import gusto.controller.CategoryDialogController;
+import gusto.controller.IngredientDialogController;
+import gusto.model.UnitListModel;
+import gusto.view.dialogs.CategoryDialog;
+import gusto.view.dialogs.RecipeDialog;
+
+import javax.swing.*;
+import javax.swing.event.ListDataListener;
+import java.awt.*;
+import java.util.List;
 
 public class Main {
 
@@ -57,5 +67,18 @@ public class Main {
         allIngredients = ingredientRepo.getAll();
 
         // Rerun the application to observe data persistence. Newly added records should remain in the database after each rerun.
+
+        Frame frame = new Frame();
+        JPanel panel = new JPanel();
+        frame.add(panel);
+        Unit a = new Unit("A", BaseUnit.GRAM, 5);
+        Unit b = new Unit("B", BaseUnit.MILLILITER, 8.8);
+        UnitListModel unitModel = new UnitListModel(List.of(a, b));
+        ing.setUnit(a);
+        IngredientDialogController idg = new IngredientDialogController(ing, unitModel);
+        idg.showDialog(panel, "Ingredient");
+
+        // CategoryDialogController cdc = new CategoryDialogController(new Category("Cat", "#520f53a4"));
+        // cdc.showDialog(panel, "Category");
     }
 }
