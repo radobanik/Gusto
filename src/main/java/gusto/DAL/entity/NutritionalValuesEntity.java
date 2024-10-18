@@ -5,10 +5,10 @@ import gusto.COMMON.enums.Nutrient;
 import java.util.EnumMap;
 import java.util.Map;
 
-public class NutritionalValues {
+public class NutritionalValuesEntity {
     private final Map<Nutrient, Double> nutrientValues;
 
-    public NutritionalValues() {
+    public NutritionalValuesEntity() {
         nutrientValues = new EnumMap<>(Nutrient.class);
     }
 

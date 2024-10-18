@@ -1,8 +1,8 @@
 package gusto.DAL.repository;
 
 import gusto.DAL.database.H2DbContext;
-import gusto.DAL.entity.Ingredient;
-import gusto.DAL.entity.Unit;
+import gusto.DAL.entity.IngredientEntity;
+import gusto.DAL.entity.UnitEntity;
 import gusto.DAL.repository.interfaces.IngredientRepository;
 
 import java.sql.*;
@@ -16,7 +16,7 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public void add(Ingredient entity) {
+    public void add(IngredientEntity entity) {
         String insertSql = "INSERT INTO ingredients (name, quantity, unit_id) VALUES (?, ?, ?)";
 
         try (Connection conn = H2DbContext.getConnection();
@@ -31,7 +31,7 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public void update(Ingredient entity) {
+    public void update(IngredientEntity entity) {
         String updateSql = "UPDATE ingredients SET name = ?, quantity = ?, unit_id = ? WHERE id = ?";
 
         try (Connection conn = H2DbContext.getConnection();
@@ -60,9 +60,9 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public Ingredient getById(int id) {
+    public IngredientEntity getById(int id) {
         String selectSql = "SELECT * FROM ingredients WHERE id = ?";
-        Ingredient ingredient = null;
+        IngredientEntity ingredient = null;
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(selectSql)) {
@@ -78,9 +78,9 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public List<Ingredient> getAll() {
+    public List<IngredientEntity> getAll() {
         String query = "SELECT * FROM ingredients";
-        List<Ingredient> ingredients = new ArrayList<>();
+        List<IngredientEntity> ingredients = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              Statement stmt = conn.createStatement()) {
@@ -95,9 +95,9 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public List<Ingredient> getByName(String name) {
+    public List<IngredientEntity> getByName(String name) {
         String query = "SELECT * FROM ingredients WHERE name = ?";
-        List<Ingredient> ingredients = new ArrayList<>();
+        List<IngredientEntity> ingredients = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -113,9 +113,9 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public List<Ingredient> getByUnit(Unit unit) {
+    public List<IngredientEntity> getByUnit(UnitEntity unit) {
         String query = "SELECT * FROM ingredients WHERE unit_id = ?";
-        List<Ingredient> ingredients = new ArrayList<>();
+        List<IngredientEntity> ingredients = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -130,14 +130,14 @@ public class IngredientRepositoryImpl implements IngredientRepository {
         return ingredients;
     }
 
-    private Ingredient mapResultSetToIngredient(ResultSet rs) throws SQLException {
+    private IngredientEntity mapResultSetToIngredient(ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
         String name = rs.getString("name");
         double quantity = rs.getDouble("quantity");
 
         // Assuming UnitRepositoryImpl exists to fetch Unit data by ID
-        Unit unit = new UnitRepositoryImpl().getById(rs.getInt("unit_id"));
+        UnitEntity unit = new UnitRepositoryImpl().getById(rs.getInt("unit_id"));
 
-        return new Ingredient(id, name, quantity, unit);
+        return new IngredientEntity(id, name, quantity, unit);
     }
 }

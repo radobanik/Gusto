@@ -1,16 +1,16 @@
 package gusto.DAL.entity;
 
-public class Category {
+public class CategoryEntity {
     private int id;
     private String name;
     private String color;
 
-    public Category(String name, String color) {
+    public CategoryEntity(String name, String color) {
         this.name = name;
         this.color = color;
     }
 
-    public Category(int id, String name, String color) {
+    public CategoryEntity(int id, String name, String color) {
         this.id = id;
         this.name = name;
         this.color = color;
