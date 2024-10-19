@@ -3,6 +3,7 @@ package gusto.view.panels;
 import gusto.model.ModelType;
 
 import javax.swing.*;
+import java.awt.*;
 
 public class RecipePanel extends MainPanel {
 
@@ -15,16 +16,16 @@ public class RecipePanel extends MainPanel {
         var filterButton = new JButton("Filter recipes");
         filterButton.addActionListener(e -> {
             // Add JFrame call
-            var filterFrame = new JFrame();
-            filterFrame.setSize(200, 200);
+            var filterDialog = new JDialog(null, "Filter", Dialog.ModalityType.APPLICATION_MODAL);
+            filterDialog.setSize(200, 200);
 
             var saveButton = new JButton("Filter");
             saveButton.addActionListener(f -> {
                 // Set filter properties to RecipePanel
-                filterFrame.dispose();
+                filterDialog.dispose();
             });
-            filterFrame.add(saveButton);
-            filterFrame.setVisible(true);
+            filterDialog.add(saveButton);
+            filterDialog.setVisible(true);
         });
         toolBar.add(filterButton);
 
