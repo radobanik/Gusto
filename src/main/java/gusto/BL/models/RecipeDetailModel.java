@@ -9,7 +9,11 @@ public record RecipeDetailModel(
         String name,
         List<IngredientModel> ingredients,
         CategoryModel category,
-        String instructions
+        String instructions,
+        String description,
+        int portions,
+        int preparationTime
 ) implements IModel {
+
 }
 
