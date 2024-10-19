@@ -10,8 +10,9 @@ import gusto.utils.utils;
 import gusto.view.dialogs.RecipeDialog;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ItemEvent;
-import java.util.List;
+import java.util.Optional;
 
 public class RecipeDialogController extends EntityDialogController<Recipe, RecipeDialog> {
     private final Recipe recipe;
@@ -41,7 +42,7 @@ public class RecipeDialogController extends EntityDialogController<Recipe, Recip
 
     @Override
     public Recipe getEntity() {
-        return null;
+        return recipe;
     }
 
     @Override
@@ -52,7 +53,7 @@ public class RecipeDialogController extends EntityDialogController<Recipe, Recip
     public void changeColor(ItemEvent item) {
         System.out.println("Hey");
         Category category = (Category) item.getItem();
-        dialog.setColor(utils.hexToColorConvertor("#058c27a9"));
+        dialog.setColor(Color.BLUE);
     }
 
 }

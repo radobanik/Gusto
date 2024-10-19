@@ -38,6 +38,7 @@ public class CategoryDialog extends EntityDialog {
 
     public void setColor(Color color) {
         colorBox.setBackground(color);
+        colorBox.setForeground(color);
     }
 
     public JPanel getColorBoxComponent() {

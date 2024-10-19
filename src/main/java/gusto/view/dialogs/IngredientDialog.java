@@ -9,45 +9,39 @@ import java.awt.*;
 
 public class IngredientDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());
-    private final JTextField ingredientName = new JTextField();
-    private final JTextField ingredientQuantity = new JTextField();
-    private final JComboBox<Unit> unitsComboBox = new JComboBox<>();
+    private final JTextField name = new JTextField();
+    private final JSpinner nutritionValue = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
 
     public IngredientDialog() {
         setSize(new Dimension(300, 300));
 
         panel.add(new JLabel("Name:"), "grow");
-        panel.add(ingredientName, "grow, wmin 150lp, wrap");
+        panel.add(name, "grow, wmin 150lp, wrap");
 
-        panel.add(new JLabel("Quantity:"), "grow");
-        panel.add(ingredientQuantity, "grow, wmin 150lp");
-        panel.add(unitsComboBox, "grow, wmin 200lp");
-        unitsComboBox.setRenderer(new UnitComboBoxRenderer());
+        panel.add(new JLabel("Nutrition value:"), "grow");
+        panel.add(nutritionValue, "grow, wmin 150lp");
 
         add(panel);
     }
 
     public String getName() {
-        return ingredientName.getText();
+        return name.getText();
     }
 
     public void setName(String name) {
-        ingredientName.setText(name);
+
+        this.name.setText(name);
     }
 
-    public String getQuantity() {
-        return ingredientQuantity.getText();
+    public String getNutritionValue() {
+        return nutritionValue.getText();
     }
 
-    public void setQuantity(double quantity) {
-        ingredientQuantity.setText(Double.toString(quantity));
-    }
+    public void setNutritionValue(double quantity) {
+        nutritionValue.setText(Double.toString(quantity));
 
-    public void setIngredientQuantityWarning(boolean isWarning) {
-        ingredientQuantity.setBackground(isWarning ? Color.PINK : Color.WHITE);
-    }
+        JSpinner spinner = new JSpinner(new SpinnerNumberModel());
+        ((SpinnerNumberModel) spinner.getModel()).
 
-    public void setComboBox(ComboBoxModel<Unit> unitModel) {
-        unitsComboBox.setModel(unitModel);
     }
 }

@@ -4,16 +4,16 @@ import gusto.DAL.entity.Ingredient;
 import gusto.DAL.entity.Unit;
 import gusto.model.ComboBoxModelAdapter;
 
-import gusto.view.dialogs.IngredientDialog;
+import gusto.view.dialogs.RecipeIngredientDialog;
 
 import javax.swing.*;
 
-public class IngredientDialogController extends EntityDialogController<Ingredient, IngredientDialog> {
+public class RecipeIngredientDialogController extends EntityDialogController<Ingredient, RecipeIngredientDialog> {
     private final Ingredient ingredient;
     private final ComboBoxModel<Unit> unitModel;
 
-    public IngredientDialogController(Ingredient ingredient, ListModel<Unit> unitModel) {
-        super(new IngredientDialog());
+    public RecipeIngredientDialogController(Ingredient ingredient, ListModel<Unit> unitModel) {
+        super(new RecipeIngredientDialog());
         this.ingredient = ingredient;
         this.unitModel = new ComboBoxModelAdapter<>(unitModel);
         setViewValues();
