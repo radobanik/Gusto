@@ -2,6 +2,7 @@ package gusto.DAL.repository;
 
 import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.database.H2DbContext;
+import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entity.UnitEntity;
 
 import gusto.DAL.repository.interfaces.UnitRepository;
@@ -12,13 +13,16 @@ import java.util.List;
 
 public class UnitRepositoryImpl implements UnitRepository {
 
-    public UnitRepositoryImpl() {
+    private final DbContext dbContext;
+
+    public UnitRepositoryImpl(DbContext dbContext) {
+        this.dbContext = dbContext;
     }
 
     @Override
     public void add(UnitEntity unit) {
         String insertSql = "INSERT INTO units (name, base_unit, quantity_base_unit) VALUES (?, ?, ?)";
-        try (Connection conn = H2DbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(insertSql)) {
+        try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(insertSql)) {
             stmt.setString(1, unit.getName());
             stmt.setString(2, unit.getBaseUnit().toString());
             stmt.setDouble(3, unit.getQuantityBaseUnit());
@@ -31,7 +35,7 @@ public class UnitRepositoryImpl implements UnitRepository {
     @Override
     public void update(UnitEntity unit) {
         String updateSql = "UPDATE units SET name = ?, base_unit = ?, quantity_base_unit = ? WHERE id = ?";
-        try (Connection conn = H2DbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(updateSql)) {
+        try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(updateSql)) {
             stmt.setString(1, unit.getName());
             stmt.setString(2, unit.getBaseUnit().toString());
             stmt.setDouble(3, unit.getQuantityBaseUnit());
@@ -45,7 +49,7 @@ public class UnitRepositoryImpl implements UnitRepository {
     @Override
     public void delete(int id) {
         String deleteSql = "DELETE FROM units WHERE id = ?";
-        try (Connection conn = H2DbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
+        try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
             stmt.setInt(1, id);
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -57,7 +61,7 @@ public class UnitRepositoryImpl implements UnitRepository {
     public UnitEntity getById(int id) {
         String selectSql = "SELECT * FROM units WHERE id = ?";
         UnitEntity unit = null;
-        try (Connection conn = H2DbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(selectSql)) {
+        try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(selectSql)) {
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
@@ -78,7 +82,7 @@ public class UnitRepositoryImpl implements UnitRepository {
     public List<UnitEntity> getAll() {
         String query = "SELECT * FROM units";
         List<UnitEntity> units = new ArrayList<>();
-        try (Connection conn = H2DbContext.getConnection(); Statement stmt = conn.createStatement()) {
+        try (Connection conn = dbContext.getConnection(); Statement stmt = conn.createStatement()) {
             ResultSet rs = stmt.executeQuery(query);
             while (rs.next()) {
                 UnitEntity unit = new UnitEntity(
@@ -99,7 +103,7 @@ public class UnitRepositoryImpl implements UnitRepository {
     public List<UnitEntity> getAllDerivedFromGrams() {
         String query = "SELECT * FROM units WHERE base_unit = 'GRAM'";
         List<UnitEntity> units = new ArrayList<>();
-        try (Connection conn = H2DbContext.getConnection(); Statement stmt = conn.createStatement()) {
+        try (Connection conn = dbContext.getConnection(); Statement stmt = conn.createStatement()) {
             ResultSet rs = stmt.executeQuery(query);
             while (rs.next()) {
                 UnitEntity unit = new UnitEntity(
@@ -120,7 +124,7 @@ public class UnitRepositoryImpl implements UnitRepository {
     public List<UnitEntity> getAllDerivedFromMilliliter() {
         String query = "SELECT * FROM units WHERE base_unit = 'MILLILITER'";
         List<UnitEntity> units = new ArrayList<>();
-        try (Connection conn = H2DbContext.getConnection(); Statement stmt = conn.createStatement()) {
+        try (Connection conn = dbContext.getConnection(); Statement stmt = conn.createStatement()) {
             ResultSet rs = stmt.executeQuery(query);
             while (rs.next()) {
                 UnitEntity unit = new UnitEntity(
