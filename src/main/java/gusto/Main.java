@@ -20,13 +20,14 @@ public class Main {
         System.out.println("Hello World!");
 
         // Initialize the database, stays in Main
-        H2DbContext.initializeDatabase();
+        var dbContext = new H2DbContext();
+        dbContext.initializeDatabase();
 
         // Example usage of repositories
         // In controllers, repositories will be used for data access (all CRUD operations and more, see the interfaces)
-        var unitRepo = new UnitRepositoryImpl();
-        var categoryRepo = new CategoryRepositoryImpl();
-        var ingredientRepo = new IngredientRepositoryImpl();
+        var unitRepo = new UnitRepositoryImpl(dbContext);
+        var categoryRepo = new CategoryRepositoryImpl(dbContext);
+        var ingredientRepo = new IngredientRepositoryImpl(dbContext);
 
         // Use a debugger to inspect the database contents at each step
 
@@ -50,7 +51,7 @@ public class Main {
         allCategories = categoryRepo.getAll();
 
         // Add a new ingredient to the database
-        var ing = new IngredientEntity("maslo", 250, unitRepo.getById(1));
+        var ing = new IngredientEntity("maslo", 250);
         ingredientRepo.add(ing);
 
         // Fetch and display all ingredients again to check if the new ingredient was added
