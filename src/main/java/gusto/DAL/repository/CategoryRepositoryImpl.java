@@ -1,6 +1,6 @@
 package gusto.DAL.repository;
 
-import gusto.DAL.database.H2DbContext;
+import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entity.CategoryEntity;
 import gusto.DAL.repository.interfaces.CategoryRepository;
 
@@ -10,15 +10,16 @@ import java.util.List;
 
 public class CategoryRepositoryImpl implements CategoryRepository {
 
-    public CategoryRepositoryImpl() {
+    private final DbContext dbContext;
 
+    public CategoryRepositoryImpl(DbContext dbContext) {
+        this.dbContext = dbContext;
     }
 
     @Override
     public void add(CategoryEntity entity) {
         String insertSql = "INSERT INTO categories (name, color) VALUES (?, ?)";
-
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(insertSql)) {
             stmt.setString(1, entity.getName());
             stmt.setString(2, entity.getColor());
@@ -31,8 +32,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     @Override
     public void update(CategoryEntity entity) {
         String updateSql = "UPDATE categories SET name = ?, color = ? WHERE id = ?";
-
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(updateSql)) {
             stmt.setString(1, entity.getName());
             stmt.setString(2, entity.getColor());
@@ -46,8 +46,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     @Override
     public void delete(int id) {
         String deleteSql = "DELETE FROM categories WHERE id = ?";
-
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
             stmt.setInt(1, id);
             stmt.executeUpdate();
@@ -61,7 +60,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         String selectSql = "SELECT * FROM categories WHERE id = ?";
         CategoryEntity category = null;
 
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(selectSql)) {
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
@@ -83,7 +82,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         String query = "SELECT * FROM categories";
         List<CategoryEntity> categories = new ArrayList<>();
 
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              Statement stmt = conn.createStatement()) {
             ResultSet rs = stmt.executeQuery(query);
             while (rs.next()) {
@@ -105,7 +104,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         String query = "SELECT * FROM categories WHERE color = ?";
         List<CategoryEntity> categories = new ArrayList<>();
 
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, color);
             ResultSet rs = stmt.executeQuery();
@@ -128,7 +127,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         String query = "SELECT * FROM categories WHERE name = ?";
         List<CategoryEntity> categories = new ArrayList<>();
 
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, name);
             ResultSet rs = stmt.executeQuery();
