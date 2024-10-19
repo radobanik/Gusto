@@ -1,14 +1,14 @@
 package gusto.DAL.entity;
 
 public class RecipeIngredientEntity {
-    private int idRecipeIngredient;
+    private int id;
     private IngredientEntity ingredient;
     private RecipeEntity recipe;
     private double quantity;
     private UnitEntity unit;
 
-    public RecipeIngredientEntity(int idRecipeIngredient, IngredientEntity ingredient, RecipeEntity recipe, double quantity, UnitEntity unit) {
-        this.idRecipeIngredient = idRecipeIngredient;
+    public RecipeIngredientEntity(int id, IngredientEntity ingredient, RecipeEntity recipe, double quantity, UnitEntity unit) {
+        this.id = id;
         this.ingredient = ingredient;
         this.recipe = recipe;
         this.quantity = quantity;
@@ -22,8 +22,8 @@ public class RecipeIngredientEntity {
         this.unit = unit;
     }
 
-    public int getIdRecipeIngredient() {
-        return idRecipeIngredient;
+    public int getId() {
+        return id;
     }
 
     public IngredientEntity getIngredient() {
