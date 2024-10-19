@@ -3,6 +3,7 @@ package gusto.BL.facades;
 import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.mappers.CategoryMapper;
 import gusto.BL.models.CategoryModel;
+import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entity.CategoryEntity;
 import gusto.DAL.repository.CategoryRepositoryImpl;
 import gusto.DAL.repository.interfaces.CategoryRepository;
@@ -15,10 +16,12 @@ public class CategoryFacade  implements ICategoryFacade {  //extends FacadeBase<
 
     private final CategoryRepositoryImpl category_repository;
 
+    private final DbContext dbContext;
 
-    public CategoryFacade(){
+    public CategoryFacade(DbContext dbContext) {
+        this.dbContext = dbContext;
         category_mapper = CategoryMapper.INSTANCE;
-        category_repository = new CategoryRepositoryImpl();
+        category_repository = new CategoryRepositoryImpl(dbContext);
     }
 
     @Override

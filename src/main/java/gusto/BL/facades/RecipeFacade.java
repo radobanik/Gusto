@@ -5,6 +5,7 @@ import gusto.BL.mappers.RecipeMapper;
 import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.RecipeFilterModel;
 import gusto.BL.models.RecipeListModel;
+import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.RecipeRepositoryImpl;
 
 import java.util.ArrayList;
@@ -15,10 +16,12 @@ public class RecipeFacade implements IRecipeFacade {//extends FacadeBase<RecipeL
     private final RecipeMapper recipe_mapper;
 
     private final RecipeRepositoryImpl recipe_repository;
+    private final DbContext dbContext;
 
-    public RecipeFacade(){
+    public RecipeFacade(DbContext dbContext){
+        this.dbContext = dbContext;
         recipe_mapper = RecipeMapper.INSTANCE;
-        recipe_repository = new RecipeRepositoryImpl();
+        recipe_repository = new RecipeRepositoryImpl(dbContext);
     }
 
     @Override

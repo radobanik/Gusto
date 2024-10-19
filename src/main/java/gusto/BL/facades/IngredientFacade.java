@@ -3,6 +3,7 @@ package gusto.BL.facades;
 import gusto.BL.facades.interfaces.IIngredientFacade;
 import gusto.BL.mappers.IngredientMapper;
 import gusto.BL.models.IngredientModel;
+import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.IngredientRepositoryImpl;
 
 import java.util.List;
@@ -13,8 +14,11 @@ public class IngredientFacade implements IIngredientFacade { //extends FacadeBas
 
     private final IngredientRepositoryImpl ingredientRepository;
 
-    public IngredientFacade() {
-        ingredientRepository = new IngredientRepositoryImpl();
+    private final DbContext dbContext;
+
+    public IngredientFacade(DbContext dbContext) {
+        this.dbContext = dbContext;
+        ingredientRepository = new IngredientRepositoryImpl(dbContext);
 
         ingredient_mapper = IngredientMapper.INSTANCE;
     }
