@@ -15,9 +15,9 @@ public class RecipeEntity {
     private int preparationTime;
     private LocalDateTime lastChange;
 
-    public RecipeEntity(String name, String description, List<IngredientEntity> ingredients, CategoryEntity category, String instructions, int portions, int preparationTime) {
+    public RecipeEntity(String name, List<IngredientEntity> ingredients, CategoryEntity category, String instructions, int portions, int preparationTime) {
         this.name = name;
-        this.description = description;
+        //this.description = description; TODO add to ctor
         this.ingredients = ingredients;
         this.category = category;
         this.instructions = instructions;
@@ -25,10 +25,10 @@ public class RecipeEntity {
         this.preparationTime = preparationTime;
     }
 
-    public RecipeEntity(int id, String name, String description, List<IngredientEntity> ingredients, CategoryEntity category, String instructions, int portions, int preparationTime) {
+    public RecipeEntity(int id, String name, List<IngredientEntity> ingredients, CategoryEntity category, String instructions, int portions, int preparationTime) {
         this.id = id;
         this.name = name;
-        this.description = description;
+        //this.description = description; TODO add to ctor
         this.ingredients = ingredients;
         this.category = category;
         this.instructions = instructions;
