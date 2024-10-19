@@ -1,5 +1,6 @@
 package gusto.DAL.repository;
 
+import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entity.RecipeIngredientEntity;
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
@@ -9,9 +10,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RecipeIngredientRepositoryImpl implements RecipeIngredientRepository {
-    private final H2DbContext dbContext;
+    private final DbContext dbContext;
 
-    public RecipeIngredientRepositoryImpl(H2DbContext dbContext) {
+    public RecipeIngredientRepositoryImpl(DbContext dbContext) {
         this.dbContext = dbContext;
     }
 
