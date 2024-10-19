@@ -1,11 +1,11 @@
 package gusto.DAL.repository.interfaces;
 
-import gusto.DAL.entity.Category;
+import gusto.DAL.entity.CategoryEntity;
 
 import java.util.List;
 
-public interface CategoryRepository extends CrudRepository<Category> {
+public interface CategoryRepository extends CrudRepository<CategoryEntity> {
 
-    List<Category> getByColor(String color);
-    List<Category> getByName(String name);
+    List<CategoryEntity> getByColor(String color);
+    List<CategoryEntity> getByName(String name);
 }

@@ -1,10 +1,10 @@
 package gusto;
 
+import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.database.H2DbContext;
-import gusto.DAL.entity.Category;
-import gusto.DAL.entity.Ingredient;
-import gusto.DAL.entity.Unit;
-import gusto.DAL.entity.enums.BaseUnit;
+import gusto.DAL.entity.CategoryEntity;
+import gusto.DAL.entity.IngredientEntity;
+import gusto.DAL.entity.UnitEntity;
 import gusto.DAL.repository.CategoryRepositoryImpl;
 import gusto.DAL.repository.IngredientRepositoryImpl;
 import gusto.DAL.repository.UnitRepositoryImpl;
@@ -36,21 +36,21 @@ public class Main {
         var allIngredients = ingredientRepo.getAll();
 
         // Add a new unit to the database
-        var unit = new Unit("pohar", BaseUnit.GRAM, 250);
+        var unit = new UnitEntity("pohar", BaseUnit.GRAM, 250);
         unitRepo.add(unit);
 
         // Fetch and display all units again to check if the new unit was added
         allUnits = unitRepo.getAll();
 
         // Add a new category to the database
-        var newCategory = new Category("Dezert", "Green");
+        var newCategory = new CategoryEntity("Dezert", "Green");
         categoryRepo.add(newCategory);
 
         // Fetch and display all categories again to check if the new category was added
         allCategories = categoryRepo.getAll();
 
         // Add a new ingredient to the database
-        var ing = new Ingredient("maslo", 250, unitRepo.getById(1));
+        var ing = new IngredientEntity("maslo", 250, unitRepo.getById(1));
         ingredientRepo.add(ing);
 
         // Fetch and display all ingredients again to check if the new ingredient was added

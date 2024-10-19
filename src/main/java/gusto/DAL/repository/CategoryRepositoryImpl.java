@@ -1,7 +1,7 @@
 package gusto.DAL.repository;
 
 import gusto.DAL.database.H2DbContext;
-import gusto.DAL.entity.Category;
+import gusto.DAL.entity.CategoryEntity;
 import gusto.DAL.repository.interfaces.CategoryRepository;
 
 import java.sql.*;
@@ -15,7 +15,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
-    public void add(Category entity) {
+    public void add(CategoryEntity entity) {
         String insertSql = "INSERT INTO categories (name, color) VALUES (?, ?)";
 
         try (Connection conn = H2DbContext.getConnection();
@@ -29,7 +29,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
-    public void update(Category entity) {
+    public void update(CategoryEntity entity) {
         String updateSql = "UPDATE categories SET name = ?, color = ? WHERE id = ?";
 
         try (Connection conn = H2DbContext.getConnection();
@@ -57,16 +57,16 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
-    public Category getById(int id) {
+    public CategoryEntity getById(int id) {
         String selectSql = "SELECT * FROM categories WHERE id = ?";
-        Category category = null;
+        CategoryEntity category = null;
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(selectSql)) {
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
-                category = new Category(
+                category = new CategoryEntity(
                         rs.getInt("id"),
                         rs.getString("name"),
                         rs.getString("color")
@@ -79,15 +79,15 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
-    public List<Category> getAll() {
+    public List<CategoryEntity> getAll() {
         String query = "SELECT * FROM categories";
-        List<Category> categories = new ArrayList<>();
+        List<CategoryEntity> categories = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              Statement stmt = conn.createStatement()) {
             ResultSet rs = stmt.executeQuery(query);
             while (rs.next()) {
-                Category category = new Category(
+                CategoryEntity category = new CategoryEntity(
                         rs.getInt("id"),
                         rs.getString("name"),
                         rs.getString("color")
@@ -101,16 +101,16 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
-    public List<Category> getByColor(String color) {
+    public List<CategoryEntity> getByColor(String color) {
         String query = "SELECT * FROM categories WHERE color = ?";
-        List<Category> categories = new ArrayList<>();
+        List<CategoryEntity> categories = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, color);
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
-                Category category = new Category(
+                CategoryEntity category = new CategoryEntity(
                         rs.getInt("id"),
                         rs.getString("name"),
                         rs.getString("color")
@@ -124,16 +124,16 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     }
 
     @Override
-    public List<Category> getByName(String name) {
+    public List<CategoryEntity> getByName(String name) {
         String query = "SELECT * FROM categories WHERE name = ?";
-        List<Category> categories = new ArrayList<>();
+        List<CategoryEntity> categories = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, name);
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
-                Category category = new Category(
+                CategoryEntity category = new CategoryEntity(
                         rs.getInt("id"),
                         rs.getString("name"),
                         rs.getString("color")

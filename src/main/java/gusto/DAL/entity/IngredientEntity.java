@@ -1,18 +1,18 @@
 package gusto.DAL.entity;
 
-public class Ingredient {
+public class IngredientEntity {
     private int id;
     private String name;
     private double quantity;
-    private Unit unit;
+    private UnitEntity unit;
 
-    public Ingredient(String name, double quantity, Unit unit) {
+    public IngredientEntity(String name, double quantity, UnitEntity unit) {
         this.name = name;
         this.quantity = quantity;
         this.unit = unit;
     }
 
-    public Ingredient(int id, String name, double quantity, Unit unit) {
+    public IngredientEntity(int id, String name, double quantity, UnitEntity unit) {
         this.id = id;
         this.name = name;
         this.quantity = quantity;
@@ -31,7 +31,7 @@ public class Ingredient {
         return quantity;
     }
 
-    public Unit getUnit() {
+    public UnitEntity getUnit() {
         return unit;
     }
 
@@ -43,7 +43,7 @@ public class Ingredient {
         quantity = newQuantity;
     }
 
-    public void setUnit(Unit newUnit) {
+    public void setUnit(UnitEntity newUnit) {
         unit = newUnit;
     }
 }

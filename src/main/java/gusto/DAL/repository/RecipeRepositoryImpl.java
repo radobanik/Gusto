@@ -1,9 +1,9 @@
 package gusto.DAL.repository;
 
 import gusto.DAL.database.H2DbContext;
-import gusto.DAL.entity.Category;
-import gusto.DAL.entity.Ingredient;
-import gusto.DAL.entity.Recipe;
+import gusto.DAL.entity.CategoryEntity;
+import gusto.DAL.entity.IngredientEntity;
+import gusto.DAL.entity.RecipeEntity;
 import gusto.DAL.repository.interfaces.RecipeRepository;
 
 import java.sql.*;
@@ -16,7 +16,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     }
 
     @Override
-    public void add(Recipe entity) {
+    public void add(RecipeEntity entity) {
         String insertRecipeSql = "INSERT INTO recipes (name, category_id, instructions) VALUES (?, ?, ?)";
         String insertIngredientSql = "INSERT INTO recipe_ingredients (recipe_id, ingredient_id) VALUES (?, ?)";
 
@@ -36,7 +36,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
                 int recipeId = generatedKeys.getInt(1);
 
                 // Insert ingredients related to the recipe
-                for (Ingredient ingredient : entity.getIngredients()) {
+                for (IngredientEntity ingredient : entity.getIngredients()) {
                     ingredientStmt.setInt(1, recipeId);
                     ingredientStmt.setInt(2, ingredient.getId());
                     ingredientStmt.executeUpdate();
@@ -48,7 +48,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     }
 
     @Override
-    public void update(Recipe entity) {
+    public void update(RecipeEntity entity) {
         String updateRecipeSql = "UPDATE recipes SET name = ?, category_id = ?, instructions = ? WHERE id = ?";
         String deleteIngredientsSql = "DELETE FROM recipe_ingredients WHERE recipe_id = ?";
         String insertIngredientSql = "INSERT INTO recipe_ingredients (recipe_id, ingredient_id) VALUES (?, ?)";
@@ -70,7 +70,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
             deleteStmt.executeUpdate();
 
             // Insert updated ingredients
-            for (Ingredient ingredient : entity.getIngredients()) {
+            for (IngredientEntity ingredient : entity.getIngredients()) {
                 insertIngredientStmt.setInt(1, entity.getId());
                 insertIngredientStmt.setInt(2, ingredient.getId());
                 insertIngredientStmt.executeUpdate();
@@ -104,10 +104,10 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     }
 
     @Override
-    public Recipe getById(int id) {
+    public RecipeEntity getById(int id) {
         String queryRecipe = "SELECT * FROM recipes WHERE id = ?";
         String queryIngredients = "SELECT * FROM recipe_ingredients JOIN ingredients ON recipe_ingredients.ingredient_id = ingredients.id WHERE recipe_ingredients.recipe_id = ?";
-        Recipe recipe = null;
+        RecipeEntity recipe = null;
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement recipeStmt = conn.prepareStatement(queryRecipe);
@@ -118,13 +118,13 @@ public class RecipeRepositoryImpl implements RecipeRepository {
 
             if (recipeRs.next()) {
                 // Get the category and recipe details
-                Category category = new CategoryRepositoryImpl().getById(recipeRs.getInt("category_id"));
-                List<Ingredient> ingredients = new ArrayList<>();
+                CategoryEntity category = new CategoryRepositoryImpl().getById(recipeRs.getInt("category_id"));
+                List<IngredientEntity> ingredients = new ArrayList<>();
 
                 ingredientsStmt.setInt(1, id);
                 ResultSet ingredientsRs = ingredientsStmt.executeQuery();
                 while (ingredientsRs.next()) {
-                    ingredients.add(new Ingredient(
+                    ingredients.add(new IngredientEntity(
                             ingredientsRs.getInt("id"),
                             ingredientsRs.getString("name"),
                             ingredientsRs.getDouble("quantity"),
@@ -132,7 +132,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
                     ));
                 }
 
-                recipe = new Recipe(
+                recipe = new RecipeEntity(
                         id,
                         recipeRs.getString("name"),
                         ingredients,
@@ -149,9 +149,9 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     }
 
     @Override
-    public List<Recipe> getAll() {
+    public List<RecipeEntity> getAll() {
         String query = "SELECT * FROM recipes";
-        List<Recipe> recipes = new ArrayList<>();
+        List<RecipeEntity> recipes = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              Statement stmt = conn.createStatement();
@@ -168,9 +168,9 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     }
 
     @Override
-    public List<Recipe> getByName(String name) {
+    public List<RecipeEntity> getByName(String name) {
         String query = "SELECT * FROM recipes WHERE name LIKE ?";
-        List<Recipe> recipes = new ArrayList<>();
+        List<RecipeEntity> recipes = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -189,9 +189,9 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     }
 
     @Override
-    public List<Recipe> getByCategory(Category category) {
+    public List<RecipeEntity> getByCategory(CategoryEntity category) {
         String query = "SELECT * FROM recipes WHERE category_id = ?";
-        List<Recipe> recipes = new ArrayList<>();
+        List<RecipeEntity> recipes = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -210,9 +210,9 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     }
 
     @Override
-    public List<Recipe> getByIngredient(Ingredient ingredient) {
+    public List<RecipeEntity> getByIngredient(IngredientEntity ingredient) {
         String query = "SELECT * FROM recipes JOIN recipe_ingredients ON recipes.id = recipe_ingredients.recipe_id WHERE recipe_ingredients.ingredient_id = ?";
-        List<Recipe> recipes = new ArrayList<>();
+        List<RecipeEntity> recipes = new ArrayList<>();
 
         try (Connection conn = H2DbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {

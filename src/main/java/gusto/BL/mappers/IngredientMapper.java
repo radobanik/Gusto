@@ -1,0 +1,22 @@
+package gusto.BL.mappers;
+
+import gusto.BL.models.IngredientModel;
+import gusto.DAL.entity.IngredientEntity;
+import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
+
+import java.util.List;
+
+@Mapper
+public interface IngredientMapper {
+
+    IngredientMapper INSTANCE = Mappers.getMapper(IngredientMapper.class);
+
+    IngredientModel toModel(IngredientEntity entity);
+
+    IngredientEntity toEntity(IngredientModel model);
+
+    List<IngredientModel> toModelList(List<IngredientEntity> ingredientEntities);
+
+    List<IngredientEntity> toEntityList(List<IngredientModel> ingredientModels);
+}

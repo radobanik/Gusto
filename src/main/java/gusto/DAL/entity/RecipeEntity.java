@@ -3,21 +3,21 @@ package gusto.DAL.entity;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Recipe {
+public class RecipeEntity {
     private int id;
     private String name;
-    private List<Ingredient> ingredients;
-    private Category category;
+    private List<IngredientEntity> ingredients;
+    private CategoryEntity category;
     private String instructions;
 
-    public Recipe(String name, List<Ingredient> ingredients, Category category, String instructions) {
+    public RecipeEntity(String name, List<IngredientEntity> ingredients, CategoryEntity category, String instructions) {
         this.name = name;
         this.ingredients = ingredients;
         this.category = category;
         this.instructions = instructions;
     }
 
-    public Recipe(int id, String name, List<Ingredient> ingredients, Category category, String instructions) {
+    public RecipeEntity(int id, String name, List<IngredientEntity> ingredients, CategoryEntity category, String instructions) {
         this.id = id;
         this.name = name;
         this.ingredients = ingredients;
@@ -33,11 +33,11 @@ public class Recipe {
         return id;
     }
 
-    public List<Ingredient> getIngredients() {
+    public List<IngredientEntity> getIngredients() {
         return ingredients;
     }
 
-    public Category getCategory() {
+    public CategoryEntity getCategory() {
         return category;
     }
 
@@ -49,19 +49,19 @@ public class Recipe {
         name = newName;
     }
 
-    public void addIngredient(Ingredient newIngredient) {
+    public void addIngredient(IngredientEntity newIngredient) {
         ingredients.add(newIngredient);
     }
 
-    public void removeIngredient(Ingredient ingredient) {
+    public void removeIngredient(IngredientEntity ingredient) {
         ingredients.remove(ingredient);
     }
 
-    public void setIngredients(List<Ingredient> newIngredients) {
+    public void setIngredients(List<IngredientEntity> newIngredients) {
         ingredients = new ArrayList<>(newIngredients);
     }
 
-    public void setCategory(Category newCategory) {
+    public void setCategory(CategoryEntity newCategory) {
         category = newCategory;
     }
 
