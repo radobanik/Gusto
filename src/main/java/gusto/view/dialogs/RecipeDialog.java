@@ -16,6 +16,8 @@ public class RecipeDialog extends EntityDialog {
     private final JPanel panel = new JPanel();
     private final JTextField recipeName = new JTextField();
     private final JComboBox<Category> categoryComboBox = new JComboBox<>();
+    private final JSpinner portions = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
+    private final JSpinner timeToPrepare = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JPanel colorBox = new JPanel();
     private final JTable ingredientsTable = new JTable();
     private final JTextArea recipeInstructions = new JTextArea();
@@ -26,22 +28,32 @@ public class RecipeDialog extends EntityDialog {
 
         panel.setLayout(new MigLayout());
 
-        JPanel topPanel = new JPanel(new MigLayout());
-        topPanel.add(new JLabel("Name:"));
-        topPanel.add(recipeName, "grow, wmin 250lp, wrap");
+        JPanel innerPanel = new JPanel(new MigLayout());
+        innerPanel.add(new JLabel("Name:"), "grow");
+        innerPanel.add(recipeName, "grow, wmin 250lp, wrap");
 
-        topPanel.add(new JLabel("Category:"));
-        topPanel.add(categoryComboBox, "grow, wmin 250lp");
+        innerPanel.add(new JLabel("Category:"), "grow");
+        innerPanel.add(categoryComboBox, "grow, wmin 250lp");
         categoryComboBox.setRenderer(new CategoryComboBoxRenderer());
-        topPanel.add(colorBox, "grow, w 20!, h 20!, wrap");
-        panel.add(topPanel, "wrap");
+        innerPanel.add(colorBox, "grow, w 100!, h 20!, wrap");
+        panel.add(innerPanel, "wrap");
+
+        innerPanel = new JPanel(new MigLayout());
+
+        innerPanel.add(new JLabel("Portions:"), "grow");
+        innerPanel.add(portions, "wmin 50lp, wrap");
+
+        innerPanel.add(new JLabel("Time to prepare(minutes):"), "grow");
+        innerPanel.add(timeToPrepare, "wmin 50lp, wrap");
+
+        panel.add(innerPanel, "wrap");
 
         panel.add(new JLabel("Ingredients:"), "wrap");
 
         panel.add(new JScrollPane(ingredientsTable), "grow, wrap, wmin 600lp, h 200!");
         ingredientsTable.setDefaultRenderer(Unit.class, new UnitComboBoxRenderer());
 
-        panel.add(new JLabel("Instructions:"), "wrap");
+        panel.add(new JLabel("Instructions:"), "grow, wrap");
 
         panel.add(new JScrollPane(recipeInstructions), "wmin 600lp, h 200!");
 
