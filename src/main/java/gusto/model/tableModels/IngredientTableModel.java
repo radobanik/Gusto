@@ -1,11 +1,14 @@
-package gusto.model;
+package gusto.model.tableModels;
 
 import gusto.BL.models.IngredientModel;
+import gusto.controller.EntityDialogController;
+import gusto.controller.IngredientDialogController;
+import gusto.model.Column;
+import gusto.utils.ModelGenerator;
 
-import javax.swing.table.AbstractTableModel;
 import java.util.List;
 
-public class IngredientTableModel extends AbstractTableModel {
+public class IngredientTableModel extends MainTableModel {
 
     private List<IngredientModel> ingredients;
     private final List<Column<IngredientModel, ?>> columns = List.of(
@@ -43,7 +46,18 @@ public class IngredientTableModel extends AbstractTableModel {
         return columns.get(column).getColumnType();
     }
 
-    public IngredientModel getingredient(int row) {
+    @Override
+    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
+        var newId = modelGenerator.getIngredients().size();
+        var instance = (IngredientModel) baseInstance;
+        if (instance == null) {
+            instance = new IngredientModel(newId, "", 0);
+        }
+        return new IngredientDialogController(instance);
+    }
+
+    @Override
+    public Object getEntity(int row) {
         return ingredients.get(row);
     }
 }

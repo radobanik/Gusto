@@ -1,13 +1,15 @@
-package gusto.model;
+package gusto.model.tableModels;
 
-import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
+import gusto.controller.EntityDialogController;
+import gusto.controller.UnitDialogController;
+import gusto.model.Column;
+import gusto.utils.ModelGenerator;
 
-import javax.swing.table.AbstractTableModel;
 import java.util.List;
 
-public class UnitTableModel extends AbstractTableModel {
+public class UnitTableModel extends MainTableModel {
 
     private List<UnitModel> units;
     private final List<Column<UnitModel, ?>> columns = List.of(
@@ -47,6 +49,21 @@ public class UnitTableModel extends AbstractTableModel {
     }
 
     public UnitModel getUnit(int row) {
+        return units.get(row);
+    }
+
+    @Override
+    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
+        var newId = modelGenerator.getUnits().size();
+        var instance  = (UnitModel) baseInstance;
+        if (baseInstance == null) {
+            instance = new UnitModel(newId, "", BaseUnit.GRAM, 0);
+        }
+        return new UnitDialogController(instance);
+    }
+
+    @Override
+    public Object getEntity(int row) {
         return units.get(row);
     }
 }

@@ -1,23 +1,16 @@
 package gusto.view.panels;
 
-import gusto.BL.facades.CategoryFacade;
-import gusto.BL.facades.IngredientFacade;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
-import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.RecipeFilterModel;
-import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.entity.CategoryEntity;
+import gusto.actions.AddAction;
+import gusto.actions.DeleteAction;
+import gusto.actions.EditAction;
 import gusto.controller.FilterDialogController;
 import gusto.model.ModelType;
-import gusto.model.RecipeIngredientsTableModel;
-import gusto.model.RecipeTableModel;
-import gusto.utils.ModelGenerator;
+import gusto.model.tableModels.RecipeTableModel;
 
 import javax.swing.*;
-import javax.swing.event.ListSelectionEvent;
-import java.awt.*;
-import java.util.ArrayList;
 
 public class RecipePanel extends MainPanel {
 
@@ -27,21 +20,24 @@ public class RecipePanel extends MainPanel {
     public RecipePanel() {
         super(ModelType.RECIPE);
 
-        var filterButton = new JButton("Filter recipes");
-        filterButton.addActionListener(e -> {
+        // Table
+        var model = new RecipeTableModel(modelGenerator.getRecipes());
+        var table = new JTable(model);
+        table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
+        table.setAutoCreateRowSorter(true);
+        this.tableScrollPane = new JScrollPane(table);
 
-            var fModel = new RecipeFilterModel(modelGenerator.getIngredients(), modelGenerator.getCategories().get(0), 1, 2);
-            var categoryLM = new DefaultListModel<CategoryModel>();
-            categoryLM.add(0, modelGenerator.getCategories().get(0));
-            categoryLM.add(1, modelGenerator.getCategories().get(1));
+        this.addAction = new AddAction(table);
+        toolBar.add(this.addAction);
+        this.editAction = new EditAction(table);
+        this.editAction.setEnabled(false);
+        toolBar.add(this.editAction);
+        this.deleteAction = new DeleteAction(table);
+        this.deleteAction.setEnabled(false);
+        toolBar.add(deleteAction);
 
-            var ingredientLM = new DefaultListModel<IngredientModel>();
-            ingredientLM.add(0, modelGenerator.getIngredients().get(0));
-            ingredientLM.add(1, modelGenerator.getIngredients().get(1));
 
-            var dialogController = new FilterDialogController(fModel, categoryLM, ingredientLM);
-            dialogController.showDialog(RecipePanel.this, "Filter");
-        });
+        var filterButton = getFilterButton();
         toolBar.add(filterButton);
 
         var cancelFilterButton = new JButton("Cancel Filter");
@@ -50,18 +46,32 @@ public class RecipePanel extends MainPanel {
         });
         toolBar.add(cancelFilterButton);
 
-        // Table
-        var model = new RecipeTableModel(modelGenerator.getRecipes());
-        var table = new JTable(model);
-        table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
-        table.setAutoCreateRowSorter(true);
-        this.tableScrollPane = new JScrollPane(table);
-
 
         // Specification of component spans in UI layout
         SpringLayout sl = (SpringLayout) this.getLayout();
 
         organizeUI(sl);
+    }
+
+    private JButton getFilterButton() {
+        var filterButton = new JButton("Filter recipes");
+        filterButton.addActionListener(e -> {
+
+            var fModel = new RecipeFilterModel(modelGenerator.getIngredients(), modelGenerator.getCategories().get(0), 1, 2);
+            var categoryLM = new DefaultListModel<CategoryModel>();
+            for (var category : modelGenerator.getCategories()) {
+                categoryLM.addElement(category);
+            }
+
+            var ingredientLM = new DefaultListModel<IngredientModel>();
+            for (var ingredient : modelGenerator.getIngredients()) {
+                ingredientLM.addElement(ingredient);
+            }
+
+            var dialogController = new FilterDialogController(fModel, categoryLM, ingredientLM);
+            dialogController.showDialog(RecipePanel.this, "Filter");
+        });
+        return filterButton;
     }
 
 }

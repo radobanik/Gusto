@@ -26,18 +26,16 @@ public class MainPanel extends JPanel {
     public JScrollPane tableScrollPane;
 
     public MainPanel(ModelType modelType) {
-        this.addAction = new AddAction(null, modelType);
-        this.editAction = new EditAction(null, modelType);
-        this.deleteAction = new DeleteAction(null, modelType);
-
-        editAction.setEnabled(false);
-        deleteAction.setEnabled(false);
+        this.addAction = null;
+        this.editAction = null;
+        this.deleteAction = null;
 
         this.context = context;
 
         this.setLayout(new SpringLayout());
 
-        this.toolBar = createToolbar();
+        this.toolBar = new JToolBar();
+        toolBar.setLayout(new FlowLayout(FlowLayout.LEADING));
     }
 
     protected void organizeUI(SpringLayout sl) {
@@ -55,15 +53,13 @@ public class MainPanel extends JPanel {
     }
 
     private JToolBar createToolbar() {
-        var toolbar = new JToolBar();
-        toolbar.setLayout(new FlowLayout(FlowLayout.LEADING));
-        toolbar.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(200, 200, 200)));
-        toolbar.add(addAction);
-        toolbar.add(editAction);
-        toolbar.add(deleteAction);
-        toolbar.addSeparator();
+        toolBar.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(200, 200, 200)));
+        toolBar.add(addAction);
+        toolBar.add(editAction);
+        toolBar.add(deleteAction);
+        toolBar.addSeparator();
 
-        return toolbar;
+        return toolBar;
     }
 
     protected void rowSelectionChanged(ListSelectionEvent e) {

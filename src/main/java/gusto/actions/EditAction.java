@@ -1,7 +1,8 @@
 package gusto.actions;
 
-import gusto.model.ModelType;
+import gusto.model.tableModels.MainTableModel;
 import gusto.utils.Icons;
+import gusto.utils.ModelGenerator;
 
 import javax.swing.AbstractAction;
 import javax.swing.JTable;
@@ -11,20 +12,29 @@ import java.awt.event.KeyEvent;
 
 public final class EditAction extends AbstractAction {
 
-//    private final JTable table;
+    private final JTable table;
 
-    public EditAction(JTable table, ModelType modelType) {
+    public EditAction(JTable table) {
         super("Add", Icons.EDIT_ICON);
+        this.table = table;
 
 //        this.table = table;
 
-        putValue(SHORT_DESCRIPTION, String.format("Add %s", modelType.toString().toLowerCase()));
+        putValue(SHORT_DESCRIPTION, "Add");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke("ctrl N"));
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
+        int[] selectedRows = table.getSelectedRows();
+
+        MainTableModel tableModel = (MainTableModel) table.getModel();
+        int modelRow = table.convertRowIndexToModel(selectedRows[0]);
+        var instance = tableModel.getEntity(modelRow);
+
+        var dialog = tableModel.getDialog(new ModelGenerator(), instance);
+        dialog.showDialog(null, "Edit");
 
     }
 }

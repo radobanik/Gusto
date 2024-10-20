@@ -11,14 +11,15 @@ import java.awt.event.KeyEvent;
 
 public final class DeleteAction extends AbstractAction {
 
-//    private final JTable table;
+    private final JTable table;
 
-    public DeleteAction(JTable table, ModelType modelType) {
+    public DeleteAction(JTable table) {
         super("Add", Icons.DELETE_ICON);
+        this.table = table;
 
 //        this.table = table;
 
-        putValue(SHORT_DESCRIPTION, String.format("Delete %s", modelType.toString().toLowerCase()));
+        putValue(SHORT_DESCRIPTION, "Delete");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke("ctrl N"));
     }

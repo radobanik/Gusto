@@ -5,7 +5,6 @@ import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
-import gusto.model.RecipeTableModel;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +24,7 @@ public class ModelGenerator {
         );
 
         this.categories = List.of(
-                new CategoryModel(0, "Vegan", "66cdaaCC"),
+                new CategoryModel(0, "Vegan", "#66cdaaCC"),
                 new CategoryModel(1, "Easy To Prepare", "#ff634799"),
                 new CategoryModel(2, "Gluten-free", "#4b0082B3")
         );

@@ -16,15 +16,15 @@ public class Column<E, T> {
         this.valueGetter = Objects.requireNonNull(valueGetter, "value getter cannot be null");
     }
 
-    T getValue(E entity) {
+    public T getValue(E entity) {
         return valueGetter.apply(entity);
     }
 
-    String getName() {
+    public String getName() {
         return name;
     }
 
-    Class<T> getColumnType() {
+    public Class<T> getColumnType() {
         return columnType;
     }
 }

@@ -1,0 +1,89 @@
+package gusto.model.tableModels;
+
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
+import gusto.BL.models.RecipeDetailModel;
+import gusto.BL.models.UnitModel;
+import gusto.controller.EntityDialogController;
+import gusto.controller.RecipeDialogController;
+import gusto.model.Column;
+import gusto.utils.ModelGenerator;
+
+import javax.swing.*;
+import java.util.List;
+
+public class RecipeTableModel extends MainTableModel {
+
+    private List<RecipeDetailModel> recipes;
+    private final List<Column<RecipeDetailModel, ?>> columns = List.of(
+            new Column<>("Name", String.class, RecipeDetailModel::name),
+            new Column<>("Portions", Integer.class, RecipeDetailModel::portions)
+    );
+
+    public RecipeTableModel(List<RecipeDetailModel> recipes) {
+        this.recipes = recipes;
+    }
+
+    @Override
+    public int getRowCount() {
+        return recipes.size();
+    }
+
+    @Override
+    public int getColumnCount() {
+        return columns.size();
+    }
+
+    @Override
+    public Object getValueAt(int rowIndex, int columnIndex) {
+        RecipeDetailModel recipe = recipes.get(rowIndex);
+        return columns.get(columnIndex).getValue(recipe);
+    }
+
+    @Override
+    public String getColumnName(int column) {
+        return columns.get(column).getName();
+    }
+
+    @Override
+    public Class<?> getColumnClass(int column) {
+        return columns.get(column).getColumnType();
+    }
+
+    public RecipeDetailModel getRecipe(int row) {
+        return recipes.get(row);
+    }
+
+    @Override
+    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
+
+        var lmcategory = new DefaultListModel<CategoryModel>();
+        for (var category : modelGenerator.getCategories()) {
+            lmcategory.addElement(category);
+        }
+
+        var lmIngredients = new DefaultListModel<IngredientModel>();
+        for (var ingredient : modelGenerator.getIngredients()) {
+            lmIngredients.addElement(ingredient);
+        }
+
+        var lmUnits = new DefaultListModel<UnitModel>();
+        for (var unit : modelGenerator.getUnits()) {
+            lmUnits.addElement(unit);
+        }
+
+        var instance = (RecipeDetailModel) baseInstance;
+        if (baseInstance == null) {
+            var newId = modelGenerator.getRecipes().size();
+            instance = new RecipeDetailModel(newId, "", List.of(), new CategoryModel(lmcategory.size(),"", "#ffffffff"), "", "", 0, 0);
+        }
+
+
+        return new RecipeDialogController(instance, lmcategory, lmIngredients, lmUnits);
+    }
+
+    @Override
+    public Object getEntity(int row) {
+        return recipes.get(row);
+    }
+}

@@ -1,11 +1,14 @@
-package gusto.model;
+package gusto.model.tableModels;
 
 import gusto.BL.models.CategoryModel;
+import gusto.controller.CategoryDialogController;
+import gusto.controller.EntityDialogController;
+import gusto.model.Column;
+import gusto.utils.ModelGenerator;
 
-import javax.swing.table.AbstractTableModel;
 import java.util.List;
 
-public class CategoryTableModel extends AbstractTableModel {
+public class CategoryTableModel extends MainTableModel {
 
     private List<CategoryModel> categories;
     private final List<Column<CategoryModel, ?>> columns = List.of(
@@ -43,6 +46,21 @@ public class CategoryTableModel extends AbstractTableModel {
     }
 
     public CategoryModel getCategory(int row) {
+        return categories.get(row);
+    }
+
+    @Override
+    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
+        var newId = modelGenerator.getCategories().size();
+        var instance = (CategoryModel) baseInstance;
+        if (instance == null) {
+            instance = new CategoryModel(newId, "", "#00000000");
+        }
+        return new CategoryDialogController(instance);
+    }
+
+    @Override
+    public Object getEntity(int row) {
         return categories.get(row);
     }
 }
