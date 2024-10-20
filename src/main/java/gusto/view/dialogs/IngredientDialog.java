@@ -1,7 +1,5 @@
 package gusto.view.dialogs;
 
-import gusto.DAL.entity.Unit;
-import gusto.renderers.UnitComboBoxRenderer;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -33,15 +31,11 @@ public class IngredientDialog extends EntityDialog {
         this.name.setText(name);
     }
 
-    public String getNutritionValue() {
-        return nutritionValue.getText();
+    public Number getNutritionValue() {
+        return ((SpinnerNumberModel) nutritionValue.getModel()).getNumber();
     }
 
-    public void setNutritionValue(double quantity) {
-        nutritionValue.setText(Double.toString(quantity));
-
-        JSpinner spinner = new JSpinner(new SpinnerNumberModel());
-        ((SpinnerNumberModel) spinner.getModel()).
-
+    public void setNutritionValue(int nutritionValue) {
+        this.nutritionValue.getModel().setValue(nutritionValue);
     }
 }

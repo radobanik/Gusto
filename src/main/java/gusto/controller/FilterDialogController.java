@@ -1,7 +1,9 @@
 package gusto.controller;
 
-import gusto.DAL.entity.Category;
-import gusto.DAL.entity.Ingredient;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
+
+import gusto.BL.models.RecipeFilterModel;
 import gusto.model.ComboBoxModelAdapter;
 import gusto.model.Filter;
 import gusto.view.dialogs.FilterDialog;
@@ -11,27 +13,26 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class FilterDialogController extends EntityDialogController<Filter, FilterDialog> {
-    private final Filter filter;
-    private final Map<Ingredient, JCheckBox> ingredients = new HashMap<>();
+public class FilterDialogController extends EntityDialogController<RecipeFilterModel, FilterDialog> {
+    private final RecipeFilterModel filterModel;
+    private final Map<IngredientModel, JCheckBox> ingredients = new HashMap<>();
 
-    public FilterDialogController(Filter filter, ListModel<Category> categoryListModel, List<Ingredient> ingredientList) {
+    public FilterDialogController(RecipeFilterModel filterModel, ListModel<CategoryModel> categoryListModel, ListModel<IngredientModel> ingredientList) {
         super(new FilterDialog());
-        this.filter = filter;
-        ComboBoxModelAdapter<Category> categoryAdapter = new ComboBoxModelAdapter<>(categoryListModel);
+        this.filterModel = filterModel;
+        ComboBoxModelAdapter<CategoryModel> categoryAdapter = new ComboBoxModelAdapter<>(categoryListModel);
         categoryAdapter.setSelectedItem(categoryListModel.getElementAt(0));
         dialog.setCategoriesModel(categoryAdapter);
 
-        for (int i = 0; i < ingredientList.size(); i++) {
-            Ingredient ingredient = ingredientList.get(i);
+        for (int i = 0; i < ingredientList.getSize(); i++) {
+            IngredientModel ingredient = ingredientList.getElementAt(i);
             ingredients.put(ingredient, dialog.addIngredientCheckBox(ingredient));
-            System.out.println(String.format("added %d", i));
         }
     }
 
     @Override
-    public Filter getEntity() {
-        return new Filter();
+    public RecipeFilterModel getEntity() {
+        return filterModel;
     }
 
     @Override

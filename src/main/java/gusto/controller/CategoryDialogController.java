@@ -1,6 +1,6 @@
 package gusto.controller;
 
-import gusto.DAL.entity.Category;
+import gusto.BL.models.CategoryModel;
 import gusto.view.dialogs.CategoryDialog;
 import gusto.utils.utils;
 
@@ -11,12 +11,12 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Optional;
 
-public class CategoryDialogController extends EntityDialogController<Category, CategoryDialog> {
-    private final Category category;
+public class CategoryDialogController extends EntityDialogController<CategoryModel, CategoryDialog> {
+    private final CategoryModel category;
     private static final Border highlightBorder = BorderFactory.createLineBorder(Color.BLACK, 2);
     private static final Border noneBorder = BorderFactory.createLineBorder(Color.BLACK, 0);
 
-    public CategoryDialogController(Category category) {
+    public CategoryDialogController(CategoryModel category) {
         super(new CategoryDialog());
         this.category = category;
         setViewValues();
@@ -24,8 +24,8 @@ public class CategoryDialogController extends EntityDialogController<Category, C
     }
 
     private void setViewValues() {
-        dialog.setName(category.getName());
-        dialog.setColor(utils.hexToColorConvertor(category.getColor()));
+        dialog.setName(category.name());
+        dialog.setColor(utils.hexToColorConvertor(category.color()));
     }
 
     private void setColorPicker() {
@@ -53,9 +53,7 @@ public class CategoryDialogController extends EntityDialogController<Category, C
     }
 
     @Override
-    public Category getEntity() {
-        category.setName(dialog.getName());
-        category.setColor(utils.colorToHexConvertor(dialog.getColor()));
+    public CategoryModel getEntity() {
         return category;
     }
 
