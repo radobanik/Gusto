@@ -2,11 +2,14 @@ package gusto;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import gusto.view.MainWindow;
-
 import javax.swing.*;
 import java.awt.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+
+import javax.swing.*;
+import java.awt.*;
 
 /**
  * The entry point of the application.
@@ -26,3 +29,6 @@ public class Main {
         }
     }
 }
+
+
+
