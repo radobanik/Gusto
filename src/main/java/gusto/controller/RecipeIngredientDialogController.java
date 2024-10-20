@@ -1,47 +1,63 @@
 package gusto.controller;
 
-import gusto.DAL.entity.Ingredient;
-import gusto.DAL.entity.Unit;
+import gusto.BL.models.IngredientModel;
+import gusto.BL.models.RecipeIngredientModel;
+import gusto.BL.models.UnitModel;
+import gusto.COMMON.enums.BaseUnit;
 import gusto.model.ComboBoxModelAdapter;
 
 import gusto.view.dialogs.RecipeIngredientDialog;
 
 import javax.swing.*;
+import java.awt.event.ActionEvent;
 
-public class RecipeIngredientDialogController extends EntityDialogController<Ingredient, RecipeIngredientDialog> {
-    private final Ingredient ingredient;
-    private final ComboBoxModel<Unit> unitModel;
+public class RecipeIngredientDialogController extends EntityDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
+    private final RecipeIngredientModel recipeIngredientModel;
+    private final ComboBoxModel<IngredientModel> ingredientModel;
+    private final ComboBoxModel<UnitModel> unitModel;
 
-    public RecipeIngredientDialogController(Ingredient ingredient, ListModel<Unit> unitModel) {
+    public RecipeIngredientDialogController(RecipeIngredientModel ingredient,
+                                            ListModel<IngredientModel> ingredientsListModel,
+                                            ListModel<UnitModel> unitsListModel) {
         super(new RecipeIngredientDialog());
-        this.ingredient = ingredient;
-        this.unitModel = new ComboBoxModelAdapter<>(unitModel);
-        setViewValues();
+        this.recipeIngredientModel = ingredient;
+        ingredientModel = new ComboBoxModelAdapter<>(ingredientsListModel);
+        unitModel = new ComboBoxModelAdapter<>(unitsListModel);
+        if (recipeIngredientModel != null) {
+            setViewValues();
+        }
+        setModels();
+
+        dialog.setAddAction(new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                addAction();
+            }
+        });
     }
 
     private void setViewValues() {
-        dialog.setName(ingredient.getName());
-        dialog.setQuantity(ingredient.getQuantity());
-        dialog.setComboBox(unitModel);
-        unitModel.setSelectedItem(ingredient.getUnit());
+        dialog.setQuantity(recipeIngredientModel.quantity());
+    }
+
+    private void setModels() {
+        dialog.setIngredientModel(ingredientModel);
+        dialog.setUnitModel(unitModel);
+        unitModel.setSelectedItem(new UnitModel(5, "S", BaseUnit.GRAM, 50)); // TODO: replace with recipeIngredientModel.unit()
     }
 
     @Override
-    public Ingredient getEntity() {
-        ingredient.setName(dialog.getName());
-        ingredient.setQuantity(Double.parseDouble(dialog.getQuantity()));
-        ingredient.setUnit((Unit) unitModel.getSelectedItem());
-        return ingredient;
+    public RecipeIngredientModel getEntity() {
+        return recipeIngredientModel;
     }
 
     @Override
     public boolean validate() {
-        try {
-            Double.parseDouble(dialog.getQuantity());
-            return !dialog.getName().isEmpty();
-        }
-        catch (NumberFormatException e) {
-            return false;
-        }
+        return true;
+    }
+
+    private void addAction() {
+        IngredientDialogController idc = new IngredientDialogController(null);
+        idc.showDialog(dialog.getMainPanel(), "New ingredient");
     }
 }

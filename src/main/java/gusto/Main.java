@@ -1,5 +1,6 @@
 package gusto;
 
+import gusto.BL.models.*;
 import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.entity.CategoryEntity;

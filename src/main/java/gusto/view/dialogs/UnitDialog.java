@@ -1,8 +1,6 @@
 package gusto.view.dialogs;
 
-import gusto.DAL.entity.Unit;
-import gusto.DAL.entity.enums.BaseUnit;
-import gusto.renderers.UnitComboBoxRenderer;
+import gusto.COMMON.enums.BaseUnit;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;

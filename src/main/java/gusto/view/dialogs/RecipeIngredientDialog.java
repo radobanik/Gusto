@@ -1,7 +1,10 @@
 package gusto.view.dialogs;
 
-import gusto.DAL.entity.Unit;
-import gusto.renderers.UnitComboBoxRenderer;
+import gusto.BL.models.IngredientModel;
+import gusto.BL.models.UnitModel;
+import gusto.controller.ActionContainer;
+import gusto.renderers.IngredientRenderer;
+import gusto.renderers.UnitRenderer;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -9,30 +12,29 @@ import java.awt.*;
 
 public class RecipeIngredientDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());
-    private final JTextField ingredientName = new JTextField();
+    private final JComboBox<IngredientModel> ingredient = new JComboBox<>();
     private final JTextField ingredientQuantity = new JTextField();
-    private final JComboBox<Unit> unitsComboBox = new JComboBox<>();
+    private final JComboBox<UnitModel> unit = new JComboBox<>();
+    private final ActionContainer add = new ActionContainer("+");
 
     public RecipeIngredientDialog() {
         setSize(new Dimension(300, 300));
 
-        panel.add(new JLabel("Name:"), "grow");
-        panel.add(ingredientName, "grow, wmin 150lp, wrap");
+        panel.add(new JLabel("Ingredient:"), "grow");
+        panel.add(ingredient, "grow, wmin 150lp");
+        panel.add(new JButton(add), "wrap");
+        ingredient.setRenderer(new IngredientRenderer());
 
         panel.add(new JLabel("Quantity:"), "grow");
         panel.add(ingredientQuantity, "grow, wmin 150lp");
-        panel.add(unitsComboBox, "grow, wmin 200lp");
-        unitsComboBox.setRenderer(new UnitComboBoxRenderer());
+        panel.add(unit, "grow, wmin 200lp");
+        unit.setRenderer(new UnitRenderer());
 
         add(panel);
     }
 
-    public String getName() {
-        return ingredientName.getText();
-    }
-
-    public void setName(String name) {
-        ingredientName.setText(name);
+    public void setIngredientModel(ComboBoxModel<IngredientModel> ingredientModel) {
+        ingredient.setModel(ingredientModel);
     }
 
     public String getQuantity() {
@@ -43,11 +45,12 @@ public class RecipeIngredientDialog extends EntityDialog {
         ingredientQuantity.setText(Double.toString(quantity));
     }
 
-    public void setIngredientQuantityWarning(boolean isWarning) {
-        ingredientQuantity.setBackground(isWarning ? Color.PINK : Color.WHITE);
+    public void setUnitModel(ComboBoxModel<UnitModel> unitModel) {
+
+        unit.setModel(unitModel);
     }
 
-    public void setComboBox(ComboBoxModel<Unit> unitModel) {
-        unitsComboBox.setModel(unitModel);
+    public void setAddAction(Action action) {
+        add.setAction(action);
     }
 }
