@@ -9,10 +9,14 @@ import gusto.DAL.entity.UnitEntity;
 import gusto.DAL.repository.CategoryRepositoryImpl;
 import gusto.DAL.repository.IngredientRepositoryImpl;
 import gusto.DAL.repository.UnitRepositoryImpl;
-import gusto.controller.RecipeDialogController;
-import gusto.controller.RecipeIngredientDialogController;
+import gusto.controller.CategoryDialogController;
+import gusto.controller.IngredientDialogController;
+import gusto.model.UnitListModel;
+import gusto.view.dialogs.CategoryDialog;
+import gusto.view.dialogs.RecipeDialog;
 
 import javax.swing.*;
+import javax.swing.event.ListDataListener;
 import java.awt.*;
 import java.util.List;
 
@@ -65,32 +69,17 @@ public class Main {
         allIngredients = ingredientRepo.getAll();
 
         // Rerun the application to observe data persistence. Newly added records should remain in the database after each rerun.
+
         Frame frame = new Frame();
         JPanel panel = new JPanel();
         frame.add(panel);
+        Unit a = new Unit("A", BaseUnit.GRAM, 5);
+        Unit b = new Unit("B", BaseUnit.MILLILITER, 8.8);
+        UnitListModel unitModel = new UnitListModel(List.of(a, b));
+        ing.setUnit(a);
+        IngredientDialogController idg = new IngredientDialogController(ing, unitModel);
+        idg.showDialog(panel, "Ingredient");
 
-        UnitModel a = new UnitModel(0, "A", BaseUnit.GRAM, 5);
-        UnitModel b = new UnitModel(1, "B", BaseUnit.MILLILITER, 8.8);
-        DefaultListModel<UnitModel> unitModel = new DefaultListModel<>();
-        unitModel.addAll(List.of(a, b));
-
-        IngredientModel c = new IngredientModel(0, "Maslo", 231);
-        IngredientModel d = new IngredientModel(1, "Vajce", 195);
-        DefaultListModel<IngredientModel> ingredientModel = new DefaultListModel<>();
-        ingredientModel.addAll(List.of(c, d));
-
-        CategoryModel e = new CategoryModel(0, "Polievky", "#548732ff");
-        CategoryModel f = new CategoryModel(1, "Ryža", "#2463a4f5");
-        DefaultListModel<CategoryModel> categoryModel = new DefaultListModel<>();
-        categoryModel.addAll(List.of(e, f));
-
-        // RecipeIngredientModel rim = new RecipeIngredientModel(0, null, null, 50, new UnitEntity("sda", BaseUnit.GRAM, 5));
-        // RecipeIngredientDialogController ridc = new RecipeIngredientDialogController(rim, ingredientModel, unitModel);
-        // ridc.showDialog(panel, "Recipe ingredient");
-
-        RecipeDetailModel rdm = new RecipeDetailModel(0, "Receptik", null, categoryModel.elementAt(0), "Dobre dobre", "", 5, 7);
-        RecipeDialogController rdc = new RecipeDialogController(rdm, categoryModel, ingredientModel, unitModel);
-        rdc.showDialog(panel, "Recipe");
         // CategoryDialogController cdc = new CategoryDialogController(new Category("Cat", "#520f53a4"));
         // cdc.showDialog(panel, "Category");
     }

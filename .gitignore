@@ -7,6 +7,15 @@
 /dataSources/
 /dataSources.local.xml
 
-data/
-.idea/
-target/
+# IntelliJ IDEA specific
+*.iml
+/.idea/
+
+# Apache Derby specific
+/derby.log
+
+# JVM crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+
+# db
+/data/*
