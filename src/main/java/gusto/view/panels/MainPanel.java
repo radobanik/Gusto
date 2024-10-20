@@ -27,6 +27,9 @@ public class MainPanel extends JPanel {
         this.editAction = new EditAction(null, modelType);
         this.deleteAction = new DeleteAction(null, modelType);
 
+        editAction.setEnabled(false);
+        deleteAction.setEnabled(false);
+
         this.context = context;
 
         this.setLayout(new SpringLayout());

@@ -15,6 +15,7 @@ import gusto.model.RecipeTableModel;
 import gusto.utils.ModelGenerator;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
 import java.util.ArrayList;
 
@@ -53,8 +54,10 @@ public class RecipePanel extends MainPanel {
         // Table
         var model = new RecipeTableModel(modelGenerator.getRecipes());
         var table = new JTable(model);
-//        table.setAutoCreateRowSorter(true);
+        table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
+        table.setAutoCreateRowSorter(true);
         var scrollPane = new JScrollPane(table);
+        this.add(scrollPane);
 
 
         // Specification of component spans in UI layout
@@ -63,9 +66,17 @@ public class RecipePanel extends MainPanel {
         sl.putConstraint(SpringLayout.WEST, toolBar, 0, SpringLayout.WEST, this);
         sl.putConstraint(SpringLayout.EAST, toolBar, 0, SpringLayout.EAST, this);
 
-        sl.putConstraint(SpringLayout.NORTH, scrollPane, 10, SpringLayout.SOUTH, toolBar);
-        sl.putConstraint(SpringLayout.WEST, scrollPane, 0, SpringLayout.WEST, this);
-        sl.putConstraint(SpringLayout.EAST, scrollPane, 0, SpringLayout.EAST, this);
+        sl.putConstraint(SpringLayout.NORTH, scrollPane, 5, SpringLayout.SOUTH, toolBar);
+        sl.putConstraint(SpringLayout.WEST, scrollPane, 5, SpringLayout.WEST, this);
+        sl.putConstraint(SpringLayout.EAST, scrollPane, -5, SpringLayout.EAST, this);
+        sl.putConstraint(SpringLayout.SOUTH, scrollPane, -5, SpringLayout.SOUTH, this);
+    }
+
+    private void rowSelectionChanged(ListSelectionEvent e) {
+        var selectionModel = (DefaultListSelectionModel) e.getSource();
+
+        this.editAction.setEnabled(selectionModel.getSelectedItemsCount() == 1);
+        this.deleteAction.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
     }
 
 }
