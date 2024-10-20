@@ -60,12 +60,23 @@ public class StatisticsPanel extends JPanel {
         // PLACEHOLDER FUNCTION
         var panel = new JPanel();
         panel.setMinimumSize(new Dimension(100, 100));
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
 
         int i = 0;
         for (String category : categoryColorMap.keySet()) {
+            var recipeNoun = "";
+            if (i == 0) {
+                recipeNoun = "No Recipes";
+            }
+            else if (i == 1) {
+                recipeNoun = "1 Recipe";
+            }
+            else {
+                recipeNoun = String.format("%d Recipes", i);
+            }
+            var label = new JLabel(String.format("%s: %s (%.2f %%)", category, recipeNoun, ((float) (i)/465) * 100));
             i++;
-            var label = new JLabel(String.format("%s: %d recipe(s) (%.2f %%)", category, i + 1, ((float) (i+1)/465) * 100));
+
             label.setOpaque(true);
             label.setFont(new Font("Serif", Font.PLAIN, 20));
             label.setBackground(Color.decode(categoryColorMap.get(category)));
