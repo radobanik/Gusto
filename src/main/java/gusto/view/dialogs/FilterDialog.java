@@ -1,8 +1,8 @@
 package gusto.view.dialogs;
 
-import gusto.DAL.entity.Category;
-import gusto.DAL.entity.Ingredient;
-import gusto.renderers.CategoryComboBoxRenderer;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
+import gusto.renderers.CategoryRenderer;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -11,7 +11,7 @@ import java.awt.*;
 public class FilterDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());
     private final JPanel ingredients = new JPanel();
-    private final JComboBox<Category> categories = new JComboBox<>();
+    private final JComboBox<CategoryModel> categories = new JComboBox<>();
     private final JSpinner portionsFrom = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JSpinner portionsTo = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JSpinner timeFrom = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
@@ -30,7 +30,7 @@ public class FilterDialog extends EntityDialog {
         innerPanel = new JPanel(new MigLayout());
         innerPanel.add(new JLabel("Category:"), "grow, aligny top");
         innerPanel.add(categories, "wrap, wmin 150lp, grow");
-        categories.setRenderer(new CategoryComboBoxRenderer());
+        categories.setRenderer(new CategoryRenderer());
 
         innerPanel.add(new JSeparator(SwingConstants.HORIZONTAL), "wrap, h 20!");
 
@@ -51,12 +51,12 @@ public class FilterDialog extends EntityDialog {
         add(panel);
     }
 
-    public void setCategoriesModel(ComboBoxModel<Category> categoryComboBoxModel) {
+    public void setCategoriesModel(ComboBoxModel<CategoryModel> categoryComboBoxModel) {
         categories.setModel(categoryComboBoxModel);
     }
 
-    public JCheckBox addIngredientCheckBox(Ingredient ingredient) {
-        JCheckBox checkBox = new JCheckBox(ingredient.getName());
+    public JCheckBox addIngredientCheckBox(IngredientModel ingredient) {
+        JCheckBox checkBox = new JCheckBox(ingredient.name());
         ingredients.add(checkBox);
         return checkBox;
     }

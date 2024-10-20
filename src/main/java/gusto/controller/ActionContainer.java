@@ -10,6 +10,13 @@ import java.awt.event.*;
 public class ActionContainer extends AbstractAction {
     private Action action = null;
 
+    public ActionContainer(String name) {
+        super(name);
+    }
+    public ActionContainer(String name, Icon icon) {
+        super(name, icon);
+    }
+
     public Action getAction() {
         return action;
     }

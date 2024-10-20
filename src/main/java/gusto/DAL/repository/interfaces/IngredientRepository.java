@@ -1,12 +1,13 @@
 package gusto.DAL.repository.interfaces;
 
-import gusto.DAL.entity.Ingredient;
-import gusto.DAL.entity.Unit;
+import gusto.DAL.entity.IngredientEntity;
+import gusto.DAL.entity.RecipeEntity;
+import gusto.DAL.entity.UnitEntity;
 
 import java.util.List;
 
-public interface IngredientRepository extends CrudRepository<Ingredient> {
+public interface IngredientRepository extends CrudRepository<IngredientEntity> {
 
-    List<Ingredient> getByName(String name);
-    List<Ingredient> getByUnit(Unit unit);
+    List<IngredientEntity> getByName(String name);
+    List<IngredientEntity> getByRecipe(int recipeId);
 }

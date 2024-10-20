@@ -1,232 +1,168 @@
 package gusto.DAL.repository;
 
-import gusto.DAL.database.H2DbContext;
-import gusto.DAL.entity.Category;
-import gusto.DAL.entity.Ingredient;
-import gusto.DAL.entity.Recipe;
+import gusto.DAL.database.interfaces.DbContext;
+import gusto.DAL.entity.RecipeEntity;
+import gusto.DAL.entity.CategoryEntity;
+import gusto.DAL.entity.IngredientEntity;
+import gusto.DAL.entity.RecipeIngredientEntity;
 import gusto.DAL.repository.interfaces.RecipeRepository;
 
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class RecipeRepositoryImpl implements RecipeRepository {
+    private final DbContext dbContext;
 
-    public RecipeRepositoryImpl() {
+    public RecipeRepositoryImpl(DbContext dbContext) {
+        this.dbContext = dbContext;
     }
 
     @Override
-    public void add(Recipe entity) {
-        String insertRecipeSql = "INSERT INTO recipes (name, category_id, instructions) VALUES (?, ?, ?)";
-        String insertIngredientSql = "INSERT INTO recipe_ingredients (recipe_id, ingredient_id) VALUES (?, ?)";
+    public void add(RecipeEntity recipe) {
+        String sql = "INSERT INTO recipes (name, description, category_id, instructions, portions, preparation_time, last_change) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, recipe.getName());
+            stmt.setString(2, recipe.getDescription());
+            stmt.setInt(3, recipe.getCategory().getId());
+            stmt.setString(4, recipe.getInstructions());
+            stmt.setInt(5, recipe.getPortions());
+            stmt.setInt(6, recipe.getPreparationTime());
 
-        try (Connection conn = H2DbContext.getConnection();
-             PreparedStatement recipeStmt = conn.prepareStatement(insertRecipeSql, Statement.RETURN_GENERATED_KEYS);
-             PreparedStatement ingredientStmt = conn.prepareStatement(insertIngredientSql)) {
+            Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
+            stmt.setTimestamp(7, timestamp);
 
-            // Insert recipe details
-            recipeStmt.setString(1, entity.getName());
-            recipeStmt.setInt(2, entity.getCategory().getId());
-            recipeStmt.setString(3, entity.getInstructions());
-            recipeStmt.executeUpdate();
+            stmt.executeUpdate();
 
-            // Retrieve the generated recipe ID
-            ResultSet generatedKeys = recipeStmt.getGeneratedKeys();
-            if (generatedKeys.next()) {
-                int recipeId = generatedKeys.getInt(1);
-
-                // Insert ingredients related to the recipe
-                for (Ingredient ingredient : entity.getIngredients()) {
-                    ingredientStmt.setInt(1, recipeId);
-                    ingredientStmt.setInt(2, ingredient.getId());
-                    ingredientStmt.executeUpdate();
-                }
-            }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error while adding recipe", e);
         }
     }
 
     @Override
-    public void update(Recipe entity) {
-        String updateRecipeSql = "UPDATE recipes SET name = ?, category_id = ?, instructions = ? WHERE id = ?";
-        String deleteIngredientsSql = "DELETE FROM recipe_ingredients WHERE recipe_id = ?";
-        String insertIngredientSql = "INSERT INTO recipe_ingredients (recipe_id, ingredient_id) VALUES (?, ?)";
-
-        try (Connection conn = H2DbContext.getConnection();
-             PreparedStatement updateStmt = conn.prepareStatement(updateRecipeSql);
-             PreparedStatement deleteStmt = conn.prepareStatement(deleteIngredientsSql);
-             PreparedStatement insertIngredientStmt = conn.prepareStatement(insertIngredientSql)) {
-
-            // Update recipe details
-            updateStmt.setString(1, entity.getName());
-            updateStmt.setInt(2, entity.getCategory().getId());
-            updateStmt.setString(3, entity.getInstructions());
-            updateStmt.setInt(4, entity.getId());
-            updateStmt.executeUpdate();
-
-            // Delete existing ingredients
-            deleteStmt.setInt(1, entity.getId());
-            deleteStmt.executeUpdate();
-
-            // Insert updated ingredients
-            for (Ingredient ingredient : entity.getIngredients()) {
-                insertIngredientStmt.setInt(1, entity.getId());
-                insertIngredientStmt.setInt(2, ingredient.getId());
-                insertIngredientStmt.executeUpdate();
-            }
-
+    public void update(RecipeEntity recipe) {
+        String sql = "UPDATE recipes SET name = ?, description = ?, category_id = ?, instructions = ?, portions = ?, preparation_time = ? WHERE id = ?";
+        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
+            stmt.setString(1, recipe.getName());
+            stmt.setString(2, recipe.getDescription());
+            stmt.setInt(3, recipe.getCategory().getId());
+            stmt.setString(4, recipe.getInstructions());
+            stmt.setInt(5, recipe.getPortions());
+            stmt.setInt(6, recipe.getPreparationTime());
+            stmt.setInt(7, recipe.getId());
+            stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error while updating recipe", e);
         }
     }
 
     @Override
     public void delete(int id) {
-        String deleteRecipeSql = "DELETE FROM recipes WHERE id = ?";
-        String deleteIngredientsSql = "DELETE FROM recipe_ingredients WHERE recipe_id = ?";
-
-        try (Connection conn = H2DbContext.getConnection();
-             PreparedStatement deleteRecipeStmt = conn.prepareStatement(deleteRecipeSql);
-             PreparedStatement deleteIngredientsStmt = conn.prepareStatement(deleteIngredientsSql)) {
-
-            // Delete ingredients associated with the recipe
-            deleteIngredientsStmt.setInt(1, id);
-            deleteIngredientsStmt.executeUpdate();
-
-            // Delete the recipe itself
-            deleteRecipeStmt.setInt(1, id);
-            deleteRecipeStmt.executeUpdate();
-
+        String sql = "DELETE FROM recipes WHERE id = ?";
+        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error while deleting recipe", e);
         }
     }
 
     @Override
-    public Recipe getById(int id) {
-        String queryRecipe = "SELECT * FROM recipes WHERE id = ?";
-        String queryIngredients = "SELECT * FROM recipe_ingredients JOIN ingredients ON recipe_ingredients.ingredient_id = ingredients.id WHERE recipe_ingredients.recipe_id = ?";
-        Recipe recipe = null;
-
-        try (Connection conn = H2DbContext.getConnection();
-             PreparedStatement recipeStmt = conn.prepareStatement(queryRecipe);
-             PreparedStatement ingredientsStmt = conn.prepareStatement(queryIngredients)) {
-
-            recipeStmt.setInt(1, id);
-            ResultSet recipeRs = recipeStmt.executeQuery();
-
-            if (recipeRs.next()) {
-                // Get the category and recipe details
-                Category category = new CategoryRepositoryImpl().getById(recipeRs.getInt("category_id"));
-                List<Ingredient> ingredients = new ArrayList<>();
-
-                ingredientsStmt.setInt(1, id);
-                ResultSet ingredientsRs = ingredientsStmt.executeQuery();
-                while (ingredientsRs.next()) {
-                    ingredients.add(new Ingredient(
-                            ingredientsRs.getInt("id"),
-                            ingredientsRs.getString("name"),
-                            ingredientsRs.getDouble("quantity"),
-                            new UnitRepositoryImpl().getById(ingredientsRs.getInt("unit_id"))
-                    ));
-                }
-
-                recipe = new Recipe(
-                        id,
-                        recipeRs.getString("name"),
-                        ingredients,
-                        category,
-                        recipeRs.getString("instructions")
-                );
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        return recipe;
-    }
-
-    @Override
-    public List<Recipe> getAll() {
-        String query = "SELECT * FROM recipes";
-        List<Recipe> recipes = new ArrayList<>();
-
-        try (Connection conn = H2DbContext.getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(query)) {
-
-            while (rs.next()) {
-                recipes.add(getById(rs.getInt("id")));
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return recipes;
-    }
-
-    @Override
-    public List<Recipe> getByName(String name) {
-        String query = "SELECT * FROM recipes WHERE name LIKE ?";
-        List<Recipe> recipes = new ArrayList<>();
-
-        try (Connection conn = H2DbContext.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-
-            stmt.setString(1, "%" + name + "%");
+    public RecipeEntity getById(int id) {
+        String sql = "SELECT * FROM recipes WHERE id = ?";
+        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
+            stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                recipes.add(getById(rs.getInt("id")));
+            if (rs.next()) {
+                return mapRowToRecipe(rs);
             }
-
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error while finding recipe by id", e);
+        }
+        return null;
+    }
+
+    @Override
+    public List<RecipeEntity> getAll() {
+        List<RecipeEntity> recipes = new ArrayList<>();
+        String sql = "SELECT * FROM recipes";
+        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                recipes.add(mapRowToRecipe(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error while finding all recipes", e);
         }
         return recipes;
     }
 
     @Override
-    public List<Recipe> getByCategory(Category category) {
-        String query = "SELECT * FROM recipes WHERE category_id = ?";
-        List<Recipe> recipes = new ArrayList<>();
+    public List<RecipeEntity> getByName(String name) {
+        List<RecipeEntity> recipes = new ArrayList<>();
+        String sql = "SELECT * FROM recipes WHERE name ILIKE ?";
+        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
+            stmt.setString(1, "%" + name + "%"); // Use wildcard for partial match
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                recipes.add(mapRowToRecipe(rs));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error while finding recipes by name", e);
+        }
+        return recipes;
+    }
 
-        try (Connection conn = H2DbContext.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-
+    @Override
+    public List<RecipeEntity> getByCategory(CategoryEntity category) {
+        List<RecipeEntity> recipes = new ArrayList<>();
+        String sql = "SELECT * FROM recipes WHERE category_id = ?";
+        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
             stmt.setInt(1, category.getId());
             ResultSet rs = stmt.executeQuery();
-
             while (rs.next()) {
-                recipes.add(getById(rs.getInt("id")));
+                recipes.add(mapRowToRecipe(rs));
             }
-
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error while finding recipes by category", e);
         }
         return recipes;
     }
 
     @Override
-    public List<Recipe> getByIngredient(Ingredient ingredient) {
-        String query = "SELECT * FROM recipes JOIN recipe_ingredients ON recipes.id = recipe_ingredients.recipe_id WHERE recipe_ingredients.ingredient_id = ?";
-        List<Recipe> recipes = new ArrayList<>();
-
-        try (Connection conn = H2DbContext.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-
+    public List<RecipeEntity> getByIngredient(IngredientEntity ingredient) {
+        List<RecipeEntity> recipes = new ArrayList<>();
+        String sql = "SELECT r.* FROM recipes r " +
+                     "JOIN recipe_ingredients ri ON r.id = ri.recipe_id " +
+                     "WHERE ri.ingredient_id = ?";
+        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
             stmt.setInt(1, ingredient.getId());
             ResultSet rs = stmt.executeQuery();
-
             while (rs.next()) {
-                recipes.add(getById(rs.getInt("id")));
+                recipes.add(mapRowToRecipe(rs));
             }
-
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Error while finding recipes by ingredient", e);
         }
         return recipes;
+    }
+
+    private RecipeEntity mapRowToRecipe(ResultSet rs) throws SQLException {
+        var ingredients = new IngredientRepositoryImpl(dbContext).getByRecipe(rs.getInt("id"));
+        var category = new CategoryRepositoryImpl(dbContext).getById(rs.getInt("category_id"));
+
+        RecipeEntity recipe = new RecipeEntity(
+                rs.getInt("id"),
+                rs.getString("name"),
+                ingredients,
+                category,
+                rs.getString("instructions"),
+                rs.getInt("portions"),
+                rs.getInt("preparation_time")
+        );
+        recipe.setDescription(rs.getString("description"));
+        recipe.setLastChange(rs.getTimestamp("last_change") != null ? rs.getTimestamp("last_change").toLocalDateTime() : null);
+        return recipe;
     }
 }

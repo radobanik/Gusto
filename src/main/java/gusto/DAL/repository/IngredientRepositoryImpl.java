@@ -1,8 +1,7 @@
 package gusto.DAL.repository;
 
-import gusto.DAL.database.H2DbContext;
-import gusto.DAL.entity.Ingredient;
-import gusto.DAL.entity.Unit;
+import gusto.DAL.database.interfaces.DbContext;
+import gusto.DAL.entity.IngredientEntity;
 import gusto.DAL.repository.interfaces.IngredientRepository;
 
 import java.sql.*;
@@ -10,20 +9,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class IngredientRepositoryImpl implements IngredientRepository {
+    private final DbContext dbContext;
 
-    public IngredientRepositoryImpl() {
-
+    public IngredientRepositoryImpl(DbContext dbContext) {
+        this.dbContext = dbContext;
     }
 
     @Override
-    public void add(Ingredient entity) {
-        String insertSql = "INSERT INTO ingredients (name, quantity, unit_id) VALUES (?, ?, ?)";
-
-        try (Connection conn = H2DbContext.getConnection();
+    public void add(IngredientEntity ingredient) {
+        String insertSql = "INSERT INTO ingredients (name, kcal) VALUES (?, ?)";
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(insertSql)) {
-            stmt.setString(1, entity.getName());
-            stmt.setDouble(2, entity.getQuantity());
-            stmt.setInt(3, entity.getUnit().getId());
+            stmt.setString(1, ingredient.getName());
+            stmt.setInt(2, ingredient.getKcal());
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -31,15 +29,13 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public void update(Ingredient entity) {
-        String updateSql = "UPDATE ingredients SET name = ?, quantity = ?, unit_id = ? WHERE id = ?";
-
-        try (Connection conn = H2DbContext.getConnection();
+    public void update(IngredientEntity ingredient) {
+        String updateSql = "UPDATE ingredients SET name = ?, kcal = ? WHERE id = ?";
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(updateSql)) {
-            stmt.setString(1, entity.getName());
-            stmt.setDouble(2, entity.getQuantity());
-            stmt.setInt(3, entity.getUnit().getId());
-            stmt.setInt(4, entity.getId());
+            stmt.setString(1, ingredient.getName());
+            stmt.setInt(2, ingredient.getKcal());
+            stmt.setInt(3, ingredient.getId());
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -49,8 +45,7 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     @Override
     public void delete(int id) {
         String deleteSql = "DELETE FROM ingredients WHERE id = ?";
-
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
             stmt.setInt(1, id);
             stmt.executeUpdate();
@@ -60,16 +55,20 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public Ingredient getById(int id) {
+    public IngredientEntity getById(int id) {
         String selectSql = "SELECT * FROM ingredients WHERE id = ?";
-        Ingredient ingredient = null;
+        IngredientEntity ingredient = null;
 
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(selectSql)) {
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
-                ingredient = mapResultSetToIngredient(rs);
+                ingredient = new IngredientEntity(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getInt("kcal")
+                );
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -78,15 +77,20 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public List<Ingredient> getAll() {
+    public List<IngredientEntity> getAll() {
         String query = "SELECT * FROM ingredients";
-        List<Ingredient> ingredients = new ArrayList<>();
+        List<IngredientEntity> ingredients = new ArrayList<>();
 
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              Statement stmt = conn.createStatement()) {
             ResultSet rs = stmt.executeQuery(query);
             while (rs.next()) {
-                ingredients.add(mapResultSetToIngredient(rs));
+                IngredientEntity ingredient = new IngredientEntity(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getInt("kcal")
+                );
+                ingredients.add(ingredient);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -95,16 +99,21 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public List<Ingredient> getByName(String name) {
+    public List<IngredientEntity> getByName(String name) {
         String query = "SELECT * FROM ingredients WHERE name = ?";
-        List<Ingredient> ingredients = new ArrayList<>();
+        List<IngredientEntity> ingredients = new ArrayList<>();
 
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, name);
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
-                ingredients.add(mapResultSetToIngredient(rs));
+                IngredientEntity ingredient = new IngredientEntity(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getInt("kcal")
+                );
+                ingredients.add(ingredient);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -113,31 +122,27 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     }
 
     @Override
-    public List<Ingredient> getByUnit(Unit unit) {
-        String query = "SELECT * FROM ingredients WHERE unit_id = ?";
-        List<Ingredient> ingredients = new ArrayList<>();
+    public List<IngredientEntity> getByRecipe(int recipeId) {
+        String query = "SELECT i.* FROM ingredients i " +
+                       "JOIN recipe_ingredients ri ON i.id = ri.ingredient_id " +
+                       "WHERE ri.recipe_id = ?";
+        List<IngredientEntity> ingredients = new ArrayList<>();
 
-        try (Connection conn = H2DbContext.getConnection();
+        try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setInt(1, unit.getId());
+            stmt.setInt(1, recipeId);
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
-                ingredients.add(mapResultSetToIngredient(rs));
+                IngredientEntity ingredient = new IngredientEntity(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        rs.getInt("kcal")
+                );
+                ingredients.add(ingredient);
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return ingredients;
-    }
-
-    private Ingredient mapResultSetToIngredient(ResultSet rs) throws SQLException {
-        int id = rs.getInt("id");
-        String name = rs.getString("name");
-        double quantity = rs.getDouble("quantity");
-
-        // Assuming UnitRepositoryImpl exists to fetch Unit data by ID
-        Unit unit = new UnitRepositoryImpl().getById(rs.getInt("unit_id"));
-
-        return new Ingredient(id, name, quantity, unit);
     }
 }
