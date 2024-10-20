@@ -30,10 +30,10 @@ public class utils {
 
     private static double calculateLuminance(Color color) {
 
-        double[] srgb = new double[] {
-                (double) color.getRed() /255,
-                (double) color.getGreen() /255,
-                (double) color.getBlue() /255
+        double[] srgb = new double[]{
+                (double) color.getRed() / 255,
+                (double) color.getGreen() / 255,
+                (double) color.getBlue() / 255
         };
 
         for (int i = 0; i < srgb.length; i++) {
@@ -47,7 +47,8 @@ public class utils {
         }
 
 
-        return 0.2126*srgb[0] + 0.7152*srgb[1] + 0.0722*srgb[2];
+        return 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
+    }
 
     public static Color hexToColorConvertor(String hexColor) {
         int red = Integer.parseInt(hexColor.substring(1, 3), 16);    // Red
