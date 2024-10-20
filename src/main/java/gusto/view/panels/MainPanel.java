@@ -6,6 +6,7 @@ import gusto.actions.DeleteAction;
 import gusto.actions.EditAction;
 import gusto.model.ModelType;
 import gusto.utils.ModelGenerator;
+import gusto.view.MainWindow;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
@@ -22,10 +23,11 @@ public class MainPanel extends JPanel {
     private DbContext context;
     protected ModelGenerator modelGenerator = new ModelGenerator();
 
+    public final JPopupMenu popupMenu;
     public final JToolBar toolBar;
     public JScrollPane tableScrollPane;
 
-    public MainPanel(ModelType modelType) {
+    public MainPanel() {
         this.addAction = null;
         this.editAction = null;
         this.deleteAction = null;
@@ -34,11 +36,17 @@ public class MainPanel extends JPanel {
 
         this.setLayout(new SpringLayout());
 
+        this.popupMenu = new JPopupMenu();
+
         this.toolBar = new JToolBar();
         toolBar.setLayout(new FlowLayout(FlowLayout.LEADING));
     }
 
     protected void organizeUI(SpringLayout sl) {
+        this.popupMenu.add(addAction);
+        this.popupMenu.add(editAction);
+        this.popupMenu.add(deleteAction);
+
         this.add(toolBar);
         this.add(tableScrollPane);
 

@@ -11,7 +11,7 @@ import javax.swing.event.ListSelectionEvent;
 
 public class UnitPanel extends MainPanel {
     public UnitPanel() {
-        super(ModelType.UNIT);
+        super();
 
 
         var model = new UnitTableModel(modelGenerator.getUnits());
@@ -28,6 +28,8 @@ public class UnitPanel extends MainPanel {
         this.deleteAction = new DeleteAction(table);
         this.deleteAction.setEnabled(false);
         toolBar.add(deleteAction);
+
+        table.setComponentPopupMenu(popupMenu);
 
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);

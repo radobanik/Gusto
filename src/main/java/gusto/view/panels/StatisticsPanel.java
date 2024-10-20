@@ -65,7 +65,7 @@ public class StatisticsPanel extends JPanel {
         int i = 0;
         for (String category : categoryColorMap.keySet()) {
             i++;
-            var label = new JLabel(String.format("%s: %d (%.2f %%)", category, i + 1, ((float) (i+1)/465) * 100));
+            var label = new JLabel(String.format("%s: %d recipe(s) (%.2f %%)", category, i + 1, ((float) (i+1)/465) * 100));
             label.setOpaque(true);
             label.setFont(new Font("Serif", Font.PLAIN, 20));
             label.setBackground(Color.decode(categoryColorMap.get(category)));

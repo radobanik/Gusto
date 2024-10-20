@@ -15,7 +15,7 @@ public final class EditAction extends AbstractAction {
     private final JTable table;
 
     public EditAction(JTable table) {
-        super("Add", Icons.EDIT_ICON);
+        super("Edit", Icons.EDIT_ICON);
         this.table = table;
 
 //        this.table = table;

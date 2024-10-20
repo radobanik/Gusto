@@ -10,7 +10,7 @@ import javax.swing.*;
 
 public class CategoryPanel extends MainPanel {
     public CategoryPanel() {
-        super(ModelType.CATEGORY);
+        super();
 
         var model = new CategoryTableModel(modelGenerator.getCategories());
         var table = new JTable(model);
@@ -27,6 +27,7 @@ public class CategoryPanel extends MainPanel {
         this.deleteAction.setEnabled(false);
         toolBar.add(deleteAction);
 
+        table.setComponentPopupMenu(popupMenu);
 
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);

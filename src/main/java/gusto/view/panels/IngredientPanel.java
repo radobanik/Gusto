@@ -10,7 +10,7 @@ import javax.swing.*;
 
 public class IngredientPanel extends MainPanel {
     public IngredientPanel() {
-        super(ModelType.INGREDIENT);
+        super();
 
         var model = new IngredientTableModel(modelGenerator.getIngredients());
         var table = new JTable(model);
@@ -26,6 +26,8 @@ public class IngredientPanel extends MainPanel {
         this.deleteAction = new DeleteAction(table);
         this.deleteAction.setEnabled(false);
         toolBar.add(deleteAction);
+
+        table.setComponentPopupMenu(popupMenu);
 
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);

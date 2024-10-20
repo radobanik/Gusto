@@ -14,7 +14,7 @@ public final class DeleteAction extends AbstractAction {
     private final JTable table;
 
     public DeleteAction(JTable table) {
-        super("Add", Icons.DELETE_ICON);
+        super("Delete", Icons.DELETE_ICON);
         this.table = table;
 
 //        this.table = table;

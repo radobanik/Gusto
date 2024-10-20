@@ -18,7 +18,7 @@ public class RecipePanel extends MainPanel {
      * Panel used in JTabbedPane of MainFrame.
      */
     public RecipePanel() {
-        super(ModelType.RECIPE);
+        super();
 
         // Table
         var model = new RecipeTableModel(modelGenerator.getRecipes());
@@ -35,6 +35,8 @@ public class RecipePanel extends MainPanel {
         this.deleteAction = new DeleteAction(table);
         this.deleteAction.setEnabled(false);
         toolBar.add(deleteAction);
+
+        table.setComponentPopupMenu(popupMenu);
 
 
         var filterButton = getFilterButton();
