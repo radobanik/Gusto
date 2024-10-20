@@ -17,11 +17,11 @@ public class IngredientDialogController extends EntityDialogController<Ingredien
 
     @Override
     public IngredientModel getEntity() {
-        return null;
+        return ingredientModel;
     }
 
     @Override
     public boolean validate() {
-        return false;
+        return !dialog.getName().isEmpty();
     }
 }

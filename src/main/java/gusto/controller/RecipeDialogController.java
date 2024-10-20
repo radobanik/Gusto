@@ -83,7 +83,11 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
 
     @Override
     public boolean validate() {
-        return true;
+        var values = new ArrayList<>();
+        values.add(!dialog.getName().isEmpty());
+        values.add(dialog.getIngredientsTable().getSelectedColumns().length != 0);
+
+        return !values.contains(false);
     }
 
     public void changeColor(ItemEvent item) {
