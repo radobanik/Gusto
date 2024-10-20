@@ -5,8 +5,10 @@ import gusto.actions.AddAction;
 import gusto.actions.DeleteAction;
 import gusto.actions.EditAction;
 import gusto.model.ModelType;
+import gusto.utils.ModelGenerator;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
 
 public class MainPanel extends JPanel {
@@ -18,9 +20,10 @@ public class MainPanel extends JPanel {
     public Action deleteAction;
 
     private DbContext context;
+    protected ModelGenerator modelGenerator = new ModelGenerator();
 
     public final JToolBar toolBar;
-    public JScrollPane scrollPane;
+    public JScrollPane tableScrollPane;
 
     public MainPanel(ModelType modelType) {
         this.addAction = new AddAction(null, modelType);
@@ -35,8 +38,20 @@ public class MainPanel extends JPanel {
         this.setLayout(new SpringLayout());
 
         this.toolBar = createToolbar();
-        this.add(this.toolBar);
+    }
 
+    protected void organizeUI(SpringLayout sl) {
+        this.add(toolBar);
+        this.add(tableScrollPane);
+
+        sl.putConstraint(SpringLayout.NORTH, toolBar, 0, SpringLayout.NORTH, this);
+        sl.putConstraint(SpringLayout.WEST, toolBar, 0, SpringLayout.WEST, this);
+        sl.putConstraint(SpringLayout.EAST, toolBar, 0, SpringLayout.EAST, this);
+
+        sl.putConstraint(SpringLayout.NORTH, tableScrollPane, 5, SpringLayout.SOUTH, toolBar);
+        sl.putConstraint(SpringLayout.WEST, tableScrollPane, 5, SpringLayout.WEST, this);
+        sl.putConstraint(SpringLayout.EAST, tableScrollPane, -5, SpringLayout.EAST, this);
+        sl.putConstraint(SpringLayout.SOUTH, tableScrollPane, -5, SpringLayout.SOUTH, this);
     }
 
     private JToolBar createToolbar() {
@@ -49,5 +64,12 @@ public class MainPanel extends JPanel {
         toolbar.addSeparator();
 
         return toolbar;
+    }
+
+    protected void rowSelectionChanged(ListSelectionEvent e) {
+        var selectionModel = (DefaultListSelectionModel) e.getSource();
+
+        this.editAction.setEnabled(selectionModel.getSelectedItemsCount() == 1);
+        this.deleteAction.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
     }
 }

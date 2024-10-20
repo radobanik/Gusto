@@ -35,8 +35,8 @@ public class ModelGenerator {
             new RecipeDetailModel(1, "Bread with butter", new ArrayList<>(ingredients), categories.get(2), "Instructions - do you need them?", "Easy to prepare", 2, 3)
         );
         this.units = List.of(
-                new UnitModel(0, "Butter", BaseUnit.GRAM, 200),
-                new UnitModel(1, "Bread", BaseUnit.GRAM, 120)
+                new UnitModel(0, "Litre", BaseUnit.MILLILITER, 1000),
+                new UnitModel(1, "Teaspoon", BaseUnit.GRAM, 5)
         );
     }
 

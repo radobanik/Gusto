@@ -20,7 +20,6 @@ import java.awt.*;
 import java.util.ArrayList;
 
 public class RecipePanel extends MainPanel {
-    private ModelGenerator modelGenerator = new ModelGenerator();
 
     /**
      * Panel used in JTabbedPane of MainFrame.
@@ -56,27 +55,13 @@ public class RecipePanel extends MainPanel {
         var table = new JTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         table.setAutoCreateRowSorter(true);
-        var scrollPane = new JScrollPane(table);
-        this.add(scrollPane);
+        this.tableScrollPane = new JScrollPane(table);
 
 
         // Specification of component spans in UI layout
         SpringLayout sl = (SpringLayout) this.getLayout();
-        sl.putConstraint(SpringLayout.NORTH, toolBar, 0, SpringLayout.NORTH, this);
-        sl.putConstraint(SpringLayout.WEST, toolBar, 0, SpringLayout.WEST, this);
-        sl.putConstraint(SpringLayout.EAST, toolBar, 0, SpringLayout.EAST, this);
 
-        sl.putConstraint(SpringLayout.NORTH, scrollPane, 5, SpringLayout.SOUTH, toolBar);
-        sl.putConstraint(SpringLayout.WEST, scrollPane, 5, SpringLayout.WEST, this);
-        sl.putConstraint(SpringLayout.EAST, scrollPane, -5, SpringLayout.EAST, this);
-        sl.putConstraint(SpringLayout.SOUTH, scrollPane, -5, SpringLayout.SOUTH, this);
-    }
-
-    private void rowSelectionChanged(ListSelectionEvent e) {
-        var selectionModel = (DefaultListSelectionModel) e.getSource();
-
-        this.editAction.setEnabled(selectionModel.getSelectedItemsCount() == 1);
-        this.deleteAction.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
+        organizeUI(sl);
     }
 
 }
