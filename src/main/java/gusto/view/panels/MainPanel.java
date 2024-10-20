@@ -1,5 +1,6 @@
 package gusto.view.panels;
 
+import gusto.DAL.database.interfaces.DbContext;
 import gusto.actions.AddAction;
 import gusto.actions.DeleteAction;
 import gusto.actions.EditAction;
@@ -16,30 +17,23 @@ public class MainPanel extends JPanel {
     public Action editAction;
     public Action deleteAction;
 
+    private DbContext context;
+
     public final JToolBar toolBar;
+    public JScrollPane scrollPane;
 
     public MainPanel(ModelType modelType) {
         this.addAction = new AddAction(null, modelType);
         this.editAction = new EditAction(null, modelType);
         this.deleteAction = new DeleteAction(null, modelType);
 
+        this.context = context;
+
         this.setLayout(new SpringLayout());
 
         this.toolBar = createToolbar();
         this.add(this.toolBar);
-        // Table
-        var tableLabel = new JLabel("Table");
-        this.add(tableLabel);
 
-        // Specification of component spans in UI layout
-        SpringLayout sl = (SpringLayout) this.getLayout();
-        sl.putConstraint(SpringLayout.NORTH, toolBar, 0, SpringLayout.NORTH, this);
-        sl.putConstraint(SpringLayout.WEST, toolBar, 0, SpringLayout.WEST, this);
-        sl.putConstraint(SpringLayout.EAST, toolBar, 0, SpringLayout.EAST, this);
-
-        sl.putConstraint(SpringLayout.NORTH, tableLabel, 10, SpringLayout.SOUTH, toolBar);
-        sl.putConstraint(SpringLayout.WEST, tableLabel, 0, SpringLayout.WEST, this);
-        sl.putConstraint(SpringLayout.EAST, tableLabel, 0, SpringLayout.EAST, this);
     }
 
     private JToolBar createToolbar() {

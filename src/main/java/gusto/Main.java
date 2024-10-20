@@ -1,6 +1,7 @@
 package gusto;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import gusto.DAL.database.H2DbContext;
 import gusto.view.MainWindow;
 import javax.swing.*;
 import java.awt.*;
@@ -14,7 +15,10 @@ public class Main {
 
     public static void main(String[] args) {
         initFlatLafLookAndFeel();
-        EventQueue.invokeLater(() -> new MainWindow().show());
+
+
+
+        EventQueue.invokeLater(() -> new MainWindow(new H2DbContext()).show());
     }
 
     private static void initFlatLafLookAndFeel() {
