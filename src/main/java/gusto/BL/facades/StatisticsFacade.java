@@ -4,7 +4,6 @@ import gusto.BL.facades.interfaces.IStatisticsFacade;
 import gusto.BL.mappers.RecipeMapper;
 import gusto.BL.models.StatisticsDetailModel;
 import gusto.BL.models.StatisticsListModel;
-import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.RecipeRepositoryImpl;
 
 import java.util.ArrayList;
@@ -17,12 +16,9 @@ public class StatisticsFacade implements IStatisticsFacade {
     private final RecipeMapper recipeMapper;
     private final RecipeRepositoryImpl recipeRepository;
 
-    private final DbContext dbContext;
-
-    StatisticsFacade(DbContext dbContext) {
-        this.dbContext = dbContext;
+    StatisticsFacade(RecipeRepositoryImpl recipeRepository) {
         this.recipeMapper = RecipeMapper.INSTANCE;
-        this.recipeRepository = new RecipeRepositoryImpl(dbContext);
+        this.recipeRepository = recipeRepository;
     }
 
     public List<StatisticsListModel> getRecipeCountByCategory() {

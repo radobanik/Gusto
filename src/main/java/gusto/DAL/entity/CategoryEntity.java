@@ -24,12 +24,12 @@ public class CategoryEntity {
         return name;
     }
 
-    public String getColor() {
-        return color;
-    }
-
     public void setName(String newName) {
         name = newName;
+    }
+
+    public String getColor() {
+        return color;
     }
 
     public void setColor(String newColor) {

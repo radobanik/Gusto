@@ -1,10 +1,9 @@
 package gusto.DAL.repository;
 
 import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.entity.RecipeEntity;
 import gusto.DAL.entity.CategoryEntity;
 import gusto.DAL.entity.IngredientEntity;
-import gusto.DAL.entity.RecipeIngredientEntity;
+import gusto.DAL.entity.RecipeEntity;
 import gusto.DAL.repository.interfaces.RecipeRepository;
 
 import java.sql.*;
@@ -134,8 +133,8 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     public List<RecipeEntity> getByIngredient(IngredientEntity ingredient) {
         List<RecipeEntity> recipes = new ArrayList<>();
         String sql = "SELECT r.* FROM recipes r " +
-                     "JOIN recipe_ingredients ri ON r.id = ri.recipe_id " +
-                     "WHERE ri.ingredient_id = ?";
+                "JOIN recipe_ingredients ri ON r.id = ri.recipe_id " +
+                "WHERE ri.ingredient_id = ?";
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
             stmt.setInt(1, ingredient.getId());
             ResultSet rs = stmt.executeQuery();

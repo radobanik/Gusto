@@ -30,28 +30,28 @@ public class RecipeIngredientEntity {
         return ingredient;
     }
 
-    public RecipeEntity getRecipe() {
-        return recipe;
-    }
-
-    public double getQuantity() {
-        return quantity;
-    }
-
-    public UnitEntity getUnit() {
-        return unit;
-    }
-
     public void setIngredient(IngredientEntity ingredient) {
         this.ingredient = ingredient;
+    }
+
+    public RecipeEntity getRecipe() {
+        return recipe;
     }
 
     public void setRecipe(RecipeEntity recipe) {
         this.recipe = recipe;
     }
 
+    public double getQuantity() {
+        return quantity;
+    }
+
     public void setQuantity(double quantity) {
         this.quantity = quantity;
+    }
+
+    public UnitEntity getUnit() {
+        return unit;
     }
 
     public void setUnit(UnitEntity unit) {
