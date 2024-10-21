@@ -1,4 +1,4 @@
-package gusto.DAL.database.tests;
+package gusto.DAL;
 
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.database.interfaces.DbContext;

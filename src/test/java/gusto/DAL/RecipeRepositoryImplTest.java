@@ -1,4 +1,4 @@
-package gusto.DAL.database.tests;
+package gusto.DAL;
 
 import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.entity.*;
