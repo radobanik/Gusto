@@ -19,16 +19,12 @@ public class MainWindow {
     public final Action importAction;
     public final Action exportAction;
 
-    private DbContext context;
-
-
-    public MainWindow(DbContext context) {
+    public MainWindow() {
         frame = createMainFrame();
 
         quitAction = new QuitAction();
         importAction = new ImportAction();
         exportAction = new ExportAction();
-        this.context = context;
 
         frame.setJMenuBar(createMenuBar());
         frame.pack();

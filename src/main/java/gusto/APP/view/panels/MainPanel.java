@@ -1,6 +1,5 @@
 package gusto.APP.view.panels;
 
-import gusto.DAL.database.interfaces.DbContext;
 import gusto.APP.utils.ModelGenerator;
 
 import javax.swing.*;
@@ -15,7 +14,6 @@ public class MainPanel extends JPanel {
     public Action editAction;
     public Action deleteAction;
 
-    private DbContext context;
     protected ModelGenerator modelGenerator = new ModelGenerator();
 
     public final JPopupMenu popupMenu;
@@ -26,8 +24,6 @@ public class MainPanel extends JPanel {
         this.addAction = null;
         this.editAction = null;
         this.deleteAction = null;
-
-        this.context = context;
 
         this.setLayout(new SpringLayout());
 
