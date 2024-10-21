@@ -2,7 +2,7 @@ package gusto;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import gusto.DAL.database.H2DbContext;
-import gusto.view.MainWindow;
+import gusto.APP.view.MainWindow;
 import javax.swing.*;
 import java.awt.*;
 import java.util.logging.Level;
