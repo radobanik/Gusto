@@ -67,14 +67,12 @@ public class StatisticsPanel extends JPanel {
             var recipeNoun = "";
             if (i == 0) {
                 recipeNoun = "No Recipes";
-            }
-            else if (i == 1) {
+            } else if (i == 1) {
                 recipeNoun = "1 Recipe";
-            }
-            else {
+            } else {
                 recipeNoun = String.format("%d Recipes", i);
             }
-            var label = new JLabel(String.format("%s: %s (%.2f %%)", category, recipeNoun, ((float) (i)/465) * 100));
+            var label = new JLabel(String.format("%s: %s (%.2f %%)", category, recipeNoun, ((float) (i) / 465) * 100));
             i++;
 
             label.setOpaque(true);

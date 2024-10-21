@@ -7,7 +7,7 @@ import gusto.DAL.repository.CategoryRepositoryImpl;
 
 import java.util.List;
 
-public class CategoryFacade  implements ICategoryFacade {  //extends FacadeBase<CategoryModel, CategoryModel>
+public class CategoryFacade implements ICategoryFacade {  //extends FacadeBase<CategoryModel, CategoryModel>
 
     private final CategoryMapper categoryMapper;
 
@@ -25,7 +25,7 @@ public class CategoryFacade  implements ICategoryFacade {  //extends FacadeBase<
 
     @Override
     public CategoryModel get(int id) {
-       return categoryMapper.toModel(category_repository.getById(id));
+        return categoryMapper.toModel(category_repository.getById(id));
     }
 
     @Override
@@ -41,11 +41,11 @@ public class CategoryFacade  implements ICategoryFacade {  //extends FacadeBase<
         return model; //todo - nutné vraciať model
     }
 
-    public List<CategoryModel> getByColor(String color){
+    public List<CategoryModel> getByColor(String color) {
         return categoryMapper.toModelList(category_repository.getByColor(color));
     }
 
-    public List<CategoryModel> getByName(String name){
+    public List<CategoryModel> getByName(String name) {
         return categoryMapper.toModelList(category_repository.getByName(name));
     }
 }

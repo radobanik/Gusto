@@ -24,12 +24,12 @@ public class IngredientEntity {
         return name;
     }
 
-    public int getKcal() {
-        return kcal;
-    }
-
     public void setName(String newName) {
         name = newName;
+    }
+
+    public int getKcal() {
+        return kcal;
     }
 
     public void setKcal(int kcal) {

@@ -10,12 +10,12 @@ public class CategoryRenderer extends ModelRenderer<CategoryModel> {
     public CategoryRenderer() {
         super(CategoryModel.class);
     }
+
     @Override
     protected void updateLabel(JLabel label, CategoryModel category) {
         if (category == null) {
             label.setText("---");
-        }
-        else {
+        } else {
             label.setText(category.name());
         }
     }

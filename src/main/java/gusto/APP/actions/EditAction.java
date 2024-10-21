@@ -4,9 +4,7 @@ import gusto.APP.model.tableModels.MainTableModel;
 import gusto.APP.utils.Icons;
 import gusto.APP.utils.ModelGenerator;
 
-import javax.swing.AbstractAction;
-import javax.swing.JTable;
-import javax.swing.KeyStroke;
+import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 

@@ -1,8 +1,8 @@
 package gusto.APP.view.dialogs;
 
+import gusto.APP.renderers.CategoryRenderer;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
-import gusto.APP.renderers.CategoryRenderer;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;

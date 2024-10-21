@@ -1,12 +1,11 @@
 package gusto.APP.controller;
 
+import gusto.APP.model.ComboBoxModelAdapter;
+import gusto.APP.view.dialogs.RecipeIngredientDialog;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeIngredientModel;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
-import gusto.APP.model.ComboBoxModelAdapter;
-
-import gusto.APP.view.dialogs.RecipeIngredientDialog;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;

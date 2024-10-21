@@ -124,8 +124,8 @@ public class IngredientRepositoryImpl implements IngredientRepository {
     @Override
     public List<IngredientEntity> getByRecipe(int recipeId) {
         String query = "SELECT i.* FROM ingredients i " +
-                       "JOIN recipe_ingredients ri ON i.id = ri.ingredient_id " +
-                       "WHERE ri.recipe_id = ?";
+                "JOIN recipe_ingredients ri ON i.id = ri.ingredient_id " +
+                "WHERE ri.recipe_id = ?";
         List<IngredientEntity> ingredients = new ArrayList<>();
 
         try (Connection conn = dbContext.getConnection();

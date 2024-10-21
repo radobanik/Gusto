@@ -7,18 +7,16 @@ import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
 
 public class MainPanel extends JPanel {
+    public final JPopupMenu popupMenu;
+    public final JToolBar toolBar;
     /**
      * Main Panel of TabbedPane.
      */
     public Action addAction;
     public Action editAction;
     public Action deleteAction;
-
-    protected ModelGenerator modelGenerator = new ModelGenerator();
-
-    public final JPopupMenu popupMenu;
-    public final JToolBar toolBar;
     public JScrollPane tableScrollPane;
+    protected ModelGenerator modelGenerator = new ModelGenerator();
 
     public MainPanel() {
         this.addAction = null;

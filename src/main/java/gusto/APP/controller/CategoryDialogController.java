@@ -1,8 +1,8 @@
 package gusto.APP.controller;
 
-import gusto.BL.models.CategoryModel;
-import gusto.APP.view.dialogs.CategoryDialog;
 import gusto.APP.utils.utils;
+import gusto.APP.view.dialogs.CategoryDialog;
+import gusto.BL.models.CategoryModel;
 
 import javax.swing.*;
 import javax.swing.border.Border;
@@ -12,9 +12,9 @@ import java.awt.event.MouseEvent;
 import java.util.Optional;
 
 public class CategoryDialogController extends EntityDialogController<CategoryModel, CategoryDialog> {
-    private final CategoryModel category;
     private static final Border highlightBorder = BorderFactory.createLineBorder(Color.BLACK, 2);
     private static final Border noneBorder = BorderFactory.createLineBorder(Color.BLACK, 0);
+    private final CategoryModel category;
 
     public CategoryDialogController(CategoryModel category) {
         super(new CategoryDialog());

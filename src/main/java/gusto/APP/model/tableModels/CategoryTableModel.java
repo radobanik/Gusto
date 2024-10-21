@@ -1,19 +1,19 @@
 package gusto.APP.model.tableModels;
 
-import gusto.BL.models.CategoryModel;
 import gusto.APP.controller.CategoryDialogController;
 import gusto.APP.controller.EntityDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.BL.models.CategoryModel;
 
 import java.util.List;
 
 public class CategoryTableModel extends MainTableModel {
 
-    private List<CategoryModel> categories;
     private final List<Column<CategoryModel, ?>> columns = List.of(
             new Column<>("Name", String.class, CategoryModel::name)
     );
+    private final List<CategoryModel> categories;
 
     public CategoryTableModel(List<CategoryModel> categories) {
         this.categories = categories;

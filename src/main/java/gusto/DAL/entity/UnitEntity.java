@@ -30,20 +30,20 @@ public class UnitEntity {
         return name;
     }
 
-    public BaseUnit getBaseUnit() {
-        return baseUnit;
-    }
-
-    public double getQuantityBaseUnit() {
-        return quantityBaseUnit;
-    }
-
     public void setName(String newName) {
         name = newName;
     }
 
+    public BaseUnit getBaseUnit() {
+        return baseUnit;
+    }
+
     public void setBaseUnit(BaseUnit newBaseUnit) {
         baseUnit = newBaseUnit;
+    }
+
+    public double getQuantityBaseUnit() {
+        return quantityBaseUnit;
     }
 
     public void setQuantityBaseUnit(double newQuantityBaseUnit) {

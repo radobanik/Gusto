@@ -30,6 +30,6 @@ public class IngredientPanel extends MainPanel {
 
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);
-    };
+    }
 
 }

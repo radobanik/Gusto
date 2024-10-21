@@ -1,11 +1,10 @@
 package gusto.APP.controller;
 
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
-
-import gusto.BL.models.RecipeFilterModel;
 import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.view.dialogs.FilterDialog;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
+import gusto.BL.models.RecipeFilterModel;
 
 import javax.swing.*;
 import java.util.HashMap;

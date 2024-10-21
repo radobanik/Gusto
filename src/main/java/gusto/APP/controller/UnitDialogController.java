@@ -1,8 +1,8 @@
 package gusto.APP.controller;
 
+import gusto.APP.view.dialogs.UnitDialog;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
-import gusto.APP.view.dialogs.UnitDialog;
 
 import javax.swing.*;
 
@@ -32,8 +32,7 @@ public class UnitDialogController extends EntityDialogController<UnitModel, Unit
         try {
             Double.parseDouble(dialog.getBaseQuantity());
             return !dialog.getName().isEmpty();
-        }
-        catch (NumberFormatException e) {
+        } catch (NumberFormatException e) {
             return false;
         }
     }

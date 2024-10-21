@@ -1,12 +1,13 @@
 package gusto.APP.view.dialogs;
 
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.UnitModel;
 import gusto.APP.controller.ActionContainer;
 import gusto.APP.model.RecipeIngredientsTableModel;
 import gusto.APP.renderers.CategoryRenderer;
 import gusto.APP.renderers.UnitRenderer;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.UnitModel;
 import net.miginfocom.swing.MigLayout;
+
 import javax.swing.*;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableModel;

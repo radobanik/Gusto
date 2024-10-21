@@ -13,6 +13,7 @@ public class ExportAction extends AbstractAction {
         putValue(SHORT_DESCRIPTION, "Export a file");
         putValue(MNEMONIC_KEY, KeyEvent.VK_I);
     }
+
     @Override
     public void actionPerformed(ActionEvent e) {
 

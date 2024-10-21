@@ -40,8 +40,16 @@ public class RecipeEntity {
         return name;
     }
 
+    public void setName(String newName) {
+        name = newName;
+    }
+
     public String getDescription() {
         return description;
+    }
+
+    public void setDescription(String newDescription) {
+        description = newDescription;
     }
 
     public int getId() {
@@ -52,32 +60,48 @@ public class RecipeEntity {
         return ingredients;
     }
 
+    public void setIngredients(List<IngredientEntity> newIngredients) {
+        ingredients = new ArrayList<>(newIngredients);
+    }
+
     public CategoryEntity getCategory() {
         return category;
+    }
+
+    public void setCategory(CategoryEntity newCategory) {
+        category = newCategory;
     }
 
     public String getInstructions() {
         return instructions;
     }
 
+    public void setInstructions(String newInstructions) {
+        instructions = newInstructions;
+    }
+
     public int getPortions() {
         return portions;
+    }
+
+    public void setPortions(int newPortions) {
+        portions = newPortions;
     }
 
     public int getPreparationTime() {
         return preparationTime;
     }
 
+    public void setPreparationTime(int newPreparationTime) {
+        preparationTime = newPreparationTime;
+    }
+
     public LocalDateTime getLastChange() {
         return lastChange;
     }
 
-    public void setName(String newName) {
-        name = newName;
-    }
-
-    public void setDescription(String newDescription) {
-        description = newDescription;
+    public void setLastChange(LocalDateTime change) {
+        lastChange = change;
     }
 
     public void addIngredient(IngredientEntity newIngredient) {
@@ -86,29 +110,5 @@ public class RecipeEntity {
 
     public void removeIngredient(IngredientEntity ingredient) {
         ingredients.remove(ingredient);
-    }
-
-    public void setIngredients(List<IngredientEntity> newIngredients) {
-        ingredients = new ArrayList<>(newIngredients);
-    }
-
-    public void setCategory(CategoryEntity newCategory) {
-        category = newCategory;
-    }
-
-    public void setInstructions(String newInstructions) {
-        instructions = newInstructions;
-    }
-
-    public void setPortions(int newPortions) {
-        portions = newPortions;
-    }
-
-    public void setPreparationTime (int newPreparationTime) {
-        preparationTime = newPreparationTime;
-    }
-
-    public void setLastChange (LocalDateTime change) {
-        lastChange = change;
     }
 }

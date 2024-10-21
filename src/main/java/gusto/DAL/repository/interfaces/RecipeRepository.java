@@ -9,6 +9,8 @@ import java.util.List;
 public interface RecipeRepository extends CrudRepository<RecipeEntity> {
 
     List<RecipeEntity> getByName(String name);
+
     List<RecipeEntity> getByCategory(CategoryEntity category);
+
     List<RecipeEntity> getByIngredient(IngredientEntity ingredient);
 }

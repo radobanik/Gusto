@@ -1,13 +1,13 @@
 package gusto.APP.view.panels;
 
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
-import gusto.BL.models.RecipeFilterModel;
 import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.controller.FilterDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
+import gusto.BL.models.RecipeFilterModel;
 
 import javax.swing.*;
 

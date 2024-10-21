@@ -53,13 +53,13 @@ public class H2DbContext implements DbContext {
     private void initUnitTable() {
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             String createTableSql = """
-                CREATE TABLE IF NOT EXISTS units (
-                    id INT PRIMARY KEY AUTO_INCREMENT,
-                    name VARCHAR(255),
-                    base_unit VARCHAR(255),
-                    quantity_base_unit DOUBLE
-                );
-            """;
+                        CREATE TABLE IF NOT EXISTS units (
+                            id INT PRIMARY KEY AUTO_INCREMENT,
+                            name VARCHAR(255),
+                            base_unit VARCHAR(255),
+                            quantity_base_unit DOUBLE
+                        );
+                    """;
             stmt.execute(createTableSql);
         } catch (SQLException e) {
             e.printStackTrace();
@@ -68,12 +68,12 @@ public class H2DbContext implements DbContext {
 
     private void initializeCategoryTable() {
         String createTableSql = """
-            CREATE TABLE IF NOT EXISTS categories (
-                id INT PRIMARY KEY AUTO_INCREMENT,
-                name VARCHAR(255) NOT NULL,
-                color VARCHAR(255) NOT NULL
-            );
-        """;
+                    CREATE TABLE IF NOT EXISTS categories (
+                        id INT PRIMARY KEY AUTO_INCREMENT,
+                        name VARCHAR(255) NOT NULL,
+                        color VARCHAR(255) NOT NULL
+                    );
+                """;
 
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(createTableSql);
@@ -84,12 +84,12 @@ public class H2DbContext implements DbContext {
 
     private void initializeIngredientTable() {
         String createTableSql = """
-            CREATE TABLE IF NOT EXISTS ingredients (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                name VARCHAR(255) NOT NULL,
-                kcal INT NOT NULL
-            );
-        """;
+                    CREATE TABLE IF NOT EXISTS ingredients (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        name VARCHAR(255) NOT NULL,
+                        kcal INT NOT NULL
+                    );
+                """;
 
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(createTableSql);
@@ -100,18 +100,18 @@ public class H2DbContext implements DbContext {
 
     private void initializeRecipeTable() {
         String createTableSql = """
-            CREATE TABLE IF NOT EXISTS recipes (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                name VARCHAR(255) NOT NULL,
-                description TEXT,
-                category_id INT NOT NULL,
-                instructions TEXT NOT NULL,
-                portions INT NOT NULL,
-                preparation_time INT NOT NULL,
-                last_change TIMESTAMP NOT NULL,
-                FOREIGN KEY (category_id) REFERENCES categories(id)
-            );
-        """;
+                    CREATE TABLE IF NOT EXISTS recipes (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        name VARCHAR(255) NOT NULL,
+                        description TEXT,
+                        category_id INT NOT NULL,
+                        instructions TEXT NOT NULL,
+                        portions INT NOT NULL,
+                        preparation_time INT NOT NULL,
+                        last_change TIMESTAMP NOT NULL,
+                        FOREIGN KEY (category_id) REFERENCES categories(id)
+                    );
+                """;
 
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(createTableSql);
@@ -122,17 +122,17 @@ public class H2DbContext implements DbContext {
 
     private void initializeRecipeIngredientsTable() {
         String createTableSql = """
-            CREATE TABLE IF NOT EXISTS recipe_ingredients (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                recipe_id INT NOT NULL,
-                ingredient_id INT NOT NULL,
-                quantity DOUBLE NOT NULL,
-                unit_id INT NOT NULL,
-                FOREIGN KEY (recipe_id) REFERENCES recipes(id),
-                FOREIGN KEY (ingredient_id) REFERENCES ingredients(id),
-                FOREIGN KEY (unit_id) REFERENCES units(id)
-            );
-        """;
+                    CREATE TABLE IF NOT EXISTS recipe_ingredients (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        recipe_id INT NOT NULL,
+                        ingredient_id INT NOT NULL,
+                        quantity DOUBLE NOT NULL,
+                        unit_id INT NOT NULL,
+                        FOREIGN KEY (recipe_id) REFERENCES recipes(id),
+                        FOREIGN KEY (ingredient_id) REFERENCES ingredients(id),
+                        FOREIGN KEY (unit_id) REFERENCES units(id)
+                    );
+                """;
 
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             stmt.execute(createTableSql);

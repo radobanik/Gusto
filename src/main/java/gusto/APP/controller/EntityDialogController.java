@@ -5,7 +5,8 @@ import gusto.APP.view.dialogs.EntityDialog;
 import javax.swing.*;
 import java.util.Optional;
 
-import static javax.swing.JOptionPane.*;
+import static javax.swing.JOptionPane.PLAIN_MESSAGE;
+import static javax.swing.JOptionPane.YES_NO_OPTION;
 
 public abstract class EntityDialogController<E, D extends EntityDialog> {
     protected final D dialog;
@@ -14,6 +15,7 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
     public EntityDialogController(D dialog) {
         this.dialog = dialog;
     }
+
     public Optional<E> showDialog(JComponent parentComponent, String title) {
 
         JButton ok = new JButton("OK");
@@ -45,5 +47,6 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
 
 
     public abstract E getEntity();
+
     public abstract boolean validate();
 }

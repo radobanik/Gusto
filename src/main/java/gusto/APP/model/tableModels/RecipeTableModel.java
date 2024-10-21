@@ -1,24 +1,24 @@
 package gusto.APP.model.tableModels;
 
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
-import gusto.BL.models.RecipeDetailModel;
-import gusto.BL.models.UnitModel;
 import gusto.APP.controller.EntityDialogController;
 import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
+import gusto.BL.models.RecipeDetailModel;
+import gusto.BL.models.UnitModel;
 
 import javax.swing.*;
 import java.util.List;
 
 public class RecipeTableModel extends MainTableModel {
 
-    private List<RecipeDetailModel> recipes;
     private final List<Column<RecipeDetailModel, ?>> columns = List.of(
             new Column<>("Name", String.class, RecipeDetailModel::name),
             new Column<>("Portions", Integer.class, RecipeDetailModel::portions)
     );
+    private final List<RecipeDetailModel> recipes;
 
     public RecipeTableModel(List<RecipeDetailModel> recipes) {
         this.recipes = recipes;
@@ -75,7 +75,7 @@ public class RecipeTableModel extends MainTableModel {
         var instance = (RecipeDetailModel) baseInstance;
         if (baseInstance == null) {
             var newId = modelGenerator.getRecipes().size();
-            instance = new RecipeDetailModel(newId, "", List.of(), new CategoryModel(lmcategory.size(),"", "#ffffffff"), "", "", 0, 0);
+            instance = new RecipeDetailModel(newId, "", List.of(), new CategoryModel(lmcategory.size(), "", "#ffffffff"), "", "", 0, 0);
         }
 
 

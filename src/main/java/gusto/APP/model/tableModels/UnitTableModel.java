@@ -1,22 +1,22 @@
 package gusto.APP.model.tableModels;
 
-import gusto.BL.models.UnitModel;
-import gusto.COMMON.enums.BaseUnit;
 import gusto.APP.controller.EntityDialogController;
 import gusto.APP.controller.UnitDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.BL.models.UnitModel;
+import gusto.COMMON.enums.BaseUnit;
 
 import java.util.List;
 
 public class UnitTableModel extends MainTableModel {
 
-    private List<UnitModel> units;
     private final List<Column<UnitModel, ?>> columns = List.of(
             new Column<>("Name", String.class, UnitModel::name),
             new Column<>("Base unit", BaseUnit.class, UnitModel::baseUnit),
             new Column<>("Base unit amount", Double.class, UnitModel::quantityBaseUnit)
     );
+    private final List<UnitModel> units;
 
     public UnitTableModel(List<UnitModel> units) {
         this.units = units;
@@ -55,7 +55,7 @@ public class UnitTableModel extends MainTableModel {
     @Override
     public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
         var newId = modelGenerator.getUnits().size();
-        var instance  = (UnitModel) baseInstance;
+        var instance = (UnitModel) baseInstance;
         if (baseInstance == null) {
             instance = new UnitModel(newId, "", BaseUnit.GRAM, 0);
         }

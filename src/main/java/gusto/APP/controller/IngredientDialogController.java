@@ -1,7 +1,7 @@
 package gusto.APP.controller;
 
-import gusto.BL.models.IngredientModel;
 import gusto.APP.view.dialogs.IngredientDialog;
+import gusto.BL.models.IngredientModel;
 
 public class IngredientDialogController extends EntityDialogController<IngredientModel, IngredientDialog> {
     private final IngredientModel ingredientModel;

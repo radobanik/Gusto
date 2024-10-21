@@ -1,7 +1,7 @@
 package gusto.APP.controller;
 
 import javax.swing.*;
-import java.awt.event.*;
+import java.awt.event.ActionEvent;
 
 /**
  * ActionContainer encapsulates own action which can be
@@ -13,6 +13,7 @@ public class ActionContainer extends AbstractAction {
     public ActionContainer(String name) {
         super(name);
     }
+
     public ActionContainer(String name, Icon icon) {
         super(name, icon);
     }

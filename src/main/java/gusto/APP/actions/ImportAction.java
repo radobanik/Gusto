@@ -13,6 +13,7 @@ public class ImportAction extends AbstractAction {
         putValue(SHORT_DESCRIPTION, "Import data from a file");
         putValue(MNEMONIC_KEY, KeyEvent.VK_E);
     }
+
     @Override
     public void actionPerformed(ActionEvent e) {
 

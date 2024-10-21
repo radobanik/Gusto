@@ -9,6 +9,7 @@ public class utils {
     /**
      * Calculates contrast between backgroundColor and black/white,
      * chooses best fitting foreground color for best readability.
+     *
      * @param backgroundColor Category's background color
      * @return Best foreground(font) color.
      */

@@ -1,15 +1,15 @@
 package gusto.APP.controller;
 
+import gusto.APP.model.ComboBoxModelAdapter;
+import gusto.APP.model.RecipeIngredientsTableModel;
+import gusto.APP.utils.utils;
+import gusto.APP.view.dialogs.RecipeDialog;
 import gusto.BL.models.*;
 import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.entity.CategoryEntity;
 import gusto.DAL.entity.IngredientEntity;
 import gusto.DAL.entity.RecipeEntity;
 import gusto.DAL.entity.UnitEntity;
-import gusto.APP.model.ComboBoxModelAdapter;
-import gusto.APP.model.RecipeIngredientsTableModel;
-import gusto.APP.utils.utils;
-import gusto.APP.view.dialogs.RecipeDialog;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -97,7 +97,7 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
 
     private void addAction() {
         RecipeIngredientDialogController ridc = new RecipeIngredientDialogController(
-            null, ingredientsListModel, unitsListModel
+                null, ingredientsListModel, unitsListModel
         );
         ridc.showDialog(dialog.getMainPanel(), "Add ingredient");
     }

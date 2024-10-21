@@ -30,8 +30,8 @@ public class ModelGenerator {
         );
 
         this.recipes = List.of(
-            new RecipeDetailModel(0, "Salad Caesar", new ArrayList<>(ingredients), categories.get(0), "Instructions - unclear", "Description - chaotic", 1, 2),
-            new RecipeDetailModel(1, "Bread with butter", new ArrayList<>(ingredients), categories.get(2), "Instructions - do you need them?", "Easy to prepare", 2, 3)
+                new RecipeDetailModel(0, "Salad Caesar", new ArrayList<>(ingredients), categories.get(0), "Instructions - unclear", "Description - chaotic", 1, 2),
+                new RecipeDetailModel(1, "Bread with butter", new ArrayList<>(ingredients), categories.get(2), "Instructions - do you need them?", "Easy to prepare", 2, 3)
         );
         this.units = List.of(
                 new UnitModel(0, "Litre", BaseUnit.MILLILITER, 1000),
@@ -41,13 +41,16 @@ public class ModelGenerator {
 
     public List<IngredientModel> getIngredients() {
         return ingredients;
-    };
+    }
+
     public List<CategoryModel> getCategories() {
         return categories;
     }
+
     public List<RecipeDetailModel> getRecipes() {
         return recipes;
     }
+
     public List<UnitModel> getUnits() {
         return units;
     }

@@ -4,7 +4,6 @@ import gusto.BL.facades.interfaces.IStatisticsFacade;
 import gusto.BL.mappers.RecipeMapper;
 import gusto.BL.models.StatisticsDetailModel;
 import gusto.BL.models.StatisticsListModel;
-import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.RecipeRepositoryImpl;
 
 import java.util.ArrayList;

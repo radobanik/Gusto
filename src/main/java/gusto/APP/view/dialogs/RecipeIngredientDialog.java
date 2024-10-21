@@ -1,10 +1,10 @@
 package gusto.APP.view.dialogs;
 
-import gusto.BL.models.IngredientModel;
-import gusto.BL.models.UnitModel;
 import gusto.APP.controller.ActionContainer;
 import gusto.APP.renderers.IngredientRenderer;
 import gusto.APP.renderers.UnitRenderer;
+import gusto.BL.models.IngredientModel;
+import gusto.BL.models.UnitModel;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;

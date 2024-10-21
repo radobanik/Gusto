@@ -1,7 +1,6 @@
 package gusto.APP.utils;
 
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
+import javax.swing.*;
 import java.net.URL;
 
 public final class Icons {

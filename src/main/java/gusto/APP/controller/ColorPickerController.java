@@ -5,7 +5,7 @@ import gusto.APP.view.dialogs.ColorPickerDialog;
 import java.awt.*;
 
 public class ColorPickerController extends EntityDialogController<Color, ColorPickerDialog> {
-    private Color color;
+    private final Color color;
 
     public ColorPickerController(Color color) {
         super(new ColorPickerDialog());

@@ -7,5 +7,6 @@ import java.util.List;
 public interface UnitRepository extends CrudRepository<UnitEntity> {
 
     List<UnitEntity> getAllDerivedFromGrams();
+
     List<UnitEntity> getAllDerivedFromMilliliter();
 }

@@ -1,20 +1,20 @@
 package gusto.APP.model.tableModels;
 
-import gusto.BL.models.IngredientModel;
 import gusto.APP.controller.EntityDialogController;
 import gusto.APP.controller.IngredientDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.BL.models.IngredientModel;
 
 import java.util.List;
 
 public class IngredientTableModel extends MainTableModel {
 
-    private List<IngredientModel> ingredients;
     private final List<Column<IngredientModel, ?>> columns = List.of(
             new Column<>("Name", String.class, IngredientModel::name),
             new Column<>("Nutrition value", Integer.class, IngredientModel::kcal)
     );
+    private final List<IngredientModel> ingredients;
 
     public IngredientTableModel(List<IngredientModel> ingredients) {
         this.ingredients = ingredients;

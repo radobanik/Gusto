@@ -7,6 +7,7 @@ import java.awt.*;
 
 public abstract class ModelRenderer<T> implements ListCellRenderer<T>, TableCellRenderer {
     private final Class<T> elementType;
+
     protected ModelRenderer(Class<T> elementType) {
         this.elementType = elementType;
     }

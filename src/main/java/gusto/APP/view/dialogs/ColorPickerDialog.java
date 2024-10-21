@@ -12,10 +12,11 @@ public class ColorPickerDialog extends EntityDialog {
         add(panel);
     }
 
-    public void setColor(Color color) {
-        colorChooser.setColor(color);
-    }
     public Color getColor() {
         return colorChooser.getColor();
+    }
+
+    public void setColor(Color color) {
+        colorChooser.setColor(color);
     }
 }
