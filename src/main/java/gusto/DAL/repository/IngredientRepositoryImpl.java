@@ -20,8 +20,8 @@ public class IngredientRepositoryImpl implements IngredientRepository {
         String insertSql = "INSERT INTO ingredients (name, kcal) VALUES (?, ?)";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(insertSql)) {
-            stmt.setString(1, ingredient.getName());
-            stmt.setInt(2, ingredient.getKcal());
+            stmt.setString(1, ingredient.name());
+            stmt.setInt(2, ingredient.kcal());
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -33,9 +33,9 @@ public class IngredientRepositoryImpl implements IngredientRepository {
         String updateSql = "UPDATE ingredients SET name = ?, kcal = ? WHERE id = ?";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(updateSql)) {
-            stmt.setString(1, ingredient.getName());
-            stmt.setInt(2, ingredient.getKcal());
-            stmt.setInt(3, ingredient.getId());
+            stmt.setString(1, ingredient.name());
+            stmt.setInt(2, ingredient.kcal());
+            stmt.setInt(3, ingredient.id());
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();

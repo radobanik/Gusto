@@ -12,7 +12,7 @@ import java.util.List;
 public class RecipeIngredientsTableModel extends AbstractTableModel implements TableModel {
     private final List<RecipeIngredientModel> recipeIngredients;
     private final List<Column<RecipeIngredientModel, ?>> columns = List.of(
-            new Column<>("Name", String.class, ri -> ri.ingredient().getName()),
+            new Column<>("Name", String.class, ri -> ri.ingredient().name()),
             new Column<>("Quantity", Double.class, RecipeIngredientModel::quantity),
             new Column<>("Unit", UnitEntity.class, RecipeIngredientModel::unit)
     );

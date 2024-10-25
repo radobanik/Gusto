@@ -136,7 +136,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
                 "JOIN recipe_ingredients ri ON r.id = ri.recipe_id " +
                 "WHERE ri.ingredient_id = ?";
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setInt(1, ingredient.getId());
+            stmt.setInt(1, ingredient.id());
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
                 recipes.add(mapRowToRecipe(rs));

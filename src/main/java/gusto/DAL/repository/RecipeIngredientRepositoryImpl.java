@@ -22,7 +22,7 @@ public class RecipeIngredientRepositoryImpl implements RecipeIngredientRepositor
     public void add(RecipeIngredientEntity entity) {
         String sql = "INSERT INTO recipe_ingredients (ingredient_id, recipe_id, quantity, unit_id) VALUES (?, ?, ?, ?)";
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setInt(1, entity.getIngredient().getId());
+            stmt.setInt(1, entity.getIngredient().id());
             stmt.setInt(2, entity.getRecipe().getId());
             stmt.setDouble(3, entity.getQuantity());
             stmt.setInt(4, entity.getUnit().id());
@@ -37,7 +37,7 @@ public class RecipeIngredientRepositoryImpl implements RecipeIngredientRepositor
     public void update(RecipeIngredientEntity entity) {
         String sql = "UPDATE recipe_ingredients SET ingredient_id = ?, recipe_id = ?, quantity = ?, unit_id = ? WHERE id = ?";
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setInt(1, entity.getIngredient().getId());
+            stmt.setInt(1, entity.getIngredient().id());
             stmt.setInt(2, entity.getRecipe().getId());
             stmt.setDouble(3, entity.getQuantity());
             stmt.setInt(4, entity.getUnit().id());
