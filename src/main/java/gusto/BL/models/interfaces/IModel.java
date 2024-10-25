@@ -1,5 +1,6 @@
 package gusto.BL.models.interfaces;
 
-public interface IModel {
-    int id();
+import gusto.COMMON.interfaces.IEntityModel;
+
+public interface IModel extends IEntityModel {
 }
