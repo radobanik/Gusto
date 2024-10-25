@@ -21,8 +21,8 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         String insertSql = "INSERT INTO categories (name, color) VALUES (?, ?)";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(insertSql)) {
-            stmt.setString(1, entity.getName());
-            stmt.setString(2, entity.getColor());
+            stmt.setString(1, entity.name());
+            stmt.setString(2, entity.color());
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -34,9 +34,9 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         String updateSql = "UPDATE categories SET name = ?, color = ? WHERE id = ?";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(updateSql)) {
-            stmt.setString(1, entity.getName());
-            stmt.setString(2, entity.getColor());
-            stmt.setInt(3, entity.getId());
+            stmt.setString(1, entity.name());
+            stmt.setString(2, entity.color());
+            stmt.setInt(3, entity.id());
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();

@@ -24,7 +24,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, recipe.getName());
             stmt.setString(2, recipe.getDescription());
-            stmt.setInt(3, recipe.getCategory().getId());
+            stmt.setInt(3, recipe.getCategory().id());
             stmt.setString(4, recipe.getInstructions());
             stmt.setInt(5, recipe.getPortions());
             stmt.setInt(6, recipe.getPreparationTime());
@@ -45,7 +45,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
             stmt.setString(1, recipe.getName());
             stmt.setString(2, recipe.getDescription());
-            stmt.setInt(3, recipe.getCategory().getId());
+            stmt.setInt(3, recipe.getCategory().id());
             stmt.setString(4, recipe.getInstructions());
             stmt.setInt(5, recipe.getPortions());
             stmt.setInt(6, recipe.getPreparationTime());
@@ -118,7 +118,7 @@ public class RecipeRepositoryImpl implements RecipeRepository {
         List<RecipeEntity> recipes = new ArrayList<>();
         String sql = "SELECT * FROM recipes WHERE category_id = ?";
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setInt(1, category.getId());
+            stmt.setInt(1, category.id());
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
                 recipes.add(mapRowToRecipe(rs));
