@@ -1,7 +1,8 @@
 package gusto.APP.model;
 
+import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeIngredientModel;
-import gusto.DAL.entity.UnitEntity;
+import gusto.BL.models.UnitModel;
 
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
@@ -12,9 +13,9 @@ import java.util.List;
 public class RecipeIngredientsTableModel extends AbstractTableModel implements TableModel {
     private final List<RecipeIngredientModel> recipeIngredients;
     private final List<Column<RecipeIngredientModel, ?>> columns = List.of(
-            new Column<>("Name", String.class, ri -> ri.ingredient().name()),
+            new Column<>("Name", String.class, recipeIngredient -> recipeIngredient.ingredient().name()),
             new Column<>("Quantity", Double.class, RecipeIngredientModel::quantity),
-            new Column<>("Unit", UnitEntity.class, RecipeIngredientModel::unit)
+            new Column<>("Unit", UnitModel.class, RecipeIngredientModel::unit)
     );
 
     public RecipeIngredientsTableModel(Collection<RecipeIngredientModel> ingredients) {
