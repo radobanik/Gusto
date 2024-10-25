@@ -2,7 +2,7 @@ package gusto.DAL;
 
 import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.database.H2DbContext;
-import gusto.DAL.entity.UnitEntity;
+import gusto.DAL.entities.UnitEntity;
 import gusto.DAL.repository.UnitRepositoryImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

@@ -1,7 +1,7 @@
 package gusto.DAL.repository;
 
 import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.entity.RecipeIngredientEntity;
+import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 
 import java.sql.PreparedStatement;

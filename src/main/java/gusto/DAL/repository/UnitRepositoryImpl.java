@@ -2,7 +2,7 @@ package gusto.DAL.repository;
 
 import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.entity.UnitEntity;
+import gusto.DAL.entities.UnitEntity;
 import gusto.DAL.repository.interfaces.UnitRepository;
 
 import java.sql.*;

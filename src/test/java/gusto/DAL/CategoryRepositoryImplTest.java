@@ -2,7 +2,7 @@ package gusto.DAL;
 
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.entity.CategoryEntity;
+import gusto.DAL.entities.CategoryEntity;
 import gusto.DAL.repository.CategoryRepositoryImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

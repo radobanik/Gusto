@@ -1,7 +1,7 @@
 package gusto.DAL.repository;
 
 import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.entity.CategoryEntity;
+import gusto.DAL.entities.CategoryEntity;
 import gusto.DAL.repository.interfaces.CategoryRepository;
 
 import java.sql.*;

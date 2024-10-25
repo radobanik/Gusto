@@ -1,6 +1,6 @@
 package gusto.DAL.repository.interfaces;
 
-import gusto.DAL.entity.CategoryEntity;
+import gusto.DAL.entities.CategoryEntity;
 
 import java.util.List;
 

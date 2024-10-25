@@ -1,6 +1,6 @@
-package gusto.DAL.entity;
+package gusto.DAL.entities;
 
-import gusto.DAL.entity.interfaces.IEntity;
+import gusto.DAL.entities.interfaces.IEntity;
 
 import java.time.LocalDateTime;
 import java.util.List;

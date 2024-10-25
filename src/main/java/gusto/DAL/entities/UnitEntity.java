@@ -1,8 +1,8 @@
-package gusto.DAL.entity;
+package gusto.DAL.entities;
 
 
 import gusto.COMMON.enums.BaseUnit;
-import gusto.DAL.entity.interfaces.IEntity;
+import gusto.DAL.entities.interfaces.IEntity;
 
 public record UnitEntity(int id,
                          String name,
