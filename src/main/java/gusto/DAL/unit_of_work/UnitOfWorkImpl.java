@@ -1,21 +1,20 @@
 package gusto.DAL.unit_of_work;
 
 import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.repository.factories.interfaces.IRepositoryFactory;
+import gusto.DAL.repository.factories.interfaces.RepositoryFactory;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
-import gusto.DAL.unit_of_work.interfaces.IUnitOfWork;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 
-public class UnitOfWork implements IUnitOfWork {
+public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfWork {
 
     private final DbContext dbContext;
-    private final IRepositoryFactory repositoryFactory;
+    private final RepositoryFactory repositoryFactory;
     private final Connection connection;
     private boolean isTransactionSuccessful;
 
-    public UnitOfWork(DbContext dbContext, IRepositoryFactory repositoryFactory) throws UnitOfWorkException {
+    public UnitOfWorkImpl(DbContext dbContext, RepositoryFactory repositoryFactory) throws UnitOfWorkException {
         this.dbContext = dbContext;
         this.repositoryFactory = repositoryFactory;
         this.connection = initializeConnection(dbContext);

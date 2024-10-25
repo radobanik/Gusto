@@ -2,10 +2,9 @@ package gusto.DAL.repository.factories;
 
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.*;
-import gusto.DAL.repository.factories.interfaces.IRepositoryFactory;
 import gusto.DAL.repository.interfaces.*;
 
-public class RepositoryFactory implements IRepositoryFactory {
+public class RepositoryFactoryImpl implements gusto.DAL.repository.factories.interfaces.RepositoryFactory {
 
     public <T> T createRepository(Class<T> repositoryClass, DbContext dbContext) {
         if (repositoryClass.equals(CategoryRepository.class)) {
