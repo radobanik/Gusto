@@ -22,12 +22,12 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     public void add(RecipeEntity recipe) {
         String sql = "INSERT INTO recipes (name, description, category_id, instructions, portions, preparation_time, last_change) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setString(1, recipe.getName());
-            stmt.setString(2, recipe.getDescription());
-            stmt.setInt(3, recipe.getCategory().id());
-            stmt.setString(4, recipe.getInstructions());
-            stmt.setInt(5, recipe.getPortions());
-            stmt.setInt(6, recipe.getPreparationTime());
+            stmt.setString(1, recipe.name());
+            stmt.setString(2, recipe.description());
+            stmt.setInt(3, recipe.category().id());
+            stmt.setString(4, recipe.instructions());
+            stmt.setInt(5, recipe.portions());
+            stmt.setInt(6, recipe.preparationTime());
 
             Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
             stmt.setTimestamp(7, timestamp);
@@ -43,13 +43,13 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     public void update(RecipeEntity recipe) {
         String sql = "UPDATE recipes SET name = ?, description = ?, category_id = ?, instructions = ?, portions = ?, preparation_time = ? WHERE id = ?";
         try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setString(1, recipe.getName());
-            stmt.setString(2, recipe.getDescription());
-            stmt.setInt(3, recipe.getCategory().id());
-            stmt.setString(4, recipe.getInstructions());
-            stmt.setInt(5, recipe.getPortions());
-            stmt.setInt(6, recipe.getPreparationTime());
-            stmt.setInt(7, recipe.getId());
+            stmt.setString(1, recipe.name());
+            stmt.setString(2, recipe.description());
+            stmt.setInt(3, recipe.category().id());
+            stmt.setString(4, recipe.instructions());
+            stmt.setInt(5, recipe.portions());
+            stmt.setInt(6, recipe.preparationTime());
+            stmt.setInt(7, recipe.id());
             stmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Error while updating recipe", e);
@@ -151,17 +151,16 @@ public class RecipeRepositoryImpl implements RecipeRepository {
         var ingredients = new IngredientRepositoryImpl(dbContext).getByRecipe(rs.getInt("id"));
         var category = new CategoryRepositoryImpl(dbContext).getById(rs.getInt("category_id"));
 
-        RecipeEntity recipe = new RecipeEntity(
+        return new RecipeEntity(
                 rs.getInt("id"),
                 rs.getString("name"),
+                rs.getString("description"),
                 ingredients,
                 category,
                 rs.getString("instructions"),
                 rs.getInt("portions"),
-                rs.getInt("preparation_time")
+                rs.getInt("preparation_time"),
+                rs.getTimestamp("last_change") != null ? rs.getTimestamp("last_change").toLocalDateTime() : null
         );
-        recipe.setDescription(rs.getString("description"));
-        recipe.setLastChange(rs.getTimestamp("last_change") != null ? rs.getTimestamp("last_change").toLocalDateTime() : null);
-        return recipe;
     }
 }
