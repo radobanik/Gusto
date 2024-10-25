@@ -25,7 +25,7 @@ public class RecipeIngredientRepositoryImpl implements RecipeIngredientRepositor
             stmt.setInt(1, entity.getIngredient().getId());
             stmt.setInt(2, entity.getRecipe().getId());
             stmt.setDouble(3, entity.getQuantity());
-            stmt.setInt(4, entity.getUnit().getId());
+            stmt.setInt(4, entity.getUnit().id());
 
             stmt.executeUpdate();
         } catch (SQLException e) {
@@ -40,7 +40,7 @@ public class RecipeIngredientRepositoryImpl implements RecipeIngredientRepositor
             stmt.setInt(1, entity.getIngredient().getId());
             stmt.setInt(2, entity.getRecipe().getId());
             stmt.setDouble(3, entity.getQuantity());
-            stmt.setInt(4, entity.getUnit().getId());
+            stmt.setInt(4, entity.getUnit().id());
             stmt.setInt(5, entity.getId());
 
             stmt.executeUpdate();

@@ -21,9 +21,9 @@ public class UnitRepositoryImpl implements UnitRepository {
     public void add(UnitEntity unit) {
         String insertSql = "INSERT INTO units (name, base_unit, quantity_base_unit) VALUES (?, ?, ?)";
         try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(insertSql)) {
-            stmt.setString(1, unit.getName());
-            stmt.setString(2, unit.getBaseUnit().toString());
-            stmt.setDouble(3, unit.getQuantityBaseUnit());
+            stmt.setString(1, unit.name());
+            stmt.setString(2, unit.baseUnit().toString());
+            stmt.setDouble(3, unit.quantityBaseUnit());
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -34,10 +34,10 @@ public class UnitRepositoryImpl implements UnitRepository {
     public void update(UnitEntity unit) {
         String updateSql = "UPDATE units SET name = ?, base_unit = ?, quantity_base_unit = ? WHERE id = ?";
         try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(updateSql)) {
-            stmt.setString(1, unit.getName());
-            stmt.setString(2, unit.getBaseUnit().toString());
-            stmt.setDouble(3, unit.getQuantityBaseUnit());
-            stmt.setInt(4, unit.getId());
+            stmt.setString(1, unit.name());
+            stmt.setString(2, unit.baseUnit().toString());
+            stmt.setDouble(3, unit.quantityBaseUnit());
+            stmt.setInt(4, unit.id());
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
