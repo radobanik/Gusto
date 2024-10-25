@@ -13,7 +13,7 @@ public class H2DbContext implements DbContext {
     @Override
     public Connection getConnection() throws SQLException {
         var databaseConfig = ConfigLoader.getDatabaseConfig();
-        return DriverManager.getConnection(databaseConfig.jdbcUrl(),databaseConfig.user(),databaseConfig.password());
+        return DriverManager.getConnection(databaseConfig.jdbcUrl(), databaseConfig.user(), databaseConfig.password());
     }
 
     @Override

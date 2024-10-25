@@ -52,7 +52,7 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
             checkTransactionStatus();
             connection.rollback();
         } catch (SQLException e) {
-            throw new UnitOfWorkException("Error rolling back transaction: " + e.getMessage(),e);
+            throw new UnitOfWorkException("Error rolling back transaction: " + e.getMessage(), e);
         }
     }
 
@@ -62,7 +62,7 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
             handleTransaction();
             resetAutoCommit();
         } catch (SQLException e) {
-            throw new UnitOfWorkException("Error closing the UnitOfWork: " + e.getMessage(),e);
+            throw new UnitOfWorkException("Error closing the UnitOfWork: " + e.getMessage(), e);
         }
     }
 
