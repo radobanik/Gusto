@@ -1,7 +1,5 @@
 package gusto.APP.renderers;
 
-import gusto.BL.models.StatisticsListModel;
-
 import javax.swing.*;
 import java.awt.*;
 import java.text.DecimalFormat;

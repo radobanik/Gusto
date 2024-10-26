@@ -64,16 +64,6 @@ public class MainPanel extends JPanel {
         sl.putConstraint(SpringLayout.SOUTH, footerLabel, -5, SpringLayout.SOUTH, this);
     }
 
-    private JToolBar createToolbar() {
-        toolBar.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(200, 200, 200)));
-        toolBar.add(addAction);
-        toolBar.add(editAction);
-        toolBar.add(deleteAction);
-        toolBar.addSeparator();
-
-        return toolBar;
-    }
-
     protected void rowClicked(MouseEvent e, JTable table) {
         var selectedRow = table.getSelectedRow();
         var row = table.rowAtPoint(e.getPoint());

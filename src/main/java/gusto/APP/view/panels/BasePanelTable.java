@@ -1,7 +1,6 @@
 package gusto.APP.view.panels;
 
 import gusto.APP.renderers.BaseRenderer;
-import gusto.APP.renderers.PercentageRenderer;
 
 import javax.swing.*;
 import javax.swing.table.TableModel;

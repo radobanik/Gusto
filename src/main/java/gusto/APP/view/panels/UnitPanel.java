@@ -4,7 +4,6 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.UnitTableModel;
-import gusto.APP.renderers.BaseRenderer;
 import gusto.APP.renderers.BaseUnitRenderer;
 import gusto.APP.renderers.DoubleRenderer;
 import gusto.COMMON.enums.BaseUnit;

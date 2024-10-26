@@ -5,7 +5,6 @@ import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.controller.FilterDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
-import gusto.APP.renderers.BaseRenderer;
 import gusto.APP.renderers.RecipeCategoryRenderer;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;

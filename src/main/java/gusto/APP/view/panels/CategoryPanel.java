@@ -4,7 +4,6 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.CategoryTableModel;
-import gusto.APP.renderers.BaseRenderer;
 
 import javax.swing.*;
 import java.awt.event.MouseAdapter;
