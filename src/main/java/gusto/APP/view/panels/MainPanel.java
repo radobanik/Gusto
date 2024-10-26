@@ -10,6 +10,7 @@ import java.awt.event.MouseEvent;
 public class MainPanel extends JPanel {
     public final JPopupMenu popupMenu;
     public final JToolBar toolBar;
+    public final JLabel footerLabel;
     /**
      * Main Panel of TabbedPane.
      */
@@ -32,6 +33,13 @@ public class MainPanel extends JPanel {
 
         this.toolBar = new JToolBar();
         toolBar.setLayout(new FlowLayout(FlowLayout.LEADING));
+
+        this.footerLabel = new JLabel("Number of Recipes: " + modelGenerator.getRecipes().size());
+    }
+
+    public void UpdateFooter() {
+        var recipeCount = modelGenerator.getRecipes().size();
+        this.footerLabel.setText("Number of Recipes: " + recipeCount);
     }
 
     protected void organizeUI(SpringLayout sl) {
@@ -41,6 +49,7 @@ public class MainPanel extends JPanel {
 
         this.add(toolBar);
         this.add(tableScrollPane);
+        this.add(footerLabel);
 
         sl.putConstraint(SpringLayout.NORTH, toolBar, 0, SpringLayout.NORTH, this);
         sl.putConstraint(SpringLayout.WEST, toolBar, 0, SpringLayout.WEST, this);
@@ -48,7 +57,11 @@ public class MainPanel extends JPanel {
 
         sl.putConstraint(SpringLayout.NORTH, tableScrollPane, 5, SpringLayout.SOUTH, toolBar);
         sl.putConstraint(SpringLayout.HORIZONTAL_CENTER, tableScrollPane, 0, SpringLayout.HORIZONTAL_CENTER, this);
-        sl.putConstraint(SpringLayout.SOUTH, tableScrollPane, -5, SpringLayout.SOUTH, this);
+
+        sl.putConstraint(SpringLayout.SOUTH, tableScrollPane, -5, SpringLayout.NORTH, footerLabel);
+        sl.putConstraint(SpringLayout.WEST, footerLabel, 5, SpringLayout.WEST, this);
+        sl.putConstraint(SpringLayout.EAST, footerLabel, -5, SpringLayout.EAST, this);
+        sl.putConstraint(SpringLayout.SOUTH, footerLabel, -5, SpringLayout.SOUTH, this);
     }
 
     private JToolBar createToolbar() {

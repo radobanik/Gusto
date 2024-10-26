@@ -43,12 +43,12 @@ public class RecipePanel extends MainPanel {
         table.setDefaultRenderer(CategoryModel.class, new RecipeCategoryRenderer());
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(table);
+        this.addAction = new AddAction(this, table);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);
         toolBar.add(this.editAction);
-        this.deleteAction = new DeleteAction(table);
+        this.deleteAction = new DeleteAction(this, table);
         this.deleteAction.setEnabled(false);
         toolBar.add(deleteAction);
 

@@ -3,6 +3,7 @@ package gusto.APP.actions;
 import gusto.APP.model.tableModels.MainTableModel;
 import gusto.APP.utils.Icons;
 import gusto.APP.utils.ModelGenerator;
+import gusto.APP.view.panels.MainPanel;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -10,12 +11,14 @@ import java.awt.event.KeyEvent;
 
 public final class AddAction extends AbstractAction {
 
+    private final MainPanel panel;
     private final JTable table;
     private MainTableModel tableModel;
 
 
-    public AddAction(JTable table) {
+    public AddAction(MainPanel panel, JTable table) {
         super("Add", Icons.ADD_ICON);
+        this.panel = panel;
         this.table = table;
 
 //        this.table = table;
@@ -30,5 +33,6 @@ public final class AddAction extends AbstractAction {
         this.tableModel = (MainTableModel) table.getModel();
         var dialog = tableModel.getDialog(new ModelGenerator(), null);
         dialog.showDialog(null, "Add");
+        this.panel.UpdateFooter();
     }
 }
