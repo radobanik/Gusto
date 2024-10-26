@@ -1,5 +1,6 @@
 package gusto.DAL.unit_of_work;
 
+import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.factories.interfaces.RepositoryFactory;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
@@ -27,7 +28,7 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
             connection.setAutoCommit(false);
             return connection;
         } catch (SQLException e) {
-            throw new UnitOfWorkException("Failed to set up the database connection.", e);
+            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Failed to set up the database connection."), e);
         }
     }
 
@@ -42,7 +43,7 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
             connection.commit();
             isTransactionSuccessful = true;
         } catch (SQLException e) {
-            throw new UnitOfWorkException("Error committing transaction: " + e.getMessage(), e);
+            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Error committing transaction: " + e.getMessage()), e);
         }
     }
 
@@ -52,7 +53,7 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
             checkTransactionStatus();
             connection.rollback();
         } catch (SQLException e) {
-            throw new UnitOfWorkException("Error rolling back transaction: " + e.getMessage(), e);
+            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Error rolling back transaction: " + e.getMessage()), e);
         }
     }
 
@@ -62,13 +63,13 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
             handleTransaction();
             resetAutoCommit();
         } catch (SQLException e) {
-            throw new UnitOfWorkException("Error closing the UnitOfWork: " + e.getMessage(), e);
+            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Error closing the UnitOfWork: " + e.getMessage()), e);
         }
     }
 
     private void checkTransactionStatus() throws UnitOfWorkException {
         if (isTransactionSuccessful) {
-            throw new UnitOfWorkException("Transaction has already been completed.");
+            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Transaction has already been completed."));
         }
     }
 
