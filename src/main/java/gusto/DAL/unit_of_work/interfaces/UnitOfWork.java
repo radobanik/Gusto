@@ -6,5 +6,7 @@ public interface UnitOfWork extends AutoCloseable {
     void commit() throws UnitOfWorkException;
 
     void rollback() throws UnitOfWorkException;
+
+    <T> T getRepository(Class<T> repositoryClass);
 }
 
