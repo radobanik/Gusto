@@ -5,6 +5,7 @@ import gusto.APP.utils.ModelGenerator;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
+import java.awt.event.MouseEvent;
 
 public class MainPanel extends JPanel {
     public final JPopupMenu popupMenu;
@@ -17,6 +18,8 @@ public class MainPanel extends JPanel {
     public Action deleteAction;
     public JScrollPane tableScrollPane;
     protected ModelGenerator modelGenerator = new ModelGenerator();
+
+    protected int lastSelectedIndex = -1;
 
     public MainPanel() {
         this.addAction = null;
@@ -57,6 +60,20 @@ public class MainPanel extends JPanel {
         toolBar.addSeparator();
 
         return toolBar;
+    }
+
+    protected void rowClicked(MouseEvent e, JTable table) {
+        var selectedRow = table.getSelectedRow();
+        var row = table.rowAtPoint(e.getPoint());
+        var col = table.columnAtPoint(e.getPoint());
+
+        // Clicked on same row second time || Clicked in table, but selected no entity
+        if ((selectedRow == this.lastSelectedIndex) || (row == -1 && col == -1)) {
+            table.clearSelection();
+            this.lastSelectedIndex = -1;
+            return;
+        }
+        this.lastSelectedIndex = selectedRow;
     }
 
     protected void rowSelectionChanged(ListSelectionEvent e) {

@@ -12,6 +12,8 @@ import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeFilterModel;
 
 import javax.swing.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class RecipePanel extends MainPanel {
 
@@ -25,6 +27,19 @@ public class RecipePanel extends MainPanel {
         var model = new RecipeTableModel(modelGenerator.getRecipes());
         var table = new JTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
+        table.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    // TODO
+                    System.out.println("Open recipe detail");
+                }
+                else {
+                    RecipePanel.this.rowClicked(e, table);
+                }
+            }
+        });
         table.setDefaultRenderer(String.class, new BaseRenderer<String>());
         table.setDefaultRenderer(Integer.class, new BaseRenderer<Integer>());
         table.setDefaultRenderer(CategoryModel.class, new RecipeCategoryRenderer());
