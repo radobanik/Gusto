@@ -4,9 +4,15 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.UnitTableModel;
+import gusto.APP.renderers.BaseRenderer;
+import gusto.APP.renderers.BaseUnitRenderer;
+import gusto.APP.renderers.DoubleRenderer;
+import gusto.COMMON.enums.BaseUnit;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class UnitPanel extends MainPanel {
     public UnitPanel() {
@@ -14,9 +20,16 @@ public class UnitPanel extends MainPanel {
 
 
         var model = new UnitTableModel(modelGenerator.getUnits());
-        var table = new JTable(model);
-        table.setAutoCreateRowSorter(true);
+        var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                UnitPanel.this.rowClicked(e, table);
+            }
+        });
+        table.setDefaultRenderer(Double.class, new DoubleRenderer());
+        table.setDefaultRenderer(BaseUnit.class, new BaseUnitRenderer());
         this.tableScrollPane = new JScrollPane(table);
 
         this.addAction = new AddAction(table);

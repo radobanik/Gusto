@@ -25,7 +25,7 @@ public class RecipePanel extends MainPanel {
 
         // Table
         var model = new RecipeTableModel(modelGenerator.getRecipes());
-        var table = new JTable(model);
+        var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         table.addMouseListener(new MouseAdapter() {
 
@@ -40,11 +40,7 @@ public class RecipePanel extends MainPanel {
                 }
             }
         });
-        table.setDefaultRenderer(String.class, new BaseRenderer<String>());
-        table.setDefaultRenderer(Integer.class, new BaseRenderer<Integer>());
         table.setDefaultRenderer(CategoryModel.class, new RecipeCategoryRenderer());
-        table.setAutoCreateRowSorter(true);
-        table.getTableHeader().setReorderingAllowed(false);
         this.tableScrollPane = new JScrollPane(table);
 
         this.addAction = new AddAction(table);
