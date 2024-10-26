@@ -4,6 +4,7 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.CategoryTableModel;
+import gusto.APP.renderers.CategoryColorRenderer;
 
 import javax.swing.*;
 import java.awt.event.MouseAdapter;
@@ -15,6 +16,7 @@ public class CategoryPanel extends MainPanel {
 
         var model = new CategoryTableModel(modelGenerator.getCategories());
         var table = new BasePanelTable(model);
+        table.getColumnModel().getColumn(1).setCellRenderer(new CategoryColorRenderer());
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         table.addMouseListener(new MouseAdapter() {
             @Override
