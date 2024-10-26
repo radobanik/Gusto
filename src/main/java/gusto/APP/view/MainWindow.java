@@ -6,6 +6,7 @@ import gusto.APP.actions.QuitAction;
 import gusto.APP.view.panels.*;
 
 import javax.swing.*;
+import java.awt.*;
 
 public class MainWindow {
     /**
@@ -54,13 +55,14 @@ public class MainWindow {
         fileMenu.addSeparator();
         fileMenu.add(quitAction);
 
-
         menuBar.add(fileMenu);
         return menuBar;
     }
 
     public void show() {
         frame.setSize(500, 500);
+        frame.setMinimumSize(new Dimension(500, 500));
+        frame.setMaximumSize(new Dimension(1280, 720));
         frame.setVisible(true);
     }
 }

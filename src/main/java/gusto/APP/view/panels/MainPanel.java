@@ -47,8 +47,7 @@ public class MainPanel extends JPanel {
         sl.putConstraint(SpringLayout.EAST, toolBar, 0, SpringLayout.EAST, this);
 
         sl.putConstraint(SpringLayout.NORTH, tableScrollPane, 5, SpringLayout.SOUTH, toolBar);
-        sl.putConstraint(SpringLayout.WEST, tableScrollPane, 5, SpringLayout.WEST, this);
-        sl.putConstraint(SpringLayout.EAST, tableScrollPane, -5, SpringLayout.EAST, this);
+        sl.putConstraint(SpringLayout.HORIZONTAL_CENTER, tableScrollPane, 0, SpringLayout.HORIZONTAL_CENTER, this);
         sl.putConstraint(SpringLayout.SOUTH, tableScrollPane, -5, SpringLayout.SOUTH, this);
     }
 
