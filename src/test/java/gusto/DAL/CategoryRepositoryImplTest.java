@@ -1,5 +1,6 @@
 package gusto.DAL;
 
+import gusto.APP.config.ConfigLoader;
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.CategoryEntity;
@@ -19,7 +20,7 @@ public class CategoryRepositoryImplTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext();
+        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
         categoryRepository = new CategoryRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }
@@ -36,8 +37,8 @@ public class CategoryRepositoryImplTest {
 
         CategoryEntity retrievedCategory = categoryRepository.getById(1);
         assertNotNull(retrievedCategory);
-        assertEquals("Fruits", retrievedCategory.getName());
-        assertEquals("Yellow", retrievedCategory.getColor());
+        assertEquals("Fruits", retrievedCategory.name());
+        assertEquals("Yellow", retrievedCategory.color());
     }
 
     @Test
@@ -46,13 +47,13 @@ public class CategoryRepositoryImplTest {
         categoryRepository.add(category);
 
         category = categoryRepository.getById(1);
-        CategoryEntity updatedCategory = new CategoryEntity(category.getId(), "Vegetables", "Dark Green");
+        CategoryEntity updatedCategory = new CategoryEntity(category.id(), "Vegetables", "Dark Green");
         categoryRepository.update(updatedCategory);
 
         CategoryEntity retrievedCategory = categoryRepository.getById(1);
         assertNotNull(retrievedCategory);
-        assertEquals("Vegetables", retrievedCategory.getName());
-        assertEquals("Dark Green", retrievedCategory.getColor());
+        assertEquals("Vegetables", retrievedCategory.name());
+        assertEquals("Dark Green", retrievedCategory.color());
     }
 
     @Test
@@ -76,8 +77,8 @@ public class CategoryRepositoryImplTest {
 
         List<CategoryEntity> categories = categoryRepository.getAll();
         assertEquals(2, categories.size());
-        assertTrue(categories.stream().anyMatch(c -> "Meat".equals(c.getName())));
-        assertTrue(categories.stream().anyMatch(c -> "Grains".equals(c.getName())));
+        assertTrue(categories.stream().anyMatch(c -> "Meat".equals(c.name())));
+        assertTrue(categories.stream().anyMatch(c -> "Grains".equals(c.name())));
     }
 
     @Test
@@ -88,7 +89,7 @@ public class CategoryRepositoryImplTest {
 
         List<CategoryEntity> yellowCategories = categoryRepository.getByColor("Yellow");
         assertEquals(1, yellowCategories.size());
-        assertEquals("Banana", yellowCategories.get(0).getName());
+        assertEquals("Banana", yellowCategories.get(0).name());
     }
 
     @Test
@@ -98,6 +99,6 @@ public class CategoryRepositoryImplTest {
 
         List<CategoryEntity> redCategories = categoryRepository.getByName("Berry");
         assertEquals(1, redCategories.size());
-        assertEquals("Berry", redCategories.get(0).getName());
+        assertEquals("Berry", redCategories.get(0).name());
     }
 }

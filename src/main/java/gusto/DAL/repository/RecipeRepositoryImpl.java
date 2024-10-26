@@ -1,5 +1,7 @@
 package gusto.DAL.repository;
 
+import com.github.sviperll.result4j.Result;
+import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.CategoryEntity;
 import gusto.DAL.entities.IngredientEntity;
@@ -149,14 +151,17 @@ public class RecipeRepositoryImpl implements RecipeRepository {
 
     private RecipeEntity mapRowToRecipe(ResultSet rs) throws SQLException {
         var ingredients = new IngredientRepositoryImpl(dbContext).getByRecipe(rs.getInt("id"));
-        var category = new CategoryRepositoryImpl(dbContext).getById(rs.getInt("category_id"));
+
+        var categoryEntityResult = new CategoryRepositoryImpl(dbContext).getById(rs.getInt("category_id"));
+
+        var categoryEntity = categoryEntityResult instanceof Result.Success<CategoryEntity, String> success ? success.result() : null;
 
         return new RecipeEntity(
                 rs.getInt("id"),
                 rs.getString("name"),
                 rs.getString("description"),
                 ingredients,
-                category,
+                categoryEntity,
                 rs.getString("instructions"),
                 rs.getInt("portions"),
                 rs.getInt("preparation_time"),

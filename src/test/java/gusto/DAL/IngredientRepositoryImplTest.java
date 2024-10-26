@@ -1,9 +1,12 @@
 package gusto.DAL;
 
+import gusto.APP.config.ConfigLoader;
+import gusto.APP.config.DatabaseConfig;
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.IngredientEntity;
 import gusto.DAL.repository.IngredientRepositoryImpl;
+import jdk.jfr.DataAmount;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +22,7 @@ public class IngredientRepositoryImplTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext();
+        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
         ingredientRepository = new IngredientRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }
@@ -36,8 +39,8 @@ public class IngredientRepositoryImplTest {
 
         IngredientEntity retrievedIngredient = ingredientRepository.getById(1);
         assertNotNull(retrievedIngredient);
-        assertEquals("Tomato", retrievedIngredient.getName());
-        assertEquals(18, retrievedIngredient.getKcal());
+        assertEquals("Tomato", retrievedIngredient.name());
+        assertEquals(18, retrievedIngredient.kcal());
     }
 
     @Test
@@ -46,13 +49,13 @@ public class IngredientRepositoryImplTest {
         ingredientRepository.add(ingredient);
 
         ingredient = ingredientRepository.getById(1);
-        IngredientEntity updatedIngredient = new IngredientEntity(ingredient.getId(), "Potato", 80);
+        IngredientEntity updatedIngredient = new IngredientEntity(ingredient.id(), "Potato", 80);
         ingredientRepository.update(updatedIngredient);
 
         IngredientEntity retrievedIngredient = ingredientRepository.getById(1);
         assertNotNull(retrievedIngredient);
-        assertEquals("Potato", retrievedIngredient.getName());
-        assertEquals(80, retrievedIngredient.getKcal());
+        assertEquals("Potato", retrievedIngredient.name());
+        assertEquals(80, retrievedIngredient.kcal());
     }
 
     @Test
@@ -76,8 +79,8 @@ public class IngredientRepositoryImplTest {
 
         List<IngredientEntity> ingredients = ingredientRepository.getAll();
         assertEquals(2, ingredients.size());
-        assertTrue(ingredients.stream().anyMatch(i -> "Onion".equals(i.getName())));
-        assertTrue(ingredients.stream().anyMatch(i -> "Garlic".equals(i.getName())));
+        assertTrue(ingredients.stream().anyMatch(i -> "Onion".equals(i.name())));
+        assertTrue(ingredients.stream().anyMatch(i -> "Garlic".equals(i.name())));
     }
 
     @Test
@@ -88,6 +91,6 @@ public class IngredientRepositoryImplTest {
 
         List<IngredientEntity> appleIngredients = ingredientRepository.getByName("Apple");
         assertEquals(1, appleIngredients.size());
-        assertEquals("Apple", appleIngredients.get(0).getName());
+        assertEquals("Apple", appleIngredients.get(0).name());
     }
 }

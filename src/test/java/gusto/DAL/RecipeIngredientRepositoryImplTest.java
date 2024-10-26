@@ -64,10 +64,10 @@ public class RecipeIngredientRepositoryImplTest {
 
         RecipeIngredientEntity retrieved = recipeIngredientRepository.getById(1);
         assertNotNull(retrieved);
-        assertEquals(ingredient.getId(), retrieved.getIngredient().getId());
-        assertEquals(recipe.getId(), retrieved.getRecipe().getId());
-        assertEquals(200.0, retrieved.getQuantity());
-        assertEquals(unit.getId(), retrieved.getUnit().getId());
+        assertEquals(ingredient.id(), retrieved.ingredient().id());
+        assertEquals(recipe.id(), retrieved.recipe().id());
+        assertEquals(200.0, retrieved.quantity());
+        assertEquals(unit.id(), retrieved.unit().id());
     }
 
     @Test
@@ -95,12 +95,12 @@ public class RecipeIngredientRepositoryImplTest {
         recipeIngredientRepository.add(recipeIngredient);
         recipeIngredient = recipeIngredientRepository.getById(1);
 
-        recipeIngredient.setQuantity(150.0);
+        recipeIngredient.quantity(150.0);
         recipeIngredientRepository.update(recipeIngredient);
 
         RecipeIngredientEntity retrieved = recipeIngredientRepository.getById(1);
         assertNotNull(retrieved);
-        assertEquals(150.0, retrieved.getQuantity());
+        assertEquals(150.0, retrieved.quantity());
     }
 
     @Test
@@ -181,7 +181,7 @@ public class RecipeIngredientRepositoryImplTest {
 
         List<RecipeIngredientEntity> ingredients = recipeIngredientRepository.getAll();
         assertEquals(2, ingredients.size());
-        assertTrue(ingredients.stream().anyMatch(ri -> "Butter".equals(ri.getIngredient().getName())));
-        assertTrue(ingredients.stream().anyMatch(ri -> "Milk".equals(ri.getIngredient().getName())));
+        assertTrue(ingredients.stream().anyMatch(ri -> "Butter".equals(ri.ingredient().name())));
+        assertTrue(ingredients.stream().anyMatch(ri -> "Milk".equals(ri.ingredient().name())));
     }
 }

@@ -36,9 +36,9 @@ public class UnitRepositoryImplTest {
 
         UnitEntity retrievedUnit = unitRepository.getById(1);
         assertNotNull(retrievedUnit);
-        assertEquals("Kilogram", retrievedUnit.getName());
-        assertEquals(BaseUnit.GRAM, retrievedUnit.getBaseUnit());
-        assertEquals(1000.0, retrievedUnit.getQuantityBaseUnit());
+        assertEquals("Kilogram", retrievedUnit.name());
+        assertEquals(BaseUnit.GRAM, retrievedUnit.baseUnit());
+        assertEquals(1000.0, retrievedUnit.quantityBaseUnit());
     }
 
     @Test
@@ -47,14 +47,14 @@ public class UnitRepositoryImplTest {
         unitRepository.add(unit);
 
         unit = unitRepository.getById(1);
-        UnitEntity updatedUnit = new UnitEntity(unit.getId(), "Liter", BaseUnit.MILLILITER, 1000.0);
+        UnitEntity updatedUnit = new UnitEntity(unit.id(), "Liter", BaseUnit.MILLILITER, 1000.0);
         unitRepository.update(updatedUnit);
 
         var all = unitRepository.getAll();
         UnitEntity retrievedUnit = unitRepository.getById(1);
         assertNotNull(retrievedUnit);
-        assertEquals(BaseUnit.MILLILITER, retrievedUnit.getBaseUnit());
-        assertEquals(1000.0, retrievedUnit.getQuantityBaseUnit());
+        assertEquals(BaseUnit.MILLILITER, retrievedUnit.baseUnit());
+        assertEquals(1000.0, retrievedUnit.quantityBaseUnit());
     }
 
     @Test
@@ -78,8 +78,8 @@ public class UnitRepositoryImplTest {
 
         List<UnitEntity> units = unitRepository.getAll();
         assertEquals(2, units.size());
-        assertTrue(units.stream().anyMatch(u -> "Cup".equals(u.getName())));
-        assertTrue(units.stream().anyMatch(u -> "Kilogram".equals(u.getName())));
+        assertTrue(units.stream().anyMatch(u -> "Cup".equals(u.name())));
+        assertTrue(units.stream().anyMatch(u -> "Kilogram".equals(u.name())));
     }
 
     @Test
@@ -90,8 +90,8 @@ public class UnitRepositoryImplTest {
 
         List<UnitEntity> grams = unitRepository.getAllDerivedFromGrams();
         assertEquals(2, grams.size());
-        assertEquals("Gram", grams.get(0).getName());
-        assertEquals("Milligram", grams.get(1).getName());
+        assertEquals("Gram", grams.get(0).name());
+        assertEquals("Milligram", grams.get(1).name());
     }
 
     @Test
@@ -102,7 +102,7 @@ public class UnitRepositoryImplTest {
 
         List<UnitEntity> milliliters = unitRepository.getAllDerivedFromMilliliter();
         assertEquals(2, milliliters.size());
-        assertEquals("Milliliter", milliliters.get(0).getName());
-        assertEquals("Centiliter", milliliters.get(1).getName());
+        assertEquals("Milliliter", milliliters.get(0).name());
+        assertEquals("Centiliter", milliliters.get(1).name());
     }
 }
