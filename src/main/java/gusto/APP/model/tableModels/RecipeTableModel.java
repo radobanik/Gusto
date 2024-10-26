@@ -16,7 +16,9 @@ public class RecipeTableModel extends MainTableModel {
 
     private final List<Column<RecipeDetailModel, ?>> columns = List.of(
             new Column<>("Name", String.class, RecipeDetailModel::name),
-            new Column<>("Portions", Integer.class, RecipeDetailModel::portions)
+            new Column<>("Preparation time", Integer.class, RecipeDetailModel::preparationTime),
+            new Column<>("Portions", Integer.class, RecipeDetailModel::portions),
+            new Column<>("Category", CategoryModel.class, RecipeDetailModel::category)
     );
     private final List<RecipeDetailModel> recipes;
 
