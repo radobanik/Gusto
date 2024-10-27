@@ -7,42 +7,49 @@ import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
 import java.awt.event.MouseEvent;
 
+/**
+ * Main Panel used as a single tab inside JTabbedPane
+ */
 public class MainPanel extends JPanel {
     public final JPopupMenu popupMenu;
     public final JToolBar toolBar;
     public final JLabel footerLabel;
-    /**
-     * Main Panel of TabbedPane.
-     */
+
     public Action addAction;
     public Action editAction;
     public Action deleteAction;
+
     public JScrollPane tableScrollPane;
     protected ModelGenerator modelGenerator = new ModelGenerator();
 
     protected int lastSelectedIndex = -1;
 
     public MainPanel() {
-
         this.addAction = null;
         this.editAction = null;
         this.deleteAction = null;
 
-        this.setLayout(new SpringLayout());
-
         this.popupMenu = new JPopupMenu();
-
         this.toolBar = new JToolBar();
         toolBar.setLayout(new FlowLayout(FlowLayout.LEADING));
+
+        this.setLayout(new SpringLayout());
 
         this.footerLabel = new JLabel("Number of Recipes: " + modelGenerator.getRecipes().size());
     }
 
+    /**
+     * Update number of Recipes present (called after execution of Add and Delete actions)
+     */
     public void updateFooter() {
         var recipeCount = modelGenerator.getRecipes().size();
         this.footerLabel.setText("Number of Recipes: " + recipeCount);
     }
 
+    /**
+     * Called from inheritors - unites setup of common and specific components inside a Panel
+     * @param sl SpringLayout used in Panel
+     */
     protected void organizeUI(SpringLayout sl) {
         this.popupMenu.add(addAction);
         this.popupMenu.add(editAction);
@@ -69,6 +76,11 @@ public class MainPanel extends JPanel {
         sl.putConstraint(SpringLayout.SOUTH, footerLabel, -5, SpringLayout.SOUTH, this);
     }
 
+    /**
+     * Method enables user to de-select a table row after clicking it the second time.
+     * @param e Mouse event
+     * @param table Current Table
+     */
     protected void rowClicked(MouseEvent e, JTable table) {
         var selectedRow = table.getSelectedRow();
         var row = table.rowAtPoint(e.getPoint());

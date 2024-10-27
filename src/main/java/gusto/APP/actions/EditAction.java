@@ -8,6 +8,9 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
+/**
+ * Action for editing existing entries in Table
+ */
 public final class EditAction extends AbstractAction {
 
     private final JTable table;

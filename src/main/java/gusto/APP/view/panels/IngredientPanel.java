@@ -9,6 +9,9 @@ import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+/**
+ * Panel for Ingredients tab
+ */
 public class IngredientPanel extends MainPanel {
     public IngredientPanel(IngredientTableModel model) {
         super();

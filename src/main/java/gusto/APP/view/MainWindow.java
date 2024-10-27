@@ -14,16 +14,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Main window of CookBook app.
+ */
 public class MainWindow {
-    /**
-     * Main window of CookBook app.
-     */
     public final MainJFrame frame;
     public final JMenuBar menuBar = new JMenuBar();
     public final JTabbedPane tabbedPane = new JTabbedPane();
     public final List<JPanel> panels = new ArrayList<>();
 
-    /* Place for Actions */
     public final Action quitAction;
     public final Action importAction;
     public final Action exportAction;

@@ -10,6 +10,9 @@ import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+/**
+ * Panel for Category tab
+ */
 public class CategoryPanel extends MainPanel {
     public CategoryPanel(CategoryTableModel model) {
         super();

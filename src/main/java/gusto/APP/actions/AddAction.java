@@ -9,6 +9,9 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
+/**
+ * Action for adding a new entry inside Table
+ */
 public final class AddAction extends AbstractAction {
 
     private final MainPanel panel;

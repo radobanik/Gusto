@@ -6,6 +6,9 @@ import javax.swing.*;
 import javax.swing.table.TableModel;
 import java.awt.*;
 
+/**
+ * Base class for Tables in Tabs
+ */
 public class BasePanelTable extends JTable {
 
     public BasePanelTable(TableModel dm) {

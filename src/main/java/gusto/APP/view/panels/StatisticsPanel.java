@@ -9,6 +9,9 @@ import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+/**
+ * Panel for Statistics tab
+ */
 public class StatisticsPanel extends JPanel {
 
     public StatisticsPanel() {
@@ -31,17 +34,19 @@ public class StatisticsPanel extends JPanel {
     private JScrollPane createCategoryStatisticsScrollPanel(StatisticsDetailModel statistics) {
         var model = new StatisticTableModel(statistics.categoryStats());
         var table = new BasePanelTable(model);
+
+        // Make Statistics table un-clickable
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 return;
             }
         });
+
         table.setAutoCreateRowSorter(true);
         table.setDefaultRenderer(Double.class, new PercentageRenderer());
         table.getRowSorter().toggleSortOrder(0);
 
-        var tableScrollPane = new JScrollPane(table);
-        return tableScrollPane;
+        return new JScrollPane(table);
     }
 }

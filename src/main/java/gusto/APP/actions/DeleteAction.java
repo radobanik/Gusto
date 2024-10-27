@@ -7,6 +7,9 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
+/**
+ * Action for deleting entry in Table
+ */
 public final class DeleteAction extends AbstractAction {
 
     private final MainPanel panel;

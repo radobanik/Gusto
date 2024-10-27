@@ -14,15 +14,14 @@ import javax.swing.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+/**
+ * Panel for Recipe tab
+ */
 public class RecipePanel extends MainPanel {
 
-    /**
-     * Panel used in JTabbedPane of MainFrame.
-     */
     public RecipePanel(RecipeTableModel model) {
         super();
 
-        // Table
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         table.addMouseListener(new MouseAdapter() {
@@ -52,20 +51,16 @@ public class RecipePanel extends MainPanel {
 
         table.setComponentPopupMenu(popupMenu);
 
-
         var filterButton = getFilterButton();
         toolBar.add(filterButton);
 
         var cancelFilterButton = new JButton("Cancel Filter");
         cancelFilterButton.addActionListener(e -> {
-            // Code to execute
+            // Code to execute when user cancels filtering
         });
         toolBar.add(cancelFilterButton);
 
-
-        // Specification of component spans in UI layout
         SpringLayout sl = (SpringLayout) this.getLayout();
-
         organizeUI(sl);
     }
 

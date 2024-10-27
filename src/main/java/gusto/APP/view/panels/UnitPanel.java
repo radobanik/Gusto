@@ -13,6 +13,9 @@ import javax.swing.event.ListSelectionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+/**
+ * Panel for Units tab
+ */
 public class UnitPanel extends MainPanel {
     public UnitPanel(UnitTableModel model) {
         super();
@@ -42,7 +45,6 @@ public class UnitPanel extends MainPanel {
 
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);
-
     }
 
     @Override
