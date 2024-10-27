@@ -5,13 +5,13 @@ import java.net.URL;
 
 public final class Icons {
 
-    public static final Icon ADD_ICON = createIcon("/add.png");
-    public static final Icon EDIT_ICON = createIcon("/edit.png");
-    public static final Icon DELETE_ICON = createIcon("/delete.png");
+    public static final Icon ADD_ICON = createIcon("/images/add.png");
+    public static final Icon EDIT_ICON = createIcon("/images/edit.png");
+    public static final Icon DELETE_ICON = createIcon("/images/delete.png");
 
-    public static final Icon IMPORT_ICON = createIcon("/import.png");
-    public static final Icon EXPORT_ICON = createIcon("/export.png");
-    public static final Icon QUIT_ICON = createIcon("/quit.png");
+    public static final Icon IMPORT_ICON = createIcon("/images/import.png");
+    public static final Icon EXPORT_ICON = createIcon("/images/export.png");
+    public static final Icon QUIT_ICON = createIcon("/images/quit.png");
 
     private Icons() {
         throw new AssertionError("This class is not instantiable");

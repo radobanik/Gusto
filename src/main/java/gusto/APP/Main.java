@@ -1,4 +1,4 @@
-package gusto;
+package gusto.APP;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import gusto.APP.view.MainWindow;
