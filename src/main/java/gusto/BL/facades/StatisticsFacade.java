@@ -23,7 +23,7 @@ public class StatisticsFacade implements IStatisticsFacade {
 
     public List<StatisticsListModel> getRecipeCountByCategory() {
         Map<String, Integer> categoryCount = new HashMap<>();
-        var recipes = recipeMapper.toDetailModelList(recipeRepository.getAll());
+        var recipes = recipeMapper.toDetailModelList(null);//recipeRepository.getAll());
 
         // Count recipes by category
         for (var recipe : recipes) {

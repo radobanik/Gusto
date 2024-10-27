@@ -28,12 +28,12 @@ public class RecipeFacade implements IRecipeFacade {//extends FacadeBase<RecipeL
 
     @Override
     public RecipeDetailModel get(int id) {
-        return recipeMapper.toDetailModel(recipeRepository.getById(id));
+        return recipeMapper.toDetailModel(null);//recipeRepository.getById(id));
     }
 
     @Override
     public List<RecipeListModel> getAll() {
-        return recipeMapper.toListModelList(recipeRepository.getAll());
+        return recipeMapper.toListModelList(null);//recipeRepository.getAll());
     }
 
     @Override
