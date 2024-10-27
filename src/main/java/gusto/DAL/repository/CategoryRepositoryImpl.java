@@ -10,7 +10,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CategoryRepositoryImpl implements CategoryRepository {
+public class CategoryRepositoryImpl extends BaseRepository implements CategoryRepository {
 
     private final DbContext dbContext;
 
@@ -27,7 +27,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             stmt.setString(1, entity.name());
             stmt.setString(2, entity.color());
 
-            if (!WasOperationSuccessfull(stmt.executeUpdate())) {
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
                 return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));
             }
 
@@ -55,7 +55,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
             stmt.setString(2, entity.color());
             stmt.setInt(3, entity.id());
 
-            if (!WasOperationSuccessfull(stmt.executeUpdate())) {
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
                 return Result.error(ErrorMessageFormatter.formatError("Update failed, no category found with the given ID."));
             }
 
@@ -73,7 +73,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
              PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
             stmt.setInt(1, id);
 
-            if (!WasOperationSuccessfull(stmt.executeUpdate())) {
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
                 return Result.error(ErrorMessageFormatter.formatError("No category found with the given ID."));
             }
 
@@ -93,7 +93,7 @@ public class CategoryRepositoryImpl implements CategoryRepository {
 
             ResultSet rs = stmt.executeQuery();
 
-            if (!WasOperationSuccessfull(rs.next())) {
+            if (!WasOperationSuccessful(rs.next())) {
                 return Result.error(ErrorMessageFormatter.formatError(String.format("Category with id %d not found.", id)));
             }
             return Result.success(new CategoryEntity(
@@ -129,60 +129,5 @@ public class CategoryRepositoryImpl implements CategoryRepository {
         } catch (SQLException e) {
             return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
-    }
-
-
-    @Override
-    public List<CategoryEntity> getByColor(String color) {
-        String query = "SELECT * FROM categories WHERE color = ?";
-        List<CategoryEntity> categories = new ArrayList<>();
-
-        try (Connection conn = dbContext.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, color);
-            ResultSet rs = stmt.executeQuery();
-            while (rs.next()) {
-                CategoryEntity category = new CategoryEntity(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        rs.getString("color")
-                );
-                categories.add(category);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return categories;
-    }
-
-    @Override
-    public List<CategoryEntity> getByName(String name) {
-        String query = "SELECT * FROM categories WHERE name = ?";
-        List<CategoryEntity> categories = new ArrayList<>();
-
-        try (Connection conn = dbContext.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-            stmt.setString(1, name);
-            ResultSet rs = stmt.executeQuery();
-            while (rs.next()) {
-                CategoryEntity category = new CategoryEntity(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        rs.getString("color")
-                );
-                categories.add(category);
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return categories;
-    }
-
-    private Boolean WasOperationSuccessfull(int numberOfAffectedRows) {
-        return numberOfAffectedRows > 0;
-    }
-
-    private Boolean WasOperationSuccessfull(Boolean operation) {
-        return operation;
     }
 }
