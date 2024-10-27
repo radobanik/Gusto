@@ -9,14 +9,15 @@ public record RecipeEntity(
         int id,
         String name,
         String description,
-        List<IngredientEntity> ingredients,
+        List<RecipeIngredientEntity> recipeIngredients,
         CategoryEntity category,
+        int categoryId,
         String instructions,
         int portions,
         int preparationTime,
         LocalDateTime lastChange) implements IEntity {
 
-    public RecipeEntity(String name, String description, List<IngredientEntity> ingredients, CategoryEntity category, String instructions, int portions, int preparationTime, LocalDateTime lastChange) {
-        this(IEntity.CREATIONAL_ID, name, description, ingredients, category, instructions, portions, preparationTime, lastChange);
+    public RecipeEntity(String name, String description, List<RecipeIngredientEntity> recipeIngredients, CategoryEntity category, int categoryId, String instructions, int portions, int preparationTime, LocalDateTime lastChange) {
+        this(IEntity.CREATIONAL_ID, name, description, recipeIngredients, category, categoryId, instructions, portions, preparationTime, lastChange);
     }
 }
