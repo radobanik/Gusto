@@ -1,17 +1,16 @@
 package gusto.DAL.repository;
 
+import com.github.sviperll.result4j.Result;
+import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.entity.RecipeIngredientEntity;
+import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RecipeIngredientRepositoryImpl implements RecipeIngredientRepository {
+public class RecipeIngredientRepositoryImpl extends BaseRepository implements RecipeIngredientRepository {
     private final DbContext dbContext;
 
     public RecipeIngredientRepositoryImpl(DbContext dbContext) {
@@ -19,83 +18,114 @@ public class RecipeIngredientRepositoryImpl implements RecipeIngredientRepositor
     }
 
     @Override
-    public void add(RecipeIngredientEntity entity) {
-        String sql = "INSERT INTO recipe_ingredients (ingredient_id, recipe_id, quantity, unit_id) VALUES (?, ?, ?, ?)";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setInt(1, entity.getIngredient().getId());
-            stmt.setInt(2, entity.getRecipe().getId());
-            stmt.setDouble(3, entity.getQuantity());
-            stmt.setInt(4, entity.getUnit().getId());
+    public Result<RecipeIngredientEntity, String> add(RecipeIngredientEntity entity) {
+        final String sql = "INSERT INTO recipe_ingredients (ingredient_id, recipe_id, quantity, unit_id) VALUES (?, ?, ?, ?)";
 
-            stmt.executeUpdate();
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            stmt.setInt(1, entity.ingredientId());
+            stmt.setInt(2, entity.recipeId());
+            stmt.setDouble(3, entity.quantity());
+            stmt.setInt(4, entity.unitId());
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));
+            }
+
+            try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    int generatedId = generatedKeys.getInt(1);
+                    return Result.success(new RecipeIngredientEntity(generatedId, entity.ingredient(), entity.ingredientId(), entity.recipe(), entity.recipeId(), entity.quantity(), entity.unit(), entity.unitId()));
+                } else {
+                    return Result.error(ErrorMessageFormatter.formatError("Insert succeeded, but no ID was obtained."));
+                }
+            }
         } catch (SQLException e) {
-            throw new RuntimeException("Error while adding recipe ingredient", e);
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
 
     @Override
-    public void update(RecipeIngredientEntity entity) {
-        String sql = "UPDATE recipe_ingredients SET ingredient_id = ?, recipe_id = ?, quantity = ?, unit_id = ? WHERE id = ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setInt(1, entity.getIngredient().getId());
-            stmt.setInt(2, entity.getRecipe().getId());
-            stmt.setDouble(3, entity.getQuantity());
-            stmt.setInt(4, entity.getUnit().getId());
-            stmt.setInt(5, entity.getId());
+    public Result<RecipeIngredientEntity, String> update(RecipeIngredientEntity entity) {
+        final String sql = "UPDATE recipe_ingredients SET ingredient_id = ?, recipe_id = ?, quantity = ?, unit_id = ? WHERE id = ?";
 
-            stmt.executeUpdate();
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, entity.ingredientId());
+            stmt.setInt(2, entity.recipeId());
+            stmt.setDouble(3, entity.quantity());
+            stmt.setInt(4, entity.unitId());
+            stmt.setInt(5, entity.id());
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("Update failed, no recipe ingredient found with the given ID."));
+            }
+
+            return Result.success(entity);
         } catch (SQLException e) {
-            throw new RuntimeException("Error while updating recipe ingredient", e);
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
 
     @Override
-    public void delete(int id) {
-        String sql = "DELETE FROM recipe_ingredients WHERE id = ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
+    public Result<Void, String> delete(int id) {
+        final String sql = "DELETE FROM recipe_ingredients WHERE id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setInt(1, id);
-            stmt.executeUpdate();
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("No recipe ingredient found with the given ID."));
+            }
+
+            return Result.success(null);
         } catch (SQLException e) {
-            throw new RuntimeException("Error while deleting recipe ingredient", e);
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
 
     @Override
-    public RecipeIngredientEntity getById(int id) {
-        String sql = "SELECT * FROM recipe_ingredients WHERE id = ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
+    public Result<RecipeIngredientEntity, String> getById(int id) {
+        final String sql = "SELECT * FROM recipe_ingredients WHERE id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
+
             if (rs.next()) {
-                var ingredient = new IngredientRepositoryImpl(dbContext).getById(rs.getInt("ingredient_id"));
-                var recipe = new RecipeRepositoryImpl(dbContext).getById(rs.getInt("recipe_id"));
-                var unit = new UnitRepositoryImpl(dbContext).getById(rs.getInt("unit_id"));
-                double quantity = rs.getDouble("quantity");
-                return new RecipeIngredientEntity(id, ingredient, recipe, quantity, unit);
+                RecipeIngredientEntity recipeIngredient = new RecipeIngredientEntity(id, null, rs.getInt("ingredient_id"), null, rs.getInt("recipe_id"), rs.getDouble("quantity"), null, rs.getInt("unit_id"));
+                return Result.success(recipeIngredient);
             }
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Recipe ingredient with id %d not found.", id)));
         } catch (SQLException e) {
-            throw new RuntimeException("Error while getting recipe ingredient by ID", e);
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
-        return null;
     }
 
     @Override
-    public List<RecipeIngredientEntity> getAll() {
-        List<RecipeIngredientEntity> ingredients = new ArrayList<>();
-        String sql = "SELECT * FROM recipe_ingredients";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql);
+    public Result<List<RecipeIngredientEntity>, String> getAll() {
+        final String sql = "SELECT * FROM recipe_ingredients";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
+
+            List<RecipeIngredientEntity> ingredients = new ArrayList<>();
+
             while (rs.next()) {
-                var ingredient = new IngredientRepositoryImpl(dbContext).getById(rs.getInt("ingredient_id"));
-                var recipe = new RecipeRepositoryImpl(dbContext).getById(rs.getInt("recipe_id"));
-                var unit = new UnitRepositoryImpl(dbContext).getById(rs.getInt("unit_id"));
-                double quantity = rs.getDouble("quantity");
-                RecipeIngredientEntity recipeIngredient = new RecipeIngredientEntity(rs.getInt("id"), ingredient, recipe, quantity, unit);
+                RecipeIngredientEntity recipeIngredient = new RecipeIngredientEntity(rs.getInt("id"), null, rs.getInt("ingredient_id"), null, rs.getInt("recipe_id"),/*quantity*/0, null, rs.getInt("unit_id"));
                 ingredients.add(recipeIngredient);
             }
+
+            return Result.success(ingredients);
         } catch (SQLException e) {
-            throw new RuntimeException("Error while getting all recipe ingredients", e);
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
-        return ingredients;
     }
 }

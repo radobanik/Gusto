@@ -1,9 +1,9 @@
 package gusto.DAL.repository;
 
+import com.github.sviperll.result4j.Result;
+import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.entity.CategoryEntity;
-import gusto.DAL.entity.IngredientEntity;
-import gusto.DAL.entity.RecipeEntity;
+import gusto.DAL.entities.RecipeEntity;
 import gusto.DAL.repository.interfaces.RecipeRepository;
 
 import java.sql.*;
@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RecipeRepositoryImpl implements RecipeRepository {
+public class RecipeRepositoryImpl extends BaseRepository implements RecipeRepository {
     private final DbContext dbContext;
 
     public RecipeRepositoryImpl(DbContext dbContext) {
@@ -19,149 +19,131 @@ public class RecipeRepositoryImpl implements RecipeRepository {
     }
 
     @Override
-    public void add(RecipeEntity recipe) {
-        String sql = "INSERT INTO recipes (name, description, category_id, instructions, portions, preparation_time, last_change) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setString(1, recipe.getName());
-            stmt.setString(2, recipe.getDescription());
-            stmt.setInt(3, recipe.getCategory().getId());
-            stmt.setString(4, recipe.getInstructions());
-            stmt.setInt(5, recipe.getPortions());
-            stmt.setInt(6, recipe.getPreparationTime());
+    public Result<RecipeEntity, String> add(RecipeEntity recipe) {
+        final String sql = "INSERT INTO recipes (name, description, category_id, instructions, portions, preparation_time, last_change) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-            Timestamp timestamp = Timestamp.valueOf(LocalDateTime.now());
-            stmt.setTimestamp(7, timestamp);
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-            stmt.executeUpdate();
+            stmt.setString(1, recipe.name());
+            stmt.setString(2, recipe.description());
+            stmt.setInt(3, recipe.categoryId());
+            stmt.setString(4, recipe.instructions());
+            stmt.setInt(5, recipe.portions());
+            stmt.setInt(6, recipe.preparationTime());
+            stmt.setTimestamp(7, Timestamp.valueOf(LocalDateTime.now()));
 
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));
+            }
+
+            try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    int generatedId = generatedKeys.getInt(1);
+                    return Result.success(new RecipeEntity(generatedId, recipe.name(), recipe.description(), recipe.recipeIngredients(), recipe.category(), recipe.categoryId(), recipe.instructions(), recipe.portions(), recipe.preparationTime(), LocalDateTime.now()));
+                }
+                return Result.error(ErrorMessageFormatter.formatError("Insert succeeded, but no ID was obtained."));
+            }
         } catch (SQLException e) {
-            throw new RuntimeException("Error while adding recipe", e);
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
         }
     }
 
     @Override
-    public void update(RecipeEntity recipe) {
-        String sql = "UPDATE recipes SET name = ?, description = ?, category_id = ?, instructions = ?, portions = ?, preparation_time = ? WHERE id = ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setString(1, recipe.getName());
-            stmt.setString(2, recipe.getDescription());
-            stmt.setInt(3, recipe.getCategory().getId());
-            stmt.setString(4, recipe.getInstructions());
-            stmt.setInt(5, recipe.getPortions());
-            stmt.setInt(6, recipe.getPreparationTime());
-            stmt.setInt(7, recipe.getId());
-            stmt.executeUpdate();
+    public Result<RecipeEntity, String> update(RecipeEntity recipe) {
+        final String sql = "UPDATE recipes SET name = ?, description = ?, category_id = ?, instructions = ?, portions = ?, preparation_time = ? WHERE id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, recipe.name());
+            stmt.setString(2, recipe.description());
+            stmt.setInt(3, recipe.categoryId());
+            stmt.setString(4, recipe.instructions());
+            stmt.setInt(5, recipe.portions());
+            stmt.setInt(6, recipe.preparationTime());
+            stmt.setInt(7, recipe.id());
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("Update failed, no recipe found with the given ID."));
+            }
+
+            return Result.success(recipe);
         } catch (SQLException e) {
-            throw new RuntimeException("Error while updating recipe", e);
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
         }
     }
 
     @Override
-    public void delete(int id) {
-        String sql = "DELETE FROM recipes WHERE id = ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
+    public Result<Void, String> delete(int id) {
+        final String sql = "DELETE FROM recipes WHERE id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setInt(1, id);
-            stmt.executeUpdate();
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("No recipe found with the given ID."));
+            }
+
+            return Result.success(null);
         } catch (SQLException e) {
-            throw new RuntimeException("Error while deleting recipe", e);
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
         }
     }
 
     @Override
-    public RecipeEntity getById(int id) {
-        String sql = "SELECT * FROM recipes WHERE id = ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
+    public Result<RecipeEntity, String> getById(int id) {
+        final String sql = "SELECT * FROM recipes WHERE id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
+
             if (rs.next()) {
-                return mapRowToRecipe(rs);
+                return Result.success(mapRowToRecipe(rs));
+            } else {
+                return Result.error(ErrorMessageFormatter.formatError(String.format("Recipe with id %d not found.", id)));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error while finding recipe by id", e);
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
         }
-        return null;
     }
 
     @Override
-    public List<RecipeEntity> getAll() {
+    public Result<List<RecipeEntity>, String> getAll() {
+        final String sql = "SELECT * FROM recipes";
         List<RecipeEntity> recipes = new ArrayList<>();
-        String sql = "SELECT * FROM recipes";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-            while (rs.next()) {
-                recipes.add(mapRowToRecipe(rs));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error while finding all recipes", e);
-        }
-        return recipes;
-    }
 
-    @Override
-    public List<RecipeEntity> getByName(String name) {
-        List<RecipeEntity> recipes = new ArrayList<>();
-        String sql = "SELECT * FROM recipes WHERE name ILIKE ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setString(1, "%" + name + "%"); // Use wildcard for partial match
-            ResultSet rs = stmt.executeQuery();
-            while (rs.next()) {
-                recipes.add(mapRowToRecipe(rs));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error while finding recipes by name", e);
-        }
-        return recipes;
-    }
+        try (Connection conn = dbContext.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
 
-    @Override
-    public List<RecipeEntity> getByCategory(CategoryEntity category) {
-        List<RecipeEntity> recipes = new ArrayList<>();
-        String sql = "SELECT * FROM recipes WHERE category_id = ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setInt(1, category.getId());
-            ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
                 recipes.add(mapRowToRecipe(rs));
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error while finding recipes by category", e);
-        }
-        return recipes;
-    }
 
-    @Override
-    public List<RecipeEntity> getByIngredient(IngredientEntity ingredient) {
-        List<RecipeEntity> recipes = new ArrayList<>();
-        String sql = "SELECT r.* FROM recipes r " +
-                "JOIN recipe_ingredients ri ON r.id = ri.recipe_id " +
-                "WHERE ri.ingredient_id = ?";
-        try (PreparedStatement stmt = dbContext.getConnection().prepareStatement(sql)) {
-            stmt.setInt(1, ingredient.getId());
-            ResultSet rs = stmt.executeQuery();
-            while (rs.next()) {
-                recipes.add(mapRowToRecipe(rs));
-            }
+            return Result.success(recipes);
         } catch (SQLException e) {
-            throw new RuntimeException("Error while finding recipes by ingredient", e);
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
         }
-        return recipes;
     }
 
     private RecipeEntity mapRowToRecipe(ResultSet rs) throws SQLException {
-        var ingredients = new IngredientRepositoryImpl(dbContext).getByRecipe(rs.getInt("id"));
-        var category = new CategoryRepositoryImpl(dbContext).getById(rs.getInt("category_id"));
-
-        RecipeEntity recipe = new RecipeEntity(
+        return new RecipeEntity(
                 rs.getInt("id"),
                 rs.getString("name"),
-                ingredients,
-                category,
+                rs.getString("description"),
+                null,
+                null,
+                rs.getInt("category_id"),
                 rs.getString("instructions"),
                 rs.getInt("portions"),
-                rs.getInt("preparation_time")
+                rs.getInt("preparation_time"),
+                rs.getTimestamp("last_change") != null ? rs.getTimestamp("last_change").toLocalDateTime() : null
         );
-        recipe.setDescription(rs.getString("description"));
-        recipe.setLastChange(rs.getTimestamp("last_change") != null ? rs.getTimestamp("last_change").toLocalDateTime() : null);
-        return recipe;
     }
 }

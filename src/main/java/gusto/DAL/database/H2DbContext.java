@@ -1,6 +1,6 @@
 package gusto.DAL.database;
 
-import gusto.APP.config.ConfigLoader;
+import gusto.APP.config.DatabaseConfig;
 import gusto.DAL.database.interfaces.DbContext;
 
 import java.sql.Connection;
@@ -10,10 +10,15 @@ import java.sql.Statement;
 
 public class H2DbContext implements DbContext {
 
+    private final DatabaseConfig databaseConfig;
+
+    public H2DbContext(DatabaseConfig databaseConfig) {
+        this.databaseConfig = databaseConfig;
+    }
+
     @Override
     public Connection getConnection() throws SQLException {
-        var databaseConfig = ConfigLoader.getDatabaseConfig();
-        return DriverManager.getConnection(databaseConfig.jdbcUrl(),databaseConfig.user(),databaseConfig.password());
+        return DriverManager.getConnection(databaseConfig.jdbcUrl(), databaseConfig.user(), databaseConfig.password());
     }
 
     @Override
