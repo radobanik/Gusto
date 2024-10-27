@@ -13,6 +13,7 @@ public class BasePanelTable extends JTable {
         this.setDefaultRenderer(String.class, new BaseRenderer<String>());
         this.setDefaultRenderer(Integer.class, new BaseRenderer<Integer>());
         this.setAutoCreateRowSorter(true);
+
         this.getTableHeader().setResizingAllowed(false);
         this.getTableHeader().setReorderingAllowed(false);
         this.getTableHeader().setFont(new Font("Courier", Font.PLAIN, 12));

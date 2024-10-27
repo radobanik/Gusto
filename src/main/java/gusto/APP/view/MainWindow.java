@@ -6,7 +6,6 @@ import gusto.APP.actions.QuitAction;
 import gusto.APP.view.panels.*;
 
 import javax.swing.*;
-import java.awt.*;
 
 public class MainWindow {
     /**

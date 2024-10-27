@@ -51,11 +51,15 @@ public class MainPanel extends JPanel {
         this.add(tableScrollPane);
         this.add(footerLabel);
 
+        var tableWidth = ((JTable)tableScrollPane.getViewport().getView()).getColumnCount() * 200;
+
         sl.putConstraint(SpringLayout.NORTH, toolBar, 0, SpringLayout.NORTH, this);
         sl.putConstraint(SpringLayout.WEST, toolBar, 0, SpringLayout.WEST, this);
         sl.putConstraint(SpringLayout.EAST, toolBar, 0, SpringLayout.EAST, this);
 
         sl.putConstraint(SpringLayout.NORTH, tableScrollPane, 5, SpringLayout.SOUTH, toolBar);
+        sl.putConstraint(SpringLayout.WEST, tableScrollPane, -tableWidth / 2, SpringLayout.HORIZONTAL_CENTER, this);
+        sl.putConstraint(SpringLayout.EAST, tableScrollPane, tableWidth / 2, SpringLayout.HORIZONTAL_CENTER, this);
         sl.putConstraint(SpringLayout.HORIZONTAL_CENTER, tableScrollPane, 0, SpringLayout.HORIZONTAL_CENTER, this);
 
         sl.putConstraint(SpringLayout.SOUTH, tableScrollPane, -5, SpringLayout.NORTH, footerLabel);
