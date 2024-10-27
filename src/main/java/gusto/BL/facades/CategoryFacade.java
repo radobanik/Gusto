@@ -111,12 +111,4 @@ public class CategoryFacade implements ICategoryFacade {
         }
         return null;
     }
-
-//    public List<CategoryModel> getByColor(String color) {
-//        return categoryMapper.toModelList(category_repository.getByColor(color));
-//    }
-//
-//    public List<CategoryModel> getByName(String name) {
-//        return categoryMapper.toModelList(category_repository.getByName(name));
-//    }
 }
