@@ -60,9 +60,8 @@ public class MainWindow {
     }
 
     public void show() {
-        frame.setSize(500, 500);
-        frame.setMinimumSize(new Dimension(500, 500));
-        frame.setMaximumSize(new Dimension(1280, 720));
+        frame.setSize(1280, 720);
+        frame.setResizable(false);
         frame.setVisible(true);
     }
 }
