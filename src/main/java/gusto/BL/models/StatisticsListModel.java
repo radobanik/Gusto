@@ -3,8 +3,8 @@ package gusto.BL.models;
 import gusto.BL.models.interfaces.IModel;
 
 public record StatisticsListModel(
-        int id,
         String categoryName,
+        String categoryColor,
         int recipeCount,
-        double percentage) implements IModel {
+        double percentage) {
 }

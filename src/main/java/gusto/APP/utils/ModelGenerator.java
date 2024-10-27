@@ -53,13 +53,13 @@ public class ModelGenerator {
     }
 
     public StatisticsDetailModel getStatistics() {
-        var output = new StatisticsDetailModel(0, new ArrayList<>());
+        var output = new StatisticsDetailModel(new ArrayList<>());
 
         var i = 0;
         for (var category : categories) {
             var count = this.recipes.stream().map(recipe -> recipe.category() == category).filter(val -> val).count();
             var percentage = ((float) count / (long) recipes.size()) * 100;
-            output.categoryStats().add(new StatisticsListModel(i++, category.name(), (int) count, percentage));
+            output.categoryStats().add(new StatisticsListModel(category.name(), category.color(), (int) count, percentage));
         }
         return output;
     }
