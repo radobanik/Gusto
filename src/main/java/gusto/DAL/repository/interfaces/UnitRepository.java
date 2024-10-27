@@ -1,12 +1,13 @@
 package gusto.DAL.repository.interfaces;
 
+import com.github.sviperll.result4j.Result;
 import gusto.DAL.entities.UnitEntity;
 
 import java.util.List;
 
-public interface UnitRepository extends CrudRepository<UnitEntity> {
+public interface UnitRepository extends Repository<UnitEntity> {
 
-    List<UnitEntity> getAllDerivedFromGrams();
+    Result<List<UnitEntity>, String> getAllDerivedFromGrams();
 
-    List<UnitEntity> getAllDerivedFromMilliliter();
+    Result<List<UnitEntity>, String> getAllDerivedFromMilliliter();
 }
