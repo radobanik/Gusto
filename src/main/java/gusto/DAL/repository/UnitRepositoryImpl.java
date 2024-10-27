@@ -1,6 +1,8 @@
 package gusto.DAL.repository;
 
+import com.github.sviperll.result4j.Result;
 import gusto.COMMON.enums.BaseUnit;
+import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.UnitEntity;
 import gusto.DAL.repository.interfaces.UnitRepository;
@@ -9,7 +11,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class UnitRepositoryImpl implements UnitRepository {
+public class UnitRepositoryImpl extends BaseRepository implements UnitRepository {
 
     private final DbContext dbContext;
 
@@ -18,70 +20,107 @@ public class UnitRepositoryImpl implements UnitRepository {
     }
 
     @Override
-    public void add(UnitEntity unit) {
-        String insertSql = "INSERT INTO units (name, base_unit, quantity_base_unit) VALUES (?, ?, ?)";
-        try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(insertSql)) {
+    public Result<UnitEntity, String> add(UnitEntity unit) {
+        final String insertSql = "INSERT INTO units (name, base_unit, quantity_base_unit) VALUES (?, ?, ?)";
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
+
             stmt.setString(1, unit.name());
             stmt.setString(2, unit.baseUnit().toString());
             stmt.setDouble(3, unit.quantityBaseUnit());
-            stmt.executeUpdate();
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));
+            }
+
+            try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    var generatedId = generatedKeys.getInt(1);
+                    return Result.success(new UnitEntity(generatedId, unit.name(), unit.baseUnit(), unit.quantityBaseUnit()));
+                } else {
+                    return Result.error(ErrorMessageFormatter.formatError("Insert succeeded, but no ID was obtained."));
+                }
+            }
         } catch (SQLException e) {
-            e.printStackTrace();
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
 
     @Override
-    public void update(UnitEntity unit) {
-        String updateSql = "UPDATE units SET name = ?, base_unit = ?, quantity_base_unit = ? WHERE id = ?";
-        try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(updateSql)) {
+    public Result<UnitEntity, String> update(UnitEntity unit) {
+        final String updateSql = "UPDATE units SET name = ?, base_unit = ?, quantity_base_unit = ? WHERE id = ?";
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(updateSql)) {
+
             stmt.setString(1, unit.name());
             stmt.setString(2, unit.baseUnit().toString());
             stmt.setDouble(3, unit.quantityBaseUnit());
             stmt.setInt(4, unit.id());
-            stmt.executeUpdate();
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("Update failed, no unit found with the given ID."));
+            }
+
+            return Result.success(new UnitEntity(unit.id(), unit.name(), unit.baseUnit(), unit.quantityBaseUnit()));
         } catch (SQLException e) {
-            e.printStackTrace();
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
 
     @Override
-    public void delete(int id) {
-        String deleteSql = "DELETE FROM units WHERE id = ?";
-        try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
+    public Result<Void, String> delete(int id) {
+        final String deleteSql = "DELETE FROM units WHERE id = ?";
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
+
             stmt.setInt(1, id);
-            stmt.executeUpdate();
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("No unit found with the given ID."));
+            }
+
+            return Result.success(null);
         } catch (SQLException e) {
-            e.printStackTrace();
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
 
     @Override
-    public UnitEntity getById(int id) {
-        String selectSql = "SELECT * FROM units WHERE id = ?";
-        UnitEntity unit = null;
-        try (Connection conn = dbContext.getConnection(); PreparedStatement stmt = conn.prepareStatement(selectSql)) {
+    public Result<UnitEntity, String> getById(int id) {
+        final String selectSql = "SELECT * FROM units WHERE id = ?";
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(selectSql)) {
+
             stmt.setInt(1, id);
+
             ResultSet rs = stmt.executeQuery();
+
             if (rs.next()) {
-                unit = new UnitEntity(
+                return Result.success(new UnitEntity(
                         rs.getInt("id"),
                         rs.getString("name"),
                         BaseUnit.valueOf(rs.getString("base_unit")),
                         rs.getDouble("quantity_base_unit")
-                );
+                ));
+            } else {
+                return Result.error(ErrorMessageFormatter.formatError(String.format("Unit with id %d not found.", id)));
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
-        return unit;
     }
 
     @Override
-    public List<UnitEntity> getAll() {
-        String query = "SELECT * FROM units";
-        List<UnitEntity> units = new ArrayList<>();
-        try (Connection conn = dbContext.getConnection(); Statement stmt = conn.createStatement()) {
+    public Result<List<UnitEntity>, String> getAll() {
+        final String query = "SELECT * FROM units";
+
+        try (Connection conn = dbContext.getConnection();
+             Statement stmt = conn.createStatement()) {
+
             ResultSet rs = stmt.executeQuery(query);
+
+            List<UnitEntity> units = new ArrayList<>();
+
             while (rs.next()) {
                 UnitEntity unit = new UnitEntity(
                         rs.getInt("id"),
@@ -91,18 +130,34 @@ public class UnitRepositoryImpl implements UnitRepository {
                 );
                 units.add(unit);
             }
+
+            return Result.success(units);
         } catch (SQLException e) {
-            e.printStackTrace();
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
-        return units;
     }
 
     @Override
-    public List<UnitEntity> getAllDerivedFromGrams() {
-        String query = "SELECT * FROM units WHERE base_unit = 'GRAM'";
+    public Result<List<UnitEntity>, String> getAllDerivedFromGrams() {
+        return getAllByBaseUnit(BaseUnit.GRAM.name());
+    }
+
+    @Override
+    public Result<List<UnitEntity>, String> getAllDerivedFromMilliliter() {
+        return getAllByBaseUnit(BaseUnit.MILLILITER.name());
+    }
+
+    private Result<List<UnitEntity>, String> getAllByBaseUnit(String baseUnit) {
+        final String query = "SELECT * FROM units WHERE base_unit = ?";
         List<UnitEntity> units = new ArrayList<>();
-        try (Connection conn = dbContext.getConnection(); Statement stmt = conn.createStatement()) {
-            ResultSet rs = stmt.executeQuery(query);
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setString(1, baseUnit);
+
+            ResultSet rs = stmt.executeQuery();
+
             while (rs.next()) {
                 UnitEntity unit = new UnitEntity(
                         rs.getInt("id"),
@@ -112,30 +167,10 @@ public class UnitRepositoryImpl implements UnitRepository {
                 );
                 units.add(unit);
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return units;
-    }
 
-    @Override
-    public List<UnitEntity> getAllDerivedFromMilliliter() {
-        String query = "SELECT * FROM units WHERE base_unit = 'MILLILITER'";
-        List<UnitEntity> units = new ArrayList<>();
-        try (Connection conn = dbContext.getConnection(); Statement stmt = conn.createStatement()) {
-            ResultSet rs = stmt.executeQuery(query);
-            while (rs.next()) {
-                UnitEntity unit = new UnitEntity(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        BaseUnit.valueOf(rs.getString("base_unit")),
-                        rs.getDouble("quantity_base_unit")
-                );
-                units.add(unit);
-            }
+            return Result.success(units);
         } catch (SQLException e) {
-            e.printStackTrace();
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
-        return units;
     }
 }
