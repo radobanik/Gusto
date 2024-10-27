@@ -23,6 +23,7 @@ public class MainPanel extends JPanel {
     protected int lastSelectedIndex = -1;
 
     public MainPanel() {
+
         this.addAction = null;
         this.editAction = null;
         this.deleteAction = null;
@@ -37,7 +38,7 @@ public class MainPanel extends JPanel {
         this.footerLabel = new JLabel("Number of Recipes: " + modelGenerator.getRecipes().size());
     }
 
-    public void UpdateFooter() {
+    public void updateFooter() {
         var recipeCount = modelGenerator.getRecipes().size();
         this.footerLabel.setText("Number of Recipes: " + recipeCount);
     }

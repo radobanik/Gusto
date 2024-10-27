@@ -11,10 +11,9 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class CategoryPanel extends MainPanel {
-    public CategoryPanel() {
+    public CategoryPanel(CategoryTableModel model) {
         super();
 
-        var model = new CategoryTableModel(modelGenerator.getCategories());
         var table = new BasePanelTable(model);
         table.getColumnModel().getColumn(1).setCellRenderer(new CategoryColorRenderer());
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
@@ -26,7 +25,7 @@ public class CategoryPanel extends MainPanel {
         });
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(this, table);
+        this.addAction = new AddAction(this, model);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);

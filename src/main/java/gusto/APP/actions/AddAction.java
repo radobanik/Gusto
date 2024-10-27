@@ -12,14 +12,13 @@ import java.awt.event.KeyEvent;
 public final class AddAction extends AbstractAction {
 
     private final MainPanel panel;
-    private final JTable table;
-    private MainTableModel tableModel;
+    private final MainTableModel tableModel;
 
 
-    public AddAction(MainPanel panel, JTable table) {
+    public AddAction(MainPanel panel, MainTableModel tableModel) {
         super("Add", Icons.ADD_ICON);
         this.panel = panel;
-        this.table = table;
+        this.tableModel = tableModel;
 
 //        this.table = table;
 
@@ -30,9 +29,8 @@ public final class AddAction extends AbstractAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        this.tableModel = (MainTableModel) table.getModel();
         var dialog = tableModel.getDialog(new ModelGenerator(), null);
         dialog.showDialog(null, "Add");
-        this.panel.UpdateFooter();
+        this.panel.updateFooter();
     }
 }

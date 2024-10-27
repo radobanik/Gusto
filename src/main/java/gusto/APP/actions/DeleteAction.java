@@ -26,6 +26,6 @@ public final class DeleteAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         // Delete entry
-        this.panel.UpdateFooter();
+        this.panel.updateFooter();
     }
 }

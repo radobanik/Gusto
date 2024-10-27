@@ -10,10 +10,9 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class IngredientPanel extends MainPanel {
-    public IngredientPanel() {
+    public IngredientPanel(IngredientTableModel model) {
         super();
 
-        var model = new IngredientTableModel(modelGenerator.getIngredients());
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         table.addMouseListener(new MouseAdapter() {
@@ -25,7 +24,7 @@ public class IngredientPanel extends MainPanel {
         });
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(this, table);
+        this.addAction = new AddAction(this, model);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);

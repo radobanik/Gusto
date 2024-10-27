@@ -19,11 +19,10 @@ public class RecipePanel extends MainPanel {
     /**
      * Panel used in JTabbedPane of MainFrame.
      */
-    public RecipePanel() {
+    public RecipePanel(RecipeTableModel model) {
         super();
 
         // Table
-        var model = new RecipeTableModel(modelGenerator.getRecipes());
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         table.addMouseListener(new MouseAdapter() {
@@ -42,7 +41,7 @@ public class RecipePanel extends MainPanel {
         table.setDefaultRenderer(CategoryModel.class, new RecipeCategoryRenderer());
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(this, table);
+        this.addAction = new AddAction(this, model);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);

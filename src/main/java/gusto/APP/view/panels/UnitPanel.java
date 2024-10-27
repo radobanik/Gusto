@@ -14,11 +14,9 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class UnitPanel extends MainPanel {
-    public UnitPanel() {
+    public UnitPanel(UnitTableModel model) {
         super();
 
-
-        var model = new UnitTableModel(modelGenerator.getUnits());
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         table.addMouseListener(new MouseAdapter() {
@@ -31,7 +29,7 @@ public class UnitPanel extends MainPanel {
         table.setDefaultRenderer(BaseUnit.class, new BaseUnitRenderer());
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(this, table);
+        this.addAction = new AddAction(this, model);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);
