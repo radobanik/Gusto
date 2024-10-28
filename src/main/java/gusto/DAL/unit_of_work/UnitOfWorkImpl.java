@@ -19,6 +19,7 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
         this.dbContext = dbContext;
         this.repositoryFactory = repositoryFactory;
         this.connection = initializeConnection(dbContext);
+        dbContext.initializeDatabase();
         this.isTransactionSuccessful = false;
     }
 
