@@ -1,6 +1,7 @@
 package gusto.APP.view.panels;
 
 import gusto.APP.model.tableModels.StatisticTableModel;
+import gusto.APP.renderers.CategoryBaseRenderer;
 import gusto.APP.renderers.PercentageRenderer;
 import gusto.APP.utils.ModelGenerator;
 import gusto.BL.models.StatisticsDetailModel;
@@ -35,6 +36,12 @@ public class StatisticsPanel extends JPanel {
         var model = new StatisticTableModel(statistics.categoryStats());
         var table = new BasePanelTable(model);
 
+        table.getColumnModel().getColumn(1).setCellRenderer(new CategoryBaseRenderer<String>());
+        table.getColumnModel().getColumn(2).setCellRenderer(new CategoryBaseRenderer<Integer>());
+        table.getColumnModel().getColumn(3).setCellRenderer(new PercentageRenderer());
+        // Remove column with string representation of color (used for row color)
+        table.removeColumn(table.getColumnModel().getColumn(0));
+
         // Make Statistics table un-clickable
         table.addMouseListener(new MouseAdapter() {
             @Override
@@ -44,8 +51,7 @@ public class StatisticsPanel extends JPanel {
         });
 
         table.setAutoCreateRowSorter(true);
-        table.setDefaultRenderer(Double.class, new PercentageRenderer());
-        table.getRowSorter().toggleSortOrder(0);
+        table.getRowSorter().toggleSortOrder(1);
 
         return new JScrollPane(table);
     }

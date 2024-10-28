@@ -4,7 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.text.DecimalFormat;
 
-public class PercentageRenderer extends BaseRenderer<Double> {
+public class PercentageRenderer extends CategoryBaseRenderer<Double> {
     public PercentageRenderer() {
     }
 
