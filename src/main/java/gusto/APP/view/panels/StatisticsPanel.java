@@ -7,8 +7,6 @@ import gusto.APP.utils.ModelGenerator;
 import gusto.BL.models.StatisticsDetailModel;
 
 import javax.swing.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
 /**
  * Panel for Statistics tab
@@ -36,19 +34,16 @@ public class StatisticsPanel extends JPanel {
         var model = new StatisticTableModel(statistics.categoryStats());
         var table = new BasePanelTable(model);
 
-        table.getColumnModel().getColumn(1).setCellRenderer(new CategoryBaseRenderer<String>());
-        table.getColumnModel().getColumn(2).setCellRenderer(new CategoryBaseRenderer<Integer>());
+        table.getColumnModel().getColumn(1).setCellRenderer(new CategoryBaseRenderer<>(String.class));
+        table.getColumnModel().getColumn(2).setCellRenderer(new CategoryBaseRenderer<>(Integer.class));
         table.getColumnModel().getColumn(3).setCellRenderer(new PercentageRenderer());
         // Remove column with string representation of color (used for row color)
         table.removeColumn(table.getColumnModel().getColumn(0));
 
-        // Make Statistics table un-clickable
-        table.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                return;
-            }
-        });
+        // Set table un-clickable
+        table.setRowSelectionAllowed(false);
+        table.setColumnSelectionAllowed(false);
+        table.setCellSelectionEnabled(false);
 
         table.setAutoCreateRowSorter(true);
         table.getRowSorter().toggleSortOrder(1);

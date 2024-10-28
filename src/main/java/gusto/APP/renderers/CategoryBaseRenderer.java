@@ -5,9 +5,11 @@ import gusto.APP.utils.utils;
 import javax.swing.*;
 import java.awt.*;
 
-public class CategoryBaseRenderer<E> extends BaseRenderer<E> {
+public class CategoryBaseRenderer<E> extends ModelRenderer<E> {
 
-    public CategoryBaseRenderer() {
+    public CategoryBaseRenderer(Class<E> clazz) {
+
+        super(clazz);
     }
 
     @Override
@@ -18,6 +20,12 @@ public class CategoryBaseRenderer<E> extends BaseRenderer<E> {
         var lowOpacityColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), 80);
 
         label.setBackground(lowOpacityColor);
+
         return label;
+    }
+
+    @Override
+    protected void updateLabel(JLabel label, E value) {
+
     }
 }

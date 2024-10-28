@@ -6,7 +6,6 @@ import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.UnitTableModel;
 import gusto.APP.renderers.BaseUnitRenderer;
 import gusto.APP.renderers.DoubleRenderer;
-import gusto.COMMON.enums.BaseUnit;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
@@ -29,7 +28,7 @@ public class UnitPanel extends MainPanel {
             }
         });
         table.setDefaultRenderer(Double.class, new DoubleRenderer());
-        table.setDefaultRenderer(BaseUnit.class, new BaseUnitRenderer());
+        table.setDefaultRenderer(String.class, new BaseUnitRenderer());
         this.tableScrollPane = new JScrollPane(table);
 
         this.addAction = new AddAction(this, model);

@@ -1,18 +1,16 @@
 package gusto.APP.renderers;
 
 import javax.swing.*;
-import java.awt.*;
 import java.text.DecimalFormat;
 
-public class DoubleRenderer extends BaseRenderer<Double> {
+public class DoubleRenderer extends ModelRenderer<Double> {
     public DoubleRenderer() {
+        super(Double.class);
     }
 
     @Override
-    public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-        var label =  (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+    protected void updateLabel(JLabel label, Double value) {
         var format = new DecimalFormat("0.##");
         label.setText(format.format((double)value));
-        return label;
     }
 }

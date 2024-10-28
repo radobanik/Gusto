@@ -6,6 +6,7 @@ import java.text.DecimalFormat;
 
 public class PercentageRenderer extends CategoryBaseRenderer<Double> {
     public PercentageRenderer() {
+        super(Double.class);
     }
 
     @Override
