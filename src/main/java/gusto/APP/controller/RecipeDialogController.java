@@ -33,9 +33,9 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
         // TODO: When @Matej fixes RecipeDetailModel, remove code below and use List<RecipeIngredientModel>
         var re = new RecipeListModel(0,"", new CategoryModel(0,"",""),"",0,0);
         this.ingredientsTableModel = new RecipeIngredientsTableModel(List.of(
-                new RecipeIngredientModel(0, new IngredientModel(0, "Maslo", 231), re, 50, new UnitModel(1,"Noha", BaseUnit.GRAM, 5)),
-                new RecipeIngredientModel(1, new IngredientModel(1, "Muka", 40), re, 50, new UnitModel(2,"Rožok", BaseUnit.GRAM, 3)),
-                new RecipeIngredientModel(2, new IngredientModel(2, "Vajcia", 190), re, 50, new UnitModel(3,"Vlas", BaseUnit.MILLILITER, 10))
+                new RecipeIngredientModel((int) 1, new IngredientModel(0, "Maslo", 231), 0, re, 1, 50, new UnitModel(1, "Noha", BaseUnit.GRAM, 5), 0),
+                new RecipeIngredientModel(1, new IngredientModel(1, "Muka", 40), 0, re, 50, 1, new UnitModel(2, "Rožok", BaseUnit.GRAM, 3), 0),
+                new RecipeIngredientModel(2, new IngredientModel(2, "Vajcia", 190), 0, re, 50, 1, new UnitModel(3, "Vlas", BaseUnit.MILLILITER, 10), 0)
         ));
 
         setValues();
