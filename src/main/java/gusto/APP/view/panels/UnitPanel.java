@@ -4,27 +4,39 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.UnitTableModel;
+import gusto.APP.renderers.BaseUnitRenderer;
+import gusto.APP.renderers.DoubleRenderer;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
+/**
+ * Panel for Units tab
+ */
 public class UnitPanel extends MainPanel {
-    public UnitPanel() {
+    public UnitPanel(UnitTableModel model) {
         super();
 
-
-        var model = new UnitTableModel(modelGenerator.getUnits());
-        var table = new JTable(model);
-        table.setAutoCreateRowSorter(true);
+        var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                UnitPanel.this.rowClicked(e, table);
+            }
+        });
+        table.setDefaultRenderer(Double.class, new DoubleRenderer());
+        table.setDefaultRenderer(String.class, new BaseUnitRenderer());
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(table);
+        this.addAction = new AddAction(this, model);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);
         toolBar.add(this.editAction);
-        this.deleteAction = new DeleteAction(table);
+        this.deleteAction = new DeleteAction(this, table);
         this.deleteAction.setEnabled(false);
         toolBar.add(deleteAction);
 
@@ -32,7 +44,6 @@ public class UnitPanel extends MainPanel {
 
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);
-
     }
 
     @Override

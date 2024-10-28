@@ -11,7 +11,8 @@ import java.util.List;
 public class CategoryTableModel extends MainTableModel {
 
     private final List<Column<CategoryModel, ?>> columns = List.of(
-            new Column<>("Name", String.class, CategoryModel::name)
+            new Column<>("Name", String.class, CategoryModel::name),
+            new Column<>("Color", String.class, CategoryModel::color)
     );
     private final List<CategoryModel> categories;
 

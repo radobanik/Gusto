@@ -24,6 +24,8 @@ public abstract class ModelRenderer<T> implements ListCellRenderer<T>, TableCell
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
         var label = (JLabel) new DefaultTableCellRenderer().getTableCellRendererComponent(
                 table, value, isSelected, hasFocus, row, column);
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        
         updateLabel(label, elementType.cast(value));
         return label;
     }

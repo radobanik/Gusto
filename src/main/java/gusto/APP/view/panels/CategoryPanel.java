@@ -4,25 +4,36 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.CategoryTableModel;
+import gusto.APP.renderers.CategoryColorRenderer;
 
 import javax.swing.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
+/**
+ * Panel for Category tab
+ */
 public class CategoryPanel extends MainPanel {
-    public CategoryPanel() {
+    public CategoryPanel(CategoryTableModel model) {
         super();
 
-        var model = new CategoryTableModel(modelGenerator.getCategories());
-        var table = new JTable(model);
+        var table = new BasePanelTable(model);
+        table.getColumnModel().getColumn(1).setCellRenderer(new CategoryColorRenderer());
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
-        table.setAutoCreateRowSorter(true);
+        table.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                CategoryPanel.this.rowClicked(e, table);
+            }
+        });
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(table);
+        this.addAction = new AddAction(this, model);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);
         toolBar.add(this.editAction);
-        this.deleteAction = new DeleteAction(table);
+        this.deleteAction = new DeleteAction(this, table);
         this.deleteAction.setEnabled(false);
         toolBar.add(deleteAction);
 

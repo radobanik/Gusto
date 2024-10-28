@@ -3,20 +3,32 @@ package gusto.APP.view;
 import gusto.APP.actions.ExportAction;
 import gusto.APP.actions.ImportAction;
 import gusto.APP.actions.QuitAction;
+import gusto.APP.model.tableModels.*;
+import gusto.APP.utils.Icons;
+import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.panels.*;
 
 import javax.swing.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+/**
+ * Main window of CookBook app.
+ */
 public class MainWindow {
-    /**
-     * Main window of CookBook app.
-     */
     public final MainJFrame frame;
+    public final JMenuBar menuBar = new JMenuBar();
+    public final JTabbedPane tabbedPane = new JTabbedPane();
+    public final List<JPanel> panels = new ArrayList<>();
 
-    /* Place for Actions */
     public final Action quitAction;
     public final Action importAction;
     public final Action exportAction;
+
+    private final Map<Integer, MainTableModel> tabModels = new HashMap<>();
+    private final ModelGenerator modelGenerator = new ModelGenerator();
 
     public MainWindow() {
         frame = createMainFrame();
@@ -32,20 +44,29 @@ public class MainWindow {
     private MainJFrame createMainFrame() {
         var frame = new MainJFrame("CookBook");
 
-        var tabs = new JTabbedPane();
-        tabs.add("Recipes", new RecipePanel());
-        tabs.add("Ingredients", new IngredientPanel());
-        tabs.add("Categories", new CategoryPanel());
-        tabs.add("Units", new UnitPanel());
-        tabs.add("Statistics", new StatisticsPanel());
-        frame.add(tabs);
+        tabModels.put(0, new RecipeTableModel(modelGenerator.getRecipes()));
+        tabModels.put(1, new IngredientTableModel(modelGenerator.getIngredients()));
+        tabModels.put(2, new CategoryTableModel(modelGenerator.getCategories()));
+        tabModels.put(3, new UnitTableModel(modelGenerator.getUnits()));
+
+        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0)));
+        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1)));
+        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2)));
+        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3)));
+        panels.add(new StatisticsPanel());
+
+        tabbedPane.add("Recipes", panels.get(0));
+        tabbedPane.add("Ingredients", panels.get(1));
+        tabbedPane.add("Category", panels.get(2));
+        tabbedPane.add("Units", panels.get(3));
+        tabbedPane.add("Statistics", panels.get(4));
+        frame.add(tabbedPane);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         return frame;
     }
 
     private JMenuBar createMenuBar() {
-        var menuBar = new JMenuBar();
         var fileMenu = new JMenu("File");
         fileMenu.setMnemonic('F');
 
@@ -54,13 +75,36 @@ public class MainWindow {
         fileMenu.addSeparator();
         fileMenu.add(quitAction);
 
-
         menuBar.add(fileMenu);
+
+        var editMenu = new JMenu("Edit");
+        editMenu.setMnemonic('E');
+        var addMenuItem = new JMenuItem("Add");
+        addMenuItem.setIcon(Icons.ADD_ICON);
+
+        // Listener for Statistics tab (disables 'Edit' MenuBar entry)
+        tabbedPane.addChangeListener(e -> MainWindow.this.menuBar.getMenu(1).setEnabled(tabbedPane.getSelectedIndex() != 4));
+
+        // Listener for invocation of MenuBar's 'Add'
+        addMenuItem.addActionListener(e -> {
+            var selectedIndex = this.tabbedPane.getSelectedIndex();
+            MainTableModel model = tabModels.get(selectedIndex);
+            var dialog = model.getDialog(MainWindow.this.modelGenerator, null);
+            dialog.showDialog(null, "Add");
+
+            var panel = MainWindow.this.panels.get(selectedIndex);
+            if (panel instanceof MainPanel) {
+                ((MainPanel) panel).updateFooter();
+            }
+        });
+        editMenu.add(addMenuItem);
+        menuBar.add(editMenu);
         return menuBar;
     }
 
     public void show() {
-        frame.setSize(500, 500);
+        frame.setSize(1280, 720);
+        frame.setResizable(false);
         frame.setVisible(true);
     }
 }
