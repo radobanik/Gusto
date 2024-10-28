@@ -12,8 +12,6 @@ public class CategoryDialog extends EntityDialog {
 
 
     public CategoryDialog() {
-        setSize(new Dimension(300, 300));
-
         panel.add(new JLabel("Name:"), "grow");
         panel.add(categoryName, "grow, wrap");
 

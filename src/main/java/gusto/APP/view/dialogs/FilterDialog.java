@@ -1,5 +1,6 @@
 package gusto.APP.view.dialogs;
 
+import gusto.APP.controller.ActionContainer;
 import gusto.APP.renderers.CategoryRenderer;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
@@ -12,14 +13,12 @@ public class FilterDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());
     private final JPanel ingredients = new JPanel();
     private final JComboBox<CategoryModel> categories = new JComboBox<>();
-    private final JSpinner portionsFrom = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
-    private final JSpinner portionsTo = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
-    private final JSpinner timeFrom = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
-    private final JSpinner timeTo = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
+    private final JTextField portionsFrom = new JTextField();
+    private final JTextField portionsTo = new JTextField();
+    private final JTextField timeFrom = new JTextField();
+    private final JTextField timeTo = new JTextField();
 
     public FilterDialog() {
-        setSize(new Dimension(800, 500));
-
         JPanel innerPanel = new JPanel(new MigLayout());
         innerPanel.add(new JLabel("Ingredients:"), "grow, wrap");
         JScrollPane scrollPane = new JScrollPane(ingredients);
@@ -44,7 +43,7 @@ public class FilterDialog extends EntityDialog {
         innerPanel.add(new JLabel("Time from(minutes):"), "grow");
         innerPanel.add(timeFrom, "wrap, w 70!, grow");
         innerPanel.add(new JLabel("Time to(minutes):"), "grow");
-        innerPanel.add(timeTo, "wrap, w 70!, grow");
+        innerPanel.add(timeTo, "wrap, w 70!, grow, wrap");
 
         panel.add(innerPanel, "aligny top");
 
@@ -59,5 +58,37 @@ public class FilterDialog extends EntityDialog {
         JCheckBox checkBox = new JCheckBox(ingredient.name());
         ingredients.add(checkBox);
         return checkBox;
+    }
+
+    public String getPortionsFrom() {
+        return portionsFrom.getText();
+    }
+
+    public String getPortionsTo() {
+        return portionsTo.getText();
+    }
+
+    public void setPortionsFrom(String from) {
+        portionsFrom.setText(from);
+    }
+
+    public void setPortionsTo(String to) {
+        portionsTo.setText(to);
+    }
+
+    public String getPreparationTimeFrom() {
+        return timeFrom.getText();
+    }
+
+    public String getPreparationTimeTo() {
+        return timeTo.getText();
+    }
+
+    public void setPreparationTimeFrom(String from) {
+        timeFrom.setText(from);
+    }
+
+    public void setPreparationTimeTo(String to) {
+        timeTo.setText(to);
     }
 }

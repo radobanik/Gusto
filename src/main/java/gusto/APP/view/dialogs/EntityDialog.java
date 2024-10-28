@@ -6,6 +6,9 @@ import javax.swing.*;
 import java.awt.*;
 
 public class EntityDialog {
+    public EntityDialog() {
+        mainPanel.requestFocusInWindow();
+    }
     private final JPanel mainPanel = new JPanel(new MigLayout("wrap 1"));
 
     public void add(JComponent component) {

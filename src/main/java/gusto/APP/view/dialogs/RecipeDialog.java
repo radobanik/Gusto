@@ -30,8 +30,6 @@ public class RecipeDialog extends EntityDialog {
 
 
     public RecipeDialog() {
-        setSize(new Dimension(500, 500));
-
         panel.setLayout(new MigLayout());
 
         JPanel innerPanel = new JPanel(new MigLayout());

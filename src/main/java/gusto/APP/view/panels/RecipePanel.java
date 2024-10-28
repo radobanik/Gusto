@@ -10,6 +10,7 @@ import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeFilterModel;
 
 import javax.swing.*;
+import java.util.Optional;
 
 public class RecipePanel extends MainPanel {
 
@@ -58,7 +59,12 @@ public class RecipePanel extends MainPanel {
         var filterButton = new JButton("Filter recipes");
         filterButton.addActionListener(e -> {
 
-            var fModel = new RecipeFilterModel(modelGenerator.getIngredients(), modelGenerator.getCategories().get(0), 1, 2);
+            var fModel = new RecipeFilterModel(
+                    modelGenerator.getIngredients(),
+                    modelGenerator.getCategories().get(0),
+                    Optional.of(1), Optional.empty(),
+                    Optional.of(1), Optional.empty()
+            );
             var categoryLM = new DefaultListModel<CategoryModel>();
             for (var category : modelGenerator.getCategories()) {
                 categoryLM.addElement(category);
@@ -69,7 +75,7 @@ public class RecipePanel extends MainPanel {
                 ingredientLM.addElement(ingredient);
             }
 
-            var dialogController = new FilterDialogController(fModel, categoryLM, ingredientLM);
+            var dialogController = new FilterDialogController(fModel);
             dialogController.showDialog(RecipePanel.this, "Filter");
         });
         return filterButton;
