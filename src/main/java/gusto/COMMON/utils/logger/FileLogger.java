@@ -2,6 +2,7 @@ package gusto.COMMON.utils.logger;
 
 import gusto.COMMON.utils.logger.interfaces.Logger;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.logging.ConsoleHandler;
 import java.util.logging.FileHandler;
@@ -17,6 +18,7 @@ public class FileLogger implements Logger {
         logger.setLevel(Level.ALL);
 
         try {
+            new File(filePath).getParentFile().mkdirs();
             fileHandler = new FileHandler(filePath, true);
             fileHandler.setFormatter(new SimpleFormatter());
             logger.addHandler(fileHandler);
