@@ -1,16 +1,19 @@
 package gusto.BL.facades.interfaces;
 
+import com.github.sviperll.result4j.Result;
 import gusto.BL.models.interfaces.IModel;
 
 import java.util.List;
 
 public interface IFacadeBase<TListModel extends IModel, TDetailModel extends IModel> {
 
-    void delete(int id);
+    Result<Void, String> delete(int id);
 
-    TDetailModel get(int id);
+    Result<TDetailModel, String> get(int id);
 
-    List<TListModel> getAll();
+    Result<List<TListModel>, String> getAll();
 
-    TDetailModel save(TDetailModel model);
+    Result<TDetailModel, List<String>> save(TDetailModel model);
+
+    Result<TDetailModel, List<String>> update(TDetailModel model);
 }
