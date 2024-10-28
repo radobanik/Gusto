@@ -1,5 +1,6 @@
 package gusto.BL;
 
+import com.github.sviperll.result4j.Result;
 import gusto.APP.config.ConfigLoader;
 import gusto.BL.facades.CategoryFacade;
 import gusto.BL.models.CategoryModel;
@@ -15,12 +16,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class CategoryFacadeTest {
 
     private CategoryFacade categoryFacade;
-
     private Logger logger;
 
     @BeforeEach
@@ -41,7 +43,7 @@ public class CategoryFacadeTest {
             DbContext dbContext = new DbContextFactoryImpl(ConfigLoader.getDatabaseConfig()).CreateDbContext();
             dbContext.dropAllTables();
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError("Error droppin database"));
+            logger.logError(ErrorMessageFormatter.formatError("Error dropping database"));
         }
     }
 
@@ -51,9 +53,11 @@ public class CategoryFacadeTest {
         CategoryModel newCategory = new CategoryModel("Test Category", "#FFFFFF");
 
         // Act
-        CategoryModel savedCategory = categoryFacade.save(newCategory);
+        var savedResult = categoryFacade.save(newCategory);
 
         // Assert
+        assertInstanceOf(Result.Success<CategoryModel, List<String>>.class, savedResult);
+        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
         assertNotNull(savedCategory);
         assertEquals("Test Category", savedCategory.name());
         assertEquals("#FFFFFF", savedCategory.color());
@@ -64,13 +68,16 @@ public class CategoryFacadeTest {
     public void testGetCategory() {
         // Arrange
         CategoryModel newCategory = new CategoryModel("Another Category", "#FFFFFF");
-        CategoryModel savedCategory = categoryFacade.save(newCategory);
-        assertNotNull(savedCategory);
+        var savedResult = categoryFacade.save(newCategory);
+        assertInstanceOf(Result.Success<CategoryModel, List<String>>.class, savedResult);
+        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
-        CategoryModel retrievedCategory = categoryFacade.get(savedCategory.id());
+        var retrievedResult = categoryFacade.get(savedCategory.id());
 
         // Assert
+        assertInstanceOf(Result.Success<CategoryModel, String>.class, retrievedResult);
+        CategoryModel retrievedCategory = ((Result.Success<CategoryModel, String>) retrievedResult).result();
         assertNotNull(retrievedCategory);
         assertEquals(savedCategory.id(), retrievedCategory.id());
         assertEquals("Another Category", retrievedCategory.name());
@@ -80,10 +87,10 @@ public class CategoryFacadeTest {
     @Test
     public void testGetNonExistentCategory() {
         // Act
-        CategoryModel result = categoryFacade.get(999);
+        var result = categoryFacade.get(999);
 
         // Assert
-        assertNull(result);
+        assertInstanceOf(Result.Error<CategoryModel, String>.class, result);
     }
 
     @Test
@@ -95,9 +102,11 @@ public class CategoryFacadeTest {
         categoryFacade.save(category2);
 
         // Act
-        var allCategories = categoryFacade.getAll();
+        var allResult = categoryFacade.getAll();
 
         // Assert
+        assertInstanceOf(Result.Success<List<CategoryModel>, String>.class, allResult);
+        var allCategories = ((Result.Success<List<CategoryModel>, String>) allResult).result();
         assertNotNull(allCategories);
         assertTrue(allCategories.size() >= 2);
     }
@@ -106,20 +115,28 @@ public class CategoryFacadeTest {
     public void testDeleteCategory() {
         // Arrange
         CategoryModel newCategory = new CategoryModel("To Be Deleted", "#FFFFFF");
-        CategoryModel savedCategory = categoryFacade.save(newCategory);
-        assertNotNull(savedCategory);
+        var savedResult = categoryFacade.save(newCategory);
+        assertInstanceOf(Result.Success<CategoryModel, List<String>>.class, savedResult);
+        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
-        categoryFacade.delete(savedCategory.id());
+        var deleteResult = categoryFacade.delete(savedCategory.id());
 
         // Assert
-        assertNull(categoryFacade.get(savedCategory.id()));
+        assertInstanceOf(Result.Success<Void, String>.class, deleteResult);
+        assertNull(((Result.Success<Void, String>) deleteResult).result());
+
+        var retrievedResult = categoryFacade.get(savedCategory.id());
+        assertInstanceOf(Result.Error<CategoryModel, String>.class, retrievedResult);
     }
 
     @Test
     public void testDeleteNonExistentCategory() {
         // Act & Assert
-        assertDoesNotThrow(() -> categoryFacade.delete(999));
+        assertDoesNotThrow(() -> {
+            var result = categoryFacade.delete(999);
+            assertInstanceOf(Result.Success<Void, String>.class, result);
+        });
     }
 
     @Test
@@ -128,10 +145,11 @@ public class CategoryFacadeTest {
         CategoryModel newCategory = new CategoryModel("", "#FFFFFF");
 
         // Act
-        CategoryModel savedCategory = categoryFacade.save(newCategory);
+        var savedResult = categoryFacade.save(newCategory);
 
         // Assert
-        assertNull(savedCategory);
+        assertInstanceOf(Result.Error<CategoryModel, List<String>>.class, savedResult);
+        assertFalse(((Result.Error<CategoryModel, List<String>>) savedResult).error().isEmpty());
     }
 
     @Test
@@ -140,10 +158,11 @@ public class CategoryFacadeTest {
         CategoryModel newCategory = new CategoryModel(null, "#FFFFFF");
 
         // Act
-        CategoryModel savedCategory = categoryFacade.save(newCategory);
+        var savedResult = categoryFacade.save(newCategory);
 
         // Assert
-        assertNull(savedCategory);
+        assertInstanceOf(Result.Error<CategoryModel, List<String>>.class, savedResult);
+        assertFalse(((Result.Error<CategoryModel, List<String>>) savedResult).error().isEmpty());
     }
 
     @Test
@@ -152,24 +171,28 @@ public class CategoryFacadeTest {
         CategoryModel newCategory = new CategoryModel("Test Category", null);
 
         // Act
-        CategoryModel savedCategory = categoryFacade.save(newCategory);
+        var savedResult = categoryFacade.save(newCategory);
 
         // Assert
-        assertNull(savedCategory);
+        assertInstanceOf(Result.Error<CategoryModel, List<String>>.class, savedResult);
+        assertFalse(((Result.Error<CategoryModel, List<String>>) savedResult).error().isEmpty());
     }
 
     @Test
     public void testUpdateCategory() {
         // Arrange
         CategoryModel originalCategory = new CategoryModel("Original Category", "#FFFFFF");
-        CategoryModel savedCategory = categoryFacade.save(originalCategory);
-        assertNotNull(savedCategory);
+        var savedResult = categoryFacade.save(originalCategory);
+        assertInstanceOf(Result.Success<CategoryModel, List<String>>.class, savedResult);
+        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
         CategoryModel updatedCategory = new CategoryModel(savedCategory.id(), "Updated Category", "#FFFFFA");
-        CategoryModel result = categoryFacade.update(updatedCategory);
+        var updateResult = categoryFacade.update(updatedCategory);
 
         // Assert
+        assertInstanceOf(Result.Success<CategoryModel, List<String>>.class, updateResult);
+        CategoryModel result = ((Result.Success<CategoryModel, List<String>>) updateResult).result();
         assertNotNull(result);
         assertEquals("Updated Category", result.name());
         assertEquals("#FFFFFA", result.color());
@@ -180,24 +203,29 @@ public class CategoryFacadeTest {
         // Arrange
         CategoryModel category1 = new CategoryModel("Category 1", "#FFFFFF");
         CategoryModel category2 = new CategoryModel("Category 2", "#FFFFFF");
-        CategoryModel savedCategory1 = categoryFacade.save(category1);
-        CategoryModel savedCategory2 = categoryFacade.save(category2);
+        categoryFacade.save(category1);
+        categoryFacade.save(category2);
 
         // Act
-        categoryFacade.delete(savedCategory1.id());
-        categoryFacade.delete(savedCategory2.id());
+        var deleteResult1 = categoryFacade.delete(category1.id());
+        var deleteResult2 = categoryFacade.delete(category2.id());
 
         // Assert
-        assertNull(categoryFacade.get(savedCategory1.id()));
-        assertNull(categoryFacade.get(savedCategory2.id()));
+        assertInstanceOf(Result.Success<Void, String>.class, deleteResult1);
+        assertInstanceOf(Result.Success<Void, String>.class, deleteResult2);
+
+        assertInstanceOf(Result.Error<CategoryModel, String>.class, categoryFacade.get(category1.id()));
+        assertInstanceOf(Result.Error<CategoryModel, String>.class, categoryFacade.get(category2.id()));
     }
 
     @Test
     public void testGetAllWhenEmpty() {
         // Act
-        var allCategories = categoryFacade.getAll();
+        var allResult = categoryFacade.getAll();
 
         // Assert
+        assertInstanceOf(Result.Success<List<CategoryModel>, String>.class, allResult);
+        var allCategories = ((Result.Success<List<CategoryModel>, String>) allResult).result();
         assertNotNull(allCategories);
         assertTrue(allCategories.isEmpty());
     }
@@ -208,9 +236,11 @@ public class CategoryFacadeTest {
         CategoryModel specialCategory = new CategoryModel("Special@#Category!", "#FFFFFF");
 
         // Act
-        CategoryModel savedCategory = categoryFacade.save(specialCategory);
+        var savedResult = categoryFacade.save(specialCategory);
 
         // Assert
+        assertInstanceOf(Result.Success<CategoryModel, List<String>>.class, savedResult);
+        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
         assertNotNull(savedCategory);
         assertEquals("Special@#Category!", savedCategory.name());
         assertEquals("#FFFFFF", savedCategory.color());
