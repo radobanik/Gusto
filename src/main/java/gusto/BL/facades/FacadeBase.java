@@ -1,0 +1,41 @@
+package gusto.BL.facades;
+
+import com.github.sviperll.result4j.Result;
+import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.COMMON.utils.logger.interfaces.Logger;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+public class FacadeBase {
+
+    protected final Logger logger;
+
+    protected final Validator validator;
+
+    FacadeBase(Logger logger) {
+        this.logger = logger;
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            this.validator = factory.getValidator();
+        }
+    }
+
+    protected <T> Result<Boolean, List<String>> validate(T model) {
+        Set<ConstraintViolation<T>> violations = validator.validate(model);
+        if (!violations.isEmpty()) {
+            List<String> errorMessages = new ArrayList<>();
+            for (ConstraintViolation<T> violation : violations) {
+                String errorMessage = violation.getMessage();
+                errorMessages.add(errorMessage);
+                logger.logError(ErrorMessageFormatter.formatError(errorMessage));
+            }
+            return Result.error(errorMessages);
+        }
+        return new Result.Success<>(true);
+    }
+}
