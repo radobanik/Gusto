@@ -7,4 +7,7 @@ public record UnitModel(int id,
                         String name,
                         BaseUnit baseUnit,
                         double quantityBaseUnit) implements IModel {
+    public UnitModel(String name, BaseUnit baseUnit, double quantityBaseUnit) {
+        this(IModel.CREATIONAL_ID, name, baseUnit, quantityBaseUnit);
+    }
 }
