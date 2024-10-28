@@ -15,12 +15,11 @@ public interface RecipeMapper {
 
     RecipeMapper INSTANCE = Mappers.getMapper(RecipeMapper.class);
 
-    @Mapping(target = "instructions", ignore = true)
-    @Mapping(target = "ingredients", ignore = true)
     RecipeListModel toListModel(RecipeEntity entity);
 
     RecipeDetailModel toDetailModel(RecipeEntity entity);
 
+    @Mapping(target = "recipeIngredients", ignore = true)
     RecipeEntity toEntity(RecipeDetailModel model);
 
     List<RecipeListModel> toListModelList(List<RecipeEntity> entities);
