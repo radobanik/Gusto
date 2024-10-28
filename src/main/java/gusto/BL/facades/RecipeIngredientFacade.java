@@ -25,12 +25,12 @@ public class RecipeIngredientFacade implements IRecipeIngredientFacade {
 
     @Override
     public RecipeIngredientModel get(int id) {
-        return recipeIngredientMapper.toModel(recipeIngredientRepository.getById(id));
+        return recipeIngredientMapper.toModel(null);//recipeIngredientRepository.getById(id));
     }
 
     @Override
     public List<RecipeIngredientModel> getAll() {
-        return recipeIngredientMapper.toModelList(recipeIngredientRepository.getAll());
+        return recipeIngredientMapper.toModelList(null);//;recipeIngredientRepository.getAll());
     }
 
     @Override

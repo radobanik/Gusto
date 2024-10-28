@@ -1,8 +1,10 @@
 # Based on https://gitlab.fi.muni.cz/unix/examples/ci-examples/-/blob/java-maven/.gitlab-ci.yml
-image: maven:3-openjdk-17
+image: eclipse-temurin:23-jdk-noble
 
 build:
   tags:
     - shared-fi
+  before_script:
+  - apt-get update && apt-get install -y maven
   script:
     - mvn -ntp clean package

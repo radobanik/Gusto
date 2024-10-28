@@ -2,7 +2,7 @@ package gusto.BL.mappers;
 
 import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.RecipeListModel;
-import gusto.DAL.entity.RecipeEntity;
+import gusto.DAL.entities.RecipeEntity;
 import org.mapstruct.CollectionMappingStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

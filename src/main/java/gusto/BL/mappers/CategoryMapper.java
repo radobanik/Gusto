@@ -1,7 +1,7 @@
 package gusto.BL.mappers;
 
 import gusto.BL.models.CategoryModel;
-import gusto.DAL.entity.CategoryEntity;
+import gusto.DAL.entities.CategoryEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 

@@ -27,7 +27,8 @@ public class StatisticsFacade implements IStatisticsFacade {
     }
 
     public List<StatisticsListModel> getRecipeCountByCategory() {
-        List<RecipeDetailModel> recipes = recipeMapper.toDetailModelList(recipeRepository.getAll());
+        Map<String, Integer> categoryCount = new HashMap<>();
+        var recipes = recipeMapper.toDetailModelList(null);//recipeRepository.getAll());
 
         List<CategoryCountModel> categoryCounts = countRecipesPerCategory(recipes);
         int totalRecipes = recipes.size();

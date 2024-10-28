@@ -1,4 +1,4 @@
-package gusto.DAL.entity;
+package gusto.DAL.entities;
 
 import gusto.COMMON.enums.Nutrient;
 

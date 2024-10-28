@@ -1,5 +1,6 @@
 package gusto.DAL.database;
 
+import gusto.APP.config.DatabaseConfig;
 import gusto.DAL.database.interfaces.DbContext;
 
 import java.sql.Connection;
@@ -9,13 +10,15 @@ import java.sql.Statement;
 
 public class H2DbContext implements DbContext {
 
-    private static final String JDBC_URL = "jdbc:h2:./data/CookBookH2Db";
-    private static final String USER = "sa";
-    private static final String PASSWORD = "";
+    private final DatabaseConfig databaseConfig;
+
+    public H2DbContext(DatabaseConfig databaseConfig) {
+        this.databaseConfig = databaseConfig;
+    }
 
     @Override
     public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(JDBC_URL, USER, PASSWORD);
+        return DriverManager.getConnection(databaseConfig.jdbcUrl(), databaseConfig.user(), databaseConfig.password());
     }
 
     @Override
