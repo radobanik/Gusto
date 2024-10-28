@@ -58,7 +58,7 @@ public class RecipeIngredientRepositoryTest {
         );
 
         Result<RecipeIngredientEntity, String> result = recipeIngredientRepository.add(recipeIngredient);
-        assertTrue(result instanceof Result.Success<RecipeIngredientEntity, String>, "Recipe ingredient should be added successfully.");
+        assertInstanceOf(Result.Success.class, result, "Recipe ingredient should be added successfully.");
         assertNotNull(((Result.Success<RecipeIngredientEntity, String>) result).result().id(), "ID should not be null after insertion.");
     }
 
@@ -75,7 +75,7 @@ public class RecipeIngredientRepositoryTest {
         );
 
         Result<RecipeIngredientEntity, String> addResult = recipeIngredientRepository.add(originalRecipeIngredient);
-        assertTrue(addResult instanceof Result.Success<RecipeIngredientEntity, String>, "Original recipe ingredient should be added successfully.");
+        assertInstanceOf(Result.Success.class, addResult, "Original recipe ingredient should be added successfully.");
 
         RecipeIngredientEntity updatedRecipeIngredient = new RecipeIngredientEntity(
                 ((Result.Success<RecipeIngredientEntity, String>) addResult).result().id(),
@@ -88,11 +88,11 @@ public class RecipeIngredientRepositoryTest {
                 unit.id()
         );
         Result<RecipeIngredientEntity, String> updateResult = recipeIngredientRepository.update(updatedRecipeIngredient);
-        assertTrue(updateResult instanceof Result.Success<RecipeIngredientEntity, String>, "Recipe ingredient should be updated successfully.");
+        assertInstanceOf(Result.Success.class, updateResult, "Recipe ingredient should be updated successfully.");
 
         // Retrieve the updated recipe ingredient
         Result<RecipeIngredientEntity, String> retrievedIngredient = recipeIngredientRepository.getById(((Result.Success<RecipeIngredientEntity, String>) addResult).result().id());
-        assertTrue(retrievedIngredient instanceof Result.Success<RecipeIngredientEntity, String>, "Recipe ingredient should be retrievable after update.");
+        assertInstanceOf(Result.Success.class, retrievedIngredient, "Recipe ingredient should be retrievable after update.");
         assertEquals(250, ((Result.Success<RecipeIngredientEntity, String>) retrievedIngredient).result().quantity(), "Updated quantity should match.");
     }
 
@@ -110,15 +110,15 @@ public class RecipeIngredientRepositoryTest {
         );
 
         Result<RecipeIngredientEntity, String> addResult = recipeIngredientRepository.add(recipeIngredient);
-        assertTrue(addResult instanceof Result.Success<RecipeIngredientEntity, String>, "Recipe ingredient should be added successfully.");
+        assertInstanceOf(Result.Success.class, addResult, "Recipe ingredient should be added successfully.");
 
         // Now delete the recipe ingredient
         Result<Void, String> deleteResult = recipeIngredientRepository.delete(((Result.Success<RecipeIngredientEntity, String>) addResult).result().id());
-        assertTrue(deleteResult instanceof Result.Success<Void, String>, "Recipe ingredient should be deleted successfully.");
+        assertInstanceOf(Result.Success.class, deleteResult, "Recipe ingredient should be deleted successfully.");
 
         // Try to retrieve the deleted recipe ingredient
         Result<RecipeIngredientEntity, String> retrievedAfterDelete = recipeIngredientRepository.getById(((Result.Success<RecipeIngredientEntity, String>) addResult).result().id());
-        assertTrue(retrievedAfterDelete instanceof Result.Error<RecipeIngredientEntity, String>, "Retrieving deleted recipe ingredient should fail.");
+        assertInstanceOf(Result.Error.class, retrievedAfterDelete, "Retrieving deleted recipe ingredient should fail.");
     }
 
     @Test
@@ -130,13 +130,13 @@ public class RecipeIngredientRepositoryTest {
 
         // Retrieve all recipe ingredients
         Result<List<RecipeIngredientEntity>, String> allIngredientsResult = recipeIngredientRepository.getAll();
-        assertTrue(allIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, String>, "Should retrieve all recipe ingredients successfully.");
+        assertInstanceOf(Result.Success.class, allIngredientsResult, "Should retrieve all recipe ingredients successfully.");
         assertEquals(2, ((Result.Success<List<RecipeIngredientEntity>, String>) allIngredientsResult).result().size(), "Should return two recipe ingredients.");
     }
 
     @Test
     public void testGetRecipeIngredientByIdNotFound() {
         Result<RecipeIngredientEntity, String> result = recipeIngredientRepository.getById(999); // Non-existent ID
-        assertTrue(result instanceof Result.Error<RecipeIngredientEntity, String>, "Retrieving non-existent recipe ingredient should fail.");
+        assertInstanceOf(Result.Error.class, result, "Retrieving non-existent recipe ingredient should fail.");
     }
 }
