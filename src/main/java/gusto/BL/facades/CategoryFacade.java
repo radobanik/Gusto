@@ -14,20 +14,18 @@ import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CategoryFacade implements ICategoryFacade {
+public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     private final CategoryMapper categoryMapper;
 
     private final UnitOfWorkFactory unitOfWorkFactory;
 
-    private final Logger logger;
-
     public CategoryFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
+        super(logger);
+
         categoryMapper = CategoryMapper.INSTANCE;
 
         this.unitOfWorkFactory = unitOfWorkFactory;
-
-        this.logger = logger;
     }
 
     @Override
@@ -86,6 +84,12 @@ public class CategoryFacade implements ICategoryFacade {
 
     @Override
     public CategoryModel save(CategoryModel model) {
+        Result<Boolean, List<String>> validationResult = validate(model);
+
+        if (validationResult instanceof Result.Error<Boolean, List<String>>) {
+            return null;
+        }
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             CategoryEntity categoryEntity = categoryMapper.toEntity(model);
@@ -94,20 +98,50 @@ public class CategoryFacade implements ICategoryFacade {
                 unitOfWork.commit();
                 return categoryMapper.toModel(success.result());
             } else if (saveResult instanceof Result.Error<CategoryEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(
-                        String.format("Error saving category: %s", error.error())
-                ));
+                logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving category: %s", error.error())));
                 return null;
             }
             logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when saving category"));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(
-                    String.format("Error creating UnitOfWork: %s", e.getMessage())
-            ));
+            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(
-                    String.format("Error saving category: %s", e.getMessage())
-            ));
+            logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving category: %s", e.getMessage())));
+        }
+        return null;
+    }
+
+    @Override
+    public CategoryModel update(CategoryModel model) {
+        Result<Boolean, List<String>> validationResult = validate(model);
+
+        if (validationResult instanceof Result.Error<Boolean, List<String>>) {
+            return null;
+        }
+
+        try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
+
+            Result<CategoryEntity, String> categoryEntityResult = categoryRepository.getById(model.id());
+
+            if (categoryEntityResult instanceof Result.Success<CategoryEntity, String>) {
+                Result<CategoryEntity, String> updateResult = categoryRepository.update(categoryMapper.toEntity(model));
+                if (updateResult instanceof Result.Success<CategoryEntity, String> updatedSuccess) {
+                    unitOfWork.commit();
+                    return categoryMapper.toModel(updatedSuccess.result());
+                } else if (updateResult instanceof Result.Error<CategoryEntity, String> updateError) {
+                    logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating category: %s", updateError.error())));
+                    return null;
+                }
+                logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when updating category"));
+            } else if (categoryEntityResult instanceof Result.Error<CategoryEntity, String> error) {
+                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", model.id(), error.error())));
+                return null;
+            }
+            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", model.id())));
+        } catch (UnitOfWorkException e) {
+            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
+        } catch (Exception e) {
+            logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating category: %s", e.getMessage())));
         }
         return null;
     }
