@@ -1,15 +1,18 @@
 package gusto.APP.config;
 
+import org.springframework.stereotype.Component;
+
 import java.io.InputStream;
 import java.util.Properties;
 
+@Component
 public class ConfigLoader {
-    private static final Properties properties = new Properties();
 
+    private final Properties properties = new Properties();
     private static final String CONFIGURATION_PATH = "configuration/config.properties";
     private static final String PIPELINES_CONFIGURATION_PATH = "configuration/pipelines_config.properties";
 
-    static {
+    public ConfigLoader() {
         try {
             loadProperties(CONFIGURATION_PATH);
         } catch (RuntimeException e) {
@@ -24,8 +27,8 @@ public class ConfigLoader {
         }
     }
 
-    private static void loadProperties(String configPath) {
-        try (InputStream input = ConfigLoader.class.getClassLoader().getResourceAsStream(configPath)) {
+    private void loadProperties(String configPath) {
+        try (InputStream input = getClass().getClassLoader().getResourceAsStream(configPath)) {
             if (input == null) {
                 System.out.println("Classpath: " + System.getProperty("java.class.path"));
                 throw new RuntimeException("Unable to find config.properties at " + configPath);
@@ -37,7 +40,7 @@ public class ConfigLoader {
         }
     }
 
-    public static DatabaseConfig getDatabaseConfig() {
+    public DatabaseConfig getDatabaseConfig() {
         String jdbcUrl = properties.getProperty("jdbc.url");
         String user = properties.getProperty("jdbc.user");
         String password = properties.getProperty("jdbc.password");

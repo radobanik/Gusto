@@ -1,25 +1,15 @@
 package gusto.DAL.repository.factories;
 
-import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.repository.*;
-import gusto.DAL.repository.interfaces.*;
+import gusto.AppContext;
+import gusto.DAL.repository.factories.interfaces.RepositoryFactory;
+import gusto.DAL.repository.interfaces.Repository;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
-public class RepositoryFactoryImpl implements gusto.DAL.repository.factories.interfaces.RepositoryFactory {
+@Component
+public class RepositoryFactoryImpl implements RepositoryFactory {
 
-    public <T> T createRepository(Class<T> repositoryClass, DbContext dbContext) {
-        if (repositoryClass.equals(CategoryRepository.class)) {
-            return repositoryClass.cast(new CategoryRepositoryImpl(dbContext));
-        } else if (repositoryClass.equals(IngredientRepository.class)) {
-            return repositoryClass.cast(new IngredientRepositoryImpl(dbContext));
-        } else if (repositoryClass.equals(RecipeIngredientRepository.class)) {
-            return repositoryClass.cast(new RecipeIngredientRepositoryImpl(dbContext));
-        } else if (repositoryClass.equals(RecipeRepository.class)) {
-            return repositoryClass.cast(new RecipeRepositoryImpl(dbContext));
-        } else if (repositoryClass.equals(UnitRepository.class)) {
-            return repositoryClass.cast(new UnitRepositoryImpl(dbContext));
-        }
-
-        throw new IllegalArgumentException("No repository found for " + repositoryClass.getName());
+    public <T extends Repository<?>> T createRepository(Class<T> repositoryClass) {
+        return  AppContext.getContext().getBean(repositoryClass);
     }
 }
-

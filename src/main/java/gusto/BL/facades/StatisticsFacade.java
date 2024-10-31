@@ -6,62 +6,75 @@ import gusto.BL.mappers.CategoryMapper;
 import gusto.BL.mappers.RecipeMapper;
 import gusto.BL.models.*;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.COMMON.utils.logger.interfaces.Logger;
 import gusto.DAL.entities.CategoryEntity;
 import gusto.DAL.entities.RecipeEntity;
 import gusto.DAL.repository.interfaces.CategoryRepository;
 import gusto.DAL.repository.interfaces.RecipeRepository;
+import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
+import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class StatisticsFacade implements IStatisticsFacade {
+@Component
+public class StatisticsFacade extends FacadeBase implements IStatisticsFacade {
 
     private final RecipeMapper recipeMapper;
-    private final RecipeRepository recipeRepository;
-    private final CategoryRepository categoryRepository;
     private final CategoryMapper categoryMapper;
+    private final UnitOfWorkFactory unitOfWorkFactory;
 
-    StatisticsFacade(RecipeRepository recipeRepository,CategoryRepository categoryRepository ) {
+    @Autowired
+    public StatisticsFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
+        super(logger);
         this.recipeMapper = RecipeMapper.INSTANCE;
         this.categoryMapper = CategoryMapper.INSTANCE;
-        this.recipeRepository = recipeRepository;
-        this.categoryRepository = categoryRepository;
+        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     public List<StatisticsListModel> getRecipeCountByCategory() {
-        Result<List<RecipeEntity>, String> recipeEntityResult = recipeRepository.getAll();
+        try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
+            var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
 
-        List<RecipeListModel> recipes = recipeEntityResult instanceof Result.Success<List<RecipeEntity>, String> success ? recipeMapper.toListModelList(success.result()) : new ArrayList<RecipeListModel>();
-
-        List<CategoryCountModel> categoryCounts = countRecipesPerCategory(recipes);
-        int totalRecipes = recipes.size();
-        List<StatisticsListModel> categoryStats = new ArrayList<>();
-
-        // Create statistics models for each category
-        for (CategoryCountModel categoryCount : categoryCounts) {
-            int categoryId = categoryCount.categoryId();
-            int count = categoryCount.count();
-            double percentage = totalRecipes > 0 ? ((double) count / totalRecipes) * 100 : 0.0;
-
-            // Fetch category color from the CategoryRepository using the category ID
-            Result<CategoryEntity, String> categoryEntityResult = categoryRepository.getById(categoryId);
-
-            CategoryModel category;
-            if (categoryEntityResult instanceof Result.Success<CategoryEntity, String> success) {
-                category = categoryMapper.toModel(success.result());
-            } else {
-                continue;
+            Result<List<RecipeEntity>, String> recipeEntityResult = recipeRepository.getAll();
+            if (!(recipeEntityResult instanceof Result.Success<List<RecipeEntity>, String> success)) {
+                logger.logError(ErrorMessageFormatter.formatError("Error fetching recipes"));
+                return new ArrayList<>();
             }
 
-            String categoryColor = category.color();
-            String categoryName = category.name();
+            List<RecipeListModel> recipes = recipeMapper.toListModelList(success.result());
+            List<CategoryCountModel> categoryCounts = countRecipesPerCategory(recipes);
+            int totalRecipes = recipes.size();
+            List<StatisticsListModel> categoryStats = new ArrayList<>();
 
-            categoryStats.add(new StatisticsListModel(categoryName, categoryColor, count, percentage));
+            for (CategoryCountModel categoryCount : categoryCounts) {
+                int categoryId = categoryCount.categoryId();
+                Result<CategoryEntity, String> categoryEntityResult = categoryRepository.getById(categoryId);
+
+                if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, String> catSuccess)) {
+                    logger.logError(ErrorMessageFormatter.formatError("Error fetching category with ID " + categoryId));
+                    continue;
+                }
+
+                CategoryModel category = categoryMapper.toModel(catSuccess.result());
+                int count = categoryCount.count();
+                double percentage = totalRecipes > 0 ? ((double) count / totalRecipes) * 100 : 0.0;
+                categoryStats.add(new StatisticsListModel(category.name(), category.color(), count, percentage));
+            }
+
+            return categoryStats;
+        } catch (UnitOfWorkException e) {
+            logger.logError(ErrorMessageFormatter.formatError("Error creating UnitOfWork: " + e.getMessage()));
+        } catch (Exception e) {
+            logger.logError(ErrorMessageFormatter.formatError("Unexpected error in getRecipeCountByCategory: " + e.getMessage()));
         }
 
-        return categoryStats;
+        return new ArrayList<>();
     }
 
     private List<CategoryCountModel> countRecipesPerCategory(List<RecipeListModel> recipes) {

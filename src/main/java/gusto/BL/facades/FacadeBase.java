@@ -1,46 +1,43 @@
 package gusto.BL.facades;
 
-import gusto.BL.facades.interfaces.IFacadeBase;
-import gusto.BL.models.interfaces.IModel;
+import com.github.sviperll.result4j.Result;
+import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.COMMON.utils.logger.interfaces.Logger;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 
-//TODO - pouzije sa neskor
-public abstract class FacadeBase<TListModel extends IModel, TDetailModel extends IModel>
-        implements IFacadeBase<TListModel, TDetailModel> {
+@Component
+public abstract class FacadeBase {
 
-    protected List<TListModel> modelsList = new ArrayList<>();
+    protected final Logger logger;
 
-    @Override
-    public void delete(int id) {
+    protected final Validator validator;
 
-        modelsList.removeIf(model -> model.id() == id);
+    FacadeBase(Logger logger) {
+        this.logger = logger;
+        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+            this.validator = factory.getValidator();
+        }
     }
 
-    @Override
-    public List<TListModel> getAll() {
-        // Return a copy of the models list
-        return new ArrayList<>(modelsList);
-    }
-
-    @Override
-    public TDetailModel get(int id) {
-        // Find the model with the specified ID
-        Optional<TDetailModel> model = modelsList.stream()
-                .filter(m -> m.id() == id)
-                .map(m -> (TDetailModel) m)  // Cast to TDetailModel
-                .findFirst();
-
-        return model.orElse(null); // Return the model if found, or null if not found
-    }
-
-    @Override
-    public TDetailModel save(TDetailModel model) {
-        // If the model already exists, remove it
-        delete(model.id());
-        modelsList.add((TListModel) model); // Add the new or updated model
-        return model; // Return the saved model
+    protected <T> Result<Boolean, List<String>> validate(T model) {
+        Set<ConstraintViolation<T>> violations = validator.validate(model);
+        if (!violations.isEmpty()) {
+            List<String> errorMessages = new ArrayList<>();
+            for (ConstraintViolation<T> violation : violations) {
+                String errorMessage = violation.getMessage();
+                errorMessages.add(errorMessage);
+                logger.logError(ErrorMessageFormatter.formatError(errorMessage));
+            }
+            return Result.error(errorMessages);
+        }
+        return new Result.Success<>(true);
     }
 }
