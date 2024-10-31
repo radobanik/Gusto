@@ -30,7 +30,7 @@ public class RecipeIngredientRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
+        dbContext = new H2DbContext(new ConfigLoader());
         recipeIngredientRepository = new RecipeIngredientRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
 

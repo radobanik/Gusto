@@ -27,7 +27,7 @@ public class RecipeRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
+        dbContext = new H2DbContext(new ConfigLoader());
         recipeRepository = new RecipeRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
         new CategoryRepositoryImpl(dbContext).add(category);

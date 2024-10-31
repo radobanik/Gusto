@@ -27,9 +27,10 @@ public class CategoryFacadeTest {
 
     @BeforeEach
     public void setUp() {
-        DbContextFactory<DbContext> dbContextFactory = new DbContextFactoryImpl(ConfigLoader.getDatabaseConfig());
+        DbContextFactory<DbContext> dbContextFactory = new DbContextFactoryImpl(new ConfigLoader());
         UnitOfWorkFactory unitOfWorkFactory = new UnitOfWorkFactoryImpl(dbContextFactory);
-        logger = new FileLogger("logs/Test");
+        logger = new FileLogger();
+        logger.init("logs/Test");
         categoryFacade = new CategoryFacade(unitOfWorkFactory, logger);
     }
 
@@ -40,7 +41,7 @@ public class CategoryFacadeTest {
 
     private void dropDatabase() {
         try {
-            DbContext dbContext = new DbContextFactoryImpl(ConfigLoader.getDatabaseConfig()).CreateDbContext();
+            DbContext dbContext = new DbContextFactoryImpl(new ConfigLoader()).CreateDbContext();
             dbContext.dropAllTables();
         } catch (Exception e) {
             logger.logError(ErrorMessageFormatter.formatError("Error dropping database"));

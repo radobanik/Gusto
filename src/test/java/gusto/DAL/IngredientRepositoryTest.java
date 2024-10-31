@@ -22,7 +22,7 @@ public class IngredientRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
+        dbContext = new H2DbContext(new ConfigLoader());
         ingredientRepository = new IngredientRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }

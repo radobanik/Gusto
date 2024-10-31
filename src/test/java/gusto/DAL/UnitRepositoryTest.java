@@ -22,7 +22,7 @@ public class UnitRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
+        dbContext = new H2DbContext(new ConfigLoader());
         unitRepository = new UnitRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }
