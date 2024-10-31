@@ -10,14 +10,18 @@ import gusto.DAL.entities.UnitEntity;
 import gusto.DAL.repository.interfaces.UnitRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+@Component
 public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     private final UnitMapper unitMapper;
     private final UnitOfWorkFactory unitOfWorkFactory;
 
+    @Autowired
     public UnitFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
         super(logger);
         unitMapper = UnitMapper.INSTANCE;
