@@ -6,15 +6,19 @@ import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.UnitEntity;
 import gusto.DAL.repository.interfaces.UnitRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Repository
 public class UnitRepositoryImpl extends BaseRepository implements UnitRepository {
 
     private final DbContext dbContext;
 
+    @Autowired
     public UnitRepositoryImpl(DbContext dbContext) {
         this.dbContext = dbContext;
     }
