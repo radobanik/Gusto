@@ -3,11 +3,15 @@ package gusto.DAL.unit_of_work;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.factories.interfaces.RepositoryFactory;
+import gusto.DAL.repository.interfaces.Repository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 
+@Component
 public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfWork {
 
     private final DbContext dbContext;
@@ -15,6 +19,7 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
     private final Connection connection;
     private boolean isTransactionSuccessful;
 
+    @Autowired
     public UnitOfWorkImpl(DbContext dbContext, RepositoryFactory repositoryFactory) throws UnitOfWorkException {
         this.dbContext = dbContext;
         this.repositoryFactory = repositoryFactory;
@@ -33,8 +38,8 @@ public class UnitOfWorkImpl implements gusto.DAL.unit_of_work.interfaces.UnitOfW
         }
     }
 
-    public <T> T getRepository(Class<T> repositoryClass) {
-        return repositoryFactory.createRepository(repositoryClass, dbContext);
+    public <T extends Repository<?>> T getRepository(Class<T> repositoryClass) {
+        return repositoryFactory.createRepository(repositoryClass);
     }
 
     @Override
