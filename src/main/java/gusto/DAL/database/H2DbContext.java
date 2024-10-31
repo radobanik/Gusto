@@ -1,24 +1,29 @@
 package gusto.DAL.database;
 
+import gusto.APP.config.ConfigLoader;
 import gusto.APP.config.DatabaseConfig;
 import gusto.DAL.database.interfaces.DbContext;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+@Component
 public class H2DbContext implements DbContext {
 
     private final DatabaseConfig databaseConfig;
 
-    public H2DbContext(DatabaseConfig databaseConfig) {
-        this.databaseConfig = databaseConfig;
+    @Autowired
+    public H2DbContext(ConfigLoader configLoader) {
+        this.databaseConfig = configLoader.getDatabaseConfig();
     }
 
     @Override
     public Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(databaseConfig.jdbcUrl(), databaseConfig.user(), databaseConfig.password());
+        return DriverManager.getConnection(databaseConfig.getJdbcUrl(), databaseConfig.getUser(), databaseConfig.getPassword());
     }
 
     @Override
