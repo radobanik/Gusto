@@ -10,14 +10,18 @@ import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+@Component
 public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredientFacade {
 
     private final RecipeIngredientMapper recipeIngredientMapper;
     private final UnitOfWorkFactory unitOfWorkFactory;
 
+    @Autowired
     public RecipeIngredientFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
         super(logger);
         recipeIngredientMapper = RecipeIngredientMapper.INSTANCE;
