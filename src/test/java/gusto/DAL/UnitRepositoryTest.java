@@ -1,9 +1,12 @@
 package gusto.DAL;
 
+import com.github.sviperll.result4j.Result;
+import gusto.APP.config.ConfigLoader;
 import gusto.COMMON.enums.BaseUnit;
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.entities.UnitEntity;
 import gusto.DAL.repository.UnitRepositoryImpl;
+import gusto.DAL.repository.interfaces.UnitRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,14 +15,14 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class UnitRepositoryImplTest {
+public class UnitRepositoryTest {
 
-    private UnitRepositoryImpl unitRepository;
+    private UnitRepository unitRepository;
     private H2DbContext dbContext;
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext();
+        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
         unitRepository = new UnitRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }
@@ -32,10 +35,13 @@ public class UnitRepositoryImplTest {
     @Test
     public void testAddAndGetById() {
         UnitEntity unit = new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0);
-        unitRepository.add(unit);
+        Result<UnitEntity, String> addResult = unitRepository.add(unit);
+        assertTrue(addResult instanceof Result.Success);
 
-        UnitEntity retrievedUnit = unitRepository.getById(1);
-        assertNotNull(retrievedUnit);
+        Result<UnitEntity, String> retrievedResult = unitRepository.getById(1);
+        assertTrue(retrievedResult instanceof Result.Success<UnitEntity, String> success);
+        UnitEntity retrievedUnit = ((Result.Success<UnitEntity, String>) retrievedResult).result();
+
         assertEquals("Kilogram", retrievedUnit.name());
         assertEquals(BaseUnit.GRAM, retrievedUnit.baseUnit());
         assertEquals(1000.0, retrievedUnit.quantityBaseUnit());
@@ -46,13 +52,18 @@ public class UnitRepositoryImplTest {
         UnitEntity unit = new UnitEntity("Liter", BaseUnit.MILLILITER, 250.0);
         unitRepository.add(unit);
 
-        unit = unitRepository.getById(1);
-        UnitEntity updatedUnit = new UnitEntity(unit.id(), "Liter", BaseUnit.MILLILITER, 1000.0);
-        unitRepository.update(updatedUnit);
+        Result<UnitEntity, String> getResult = unitRepository.getById(1);
+        assertTrue(getResult instanceof Result.Success<UnitEntity, String> success);
+        UnitEntity existingUnit = ((Result.Success<UnitEntity, String>) getResult).result();
 
-        var all = unitRepository.getAll();
-        UnitEntity retrievedUnit = unitRepository.getById(1);
-        assertNotNull(retrievedUnit);
+        UnitEntity updatedUnit = new UnitEntity(existingUnit.id(), "Liter", BaseUnit.MILLILITER, 1000.0);
+        Result<UnitEntity, String> updateResult = unitRepository.update(updatedUnit);
+        assertTrue(updateResult instanceof Result.Success);
+
+        Result<UnitEntity, String> retrievedResult = unitRepository.getById(1);
+        assertTrue(retrievedResult instanceof Result.Success<UnitEntity, String> updatedSuccess);
+        UnitEntity retrievedUnit = ((Result.Success<UnitEntity, String>) retrievedResult).result();
+
         assertEquals(BaseUnit.MILLILITER, retrievedUnit.baseUnit());
         assertEquals(1000.0, retrievedUnit.quantityBaseUnit());
     }
@@ -62,13 +73,14 @@ public class UnitRepositoryImplTest {
         UnitEntity unit = new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0);
         unitRepository.add(unit);
 
-        UnitEntity retrievedUnit = unitRepository.getById(1);
-        assertNotNull(retrievedUnit);
+        Result<UnitEntity, String> retrievedResult = unitRepository.getById(1);
+        assertTrue(retrievedResult instanceof Result.Success);
 
-        unitRepository.delete(1);
+        Result<Void, String> deleteResult = unitRepository.delete(1);
+        assertTrue(deleteResult instanceof Result.Success);
 
-        retrievedUnit = unitRepository.getById(1);
-        assertNull(retrievedUnit);
+        retrievedResult = unitRepository.getById(1);
+        assertTrue(retrievedResult instanceof Result.Error);
     }
 
     @Test
@@ -76,7 +88,10 @@ public class UnitRepositoryImplTest {
         unitRepository.add(new UnitEntity("Cup", BaseUnit.GRAM, 250.0));
         unitRepository.add(new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0));
 
-        List<UnitEntity> units = unitRepository.getAll();
+        Result<List<UnitEntity>, String> result = unitRepository.getAll();
+        assertTrue(result instanceof Result.Success<List<UnitEntity>, String> success);
+
+        List<UnitEntity> units = ((Result.Success<List<UnitEntity>, String>) result).result();
         assertEquals(2, units.size());
         assertTrue(units.stream().anyMatch(u -> "Cup".equals(u.name())));
         assertTrue(units.stream().anyMatch(u -> "Kilogram".equals(u.name())));
@@ -88,7 +103,10 @@ public class UnitRepositoryImplTest {
         unitRepository.add(new UnitEntity(0, "Milligram", BaseUnit.GRAM, 0.001));
         unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.MILLILITER, 300.0));
 
-        List<UnitEntity> grams = unitRepository.getAllDerivedFromGrams();
+        Result<List<UnitEntity>, String> result = unitRepository.getAllDerivedFromGrams();
+        assertTrue(result instanceof Result.Success<List<UnitEntity>, String> success);
+
+        List<UnitEntity> grams = ((Result.Success<List<UnitEntity>, String>) result).result();
         assertEquals(2, grams.size());
         assertEquals("Gram", grams.get(0).name());
         assertEquals("Milligram", grams.get(1).name());
@@ -100,7 +118,10 @@ public class UnitRepositoryImplTest {
         unitRepository.add(new UnitEntity(0, "Centiliter", BaseUnit.MILLILITER, 0.01));
         unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.GRAM, 300.0));
 
-        List<UnitEntity> milliliters = unitRepository.getAllDerivedFromMilliliter();
+        Result<List<UnitEntity>, String> result = unitRepository.getAllDerivedFromMilliliter();
+        assertTrue(result instanceof Result.Success<List<UnitEntity>, String> success);
+
+        List<UnitEntity> milliliters = ((Result.Success<List<UnitEntity>, String>) result).result();
         assertEquals(2, milliliters.size());
         assertEquals("Milliliter", milliliters.get(0).name());
         assertEquals("Centiliter", milliliters.get(1).name());

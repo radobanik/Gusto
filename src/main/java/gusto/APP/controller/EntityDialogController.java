@@ -24,8 +24,8 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
 
         JButton ok = new JButton("OK");
         JButton cancel = new JButton("Cancel");
-        dialogButtons.add(ok);
-        dialogButtons.add(cancel);
+        addButton(ok);
+        addButton(cancel);
 
         JDialog dialogContainer = new JDialog();
         dialogContainer.setLayout(new BorderLayout());
@@ -46,6 +46,7 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
 
         cancel.addActionListener(ea -> dialogContainer.dispose());
         dialogContainer.pack();
+        dialogContainer.setResizable(false);
         dialogContainer.setVisible(true);
         return entity;
     }
@@ -56,6 +57,6 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
     public abstract boolean validate();
 
     public void addButton(JButton button) {
-        dialogButtons.add(button);
+        dialogButtons.add(button, dialogButtons.getComponentCount());
     }
 }

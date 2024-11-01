@@ -20,9 +20,9 @@ public class CategoryRenderer extends ModelRenderer<CategoryModel> {
             label.setForeground(Color.LIGHT_GRAY);
         } else {
             label.setText(category.name());
-            // Color c = utils.hexToColorConvertor(category.color());
-            // label.setBackground(c);
-            // label.setForeground(utils.getGoodForegroundColor(c));
+            Color c = utils.hexToColorConvertor(category.color());
+            label.setBackground(c);
+            label.setForeground(utils.getGoodForegroundColor(c));
         }
     }
 }

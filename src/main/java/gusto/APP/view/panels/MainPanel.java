@@ -5,32 +5,51 @@ import gusto.APP.utils.ModelGenerator;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
+import java.awt.event.MouseEvent;
 
+/**
+ * Main Panel used as a single tab inside JTabbedPane
+ */
 public class MainPanel extends JPanel {
     public final JPopupMenu popupMenu;
     public final JToolBar toolBar;
-    /**
-     * Main Panel of TabbedPane.
-     */
+    public final JLabel footerLabel;
+
     public Action addAction;
     public Action editAction;
     public Action deleteAction;
+
     public JScrollPane tableScrollPane;
     protected ModelGenerator modelGenerator = new ModelGenerator();
+
+    protected int lastSelectedIndex = -1;
 
     public MainPanel() {
         this.addAction = null;
         this.editAction = null;
         this.deleteAction = null;
 
-        this.setLayout(new SpringLayout());
-
         this.popupMenu = new JPopupMenu();
-
         this.toolBar = new JToolBar();
         toolBar.setLayout(new FlowLayout(FlowLayout.LEADING));
+
+        this.setLayout(new SpringLayout());
+
+        this.footerLabel = new JLabel("Number of Recipes: " + modelGenerator.getRecipes().size());
     }
 
+    /**
+     * Update number of Recipes present (called after execution of Add and Delete actions)
+     */
+    public void updateFooter() {
+        var recipeCount = modelGenerator.getRecipes().size();
+        this.footerLabel.setText("Number of Recipes: " + recipeCount);
+    }
+
+    /**
+     * Called from inheritors - unites setup of common and specific components inside a Panel
+     * @param sl SpringLayout used in Panel
+     */
     protected void organizeUI(SpringLayout sl) {
         this.popupMenu.add(addAction);
         this.popupMenu.add(editAction);
@@ -38,25 +57,42 @@ public class MainPanel extends JPanel {
 
         this.add(toolBar);
         this.add(tableScrollPane);
+        this.add(footerLabel);
+
+        var tableWidth = ((JTable)tableScrollPane.getViewport().getView()).getColumnCount() * 200;
 
         sl.putConstraint(SpringLayout.NORTH, toolBar, 0, SpringLayout.NORTH, this);
         sl.putConstraint(SpringLayout.WEST, toolBar, 0, SpringLayout.WEST, this);
         sl.putConstraint(SpringLayout.EAST, toolBar, 0, SpringLayout.EAST, this);
 
         sl.putConstraint(SpringLayout.NORTH, tableScrollPane, 5, SpringLayout.SOUTH, toolBar);
-        sl.putConstraint(SpringLayout.WEST, tableScrollPane, 5, SpringLayout.WEST, this);
-        sl.putConstraint(SpringLayout.EAST, tableScrollPane, -5, SpringLayout.EAST, this);
-        sl.putConstraint(SpringLayout.SOUTH, tableScrollPane, -5, SpringLayout.SOUTH, this);
+        sl.putConstraint(SpringLayout.WEST, tableScrollPane, -tableWidth / 2, SpringLayout.HORIZONTAL_CENTER, this);
+        sl.putConstraint(SpringLayout.EAST, tableScrollPane, tableWidth / 2, SpringLayout.HORIZONTAL_CENTER, this);
+        sl.putConstraint(SpringLayout.HORIZONTAL_CENTER, tableScrollPane, 0, SpringLayout.HORIZONTAL_CENTER, this);
+
+        sl.putConstraint(SpringLayout.SOUTH, tableScrollPane, -5, SpringLayout.NORTH, footerLabel);
+        sl.putConstraint(SpringLayout.WEST, footerLabel, 5, SpringLayout.WEST, this);
+        sl.putConstraint(SpringLayout.EAST, footerLabel, -5, SpringLayout.EAST, this);
+        sl.putConstraint(SpringLayout.SOUTH, footerLabel, -5, SpringLayout.SOUTH, this);
     }
 
-    private JToolBar createToolbar() {
-        toolBar.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(200, 200, 200)));
-        toolBar.add(addAction);
-        toolBar.add(editAction);
-        toolBar.add(deleteAction);
-        toolBar.addSeparator();
+    /**
+     * Method enables user to de-select a table row after clicking it the second time.
+     * @param e Mouse event
+     * @param table Current Table
+     */
+    protected void rowClicked(MouseEvent e, JTable table) {
+        var selectedRow = table.getSelectedRow();
+        var row = table.rowAtPoint(e.getPoint());
+        var col = table.columnAtPoint(e.getPoint());
 
-        return toolBar;
+        // Clicked on same row second time || Clicked in table, but selected no entity
+        if ((selectedRow == this.lastSelectedIndex) || (row == -1 && col == -1)) {
+            table.clearSelection();
+            this.lastSelectedIndex = -1;
+            return;
+        }
+        this.lastSelectedIndex = selectedRow;
     }
 
     protected void rowSelectionChanged(ListSelectionEvent e) {

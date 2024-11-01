@@ -25,12 +25,12 @@ public class IngredientFacade implements IIngredientFacade { //extends FacadeBas
 
     @Override
     public IngredientModel get(int id) {
-        return ingredientMapper.toModel(ingredientRepository.getById(id));
+        return ingredientMapper.toModel(null);//ingredientRepository.getById(id));
     }
 
     @Override
     public List<IngredientModel> getAll() {
-        return ingredientMapper.toModelList(ingredientRepository.getAll());
+        return ingredientMapper.toModelList(null);//ingredientRepository.getAll());
     }
 
     @Override

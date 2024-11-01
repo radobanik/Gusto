@@ -25,12 +25,14 @@ public class UnitFacade implements IUnitFacade { //extends FacadeBase<UnitModel,
 
     @Override
     public UnitModel get(int id) {
-        return unitMapper.toModel(unitRepository.getById(id));
+        //return unitMapper.toModel(unitRepository.getById(id));
+        return null;
     }
 
     @Override
     public List<UnitModel> getAll() {
-        return unitMapper.toModelList(unitRepository.getAll());
+        return null;
+        //return unitMapper.toModelList(unitRepository.getAll());
     }
 
     @Override

@@ -11,7 +11,8 @@ import java.util.List;
 public class CategoryTableModel extends MainTableModel {
 
     private final List<Column<CategoryModel, ?>> columns = List.of(
-            new Column<>("Name", String.class, CategoryModel::name)
+            Column.readonly("Name", String.class, CategoryModel::name),
+            Column.readonly("Color", String.class, CategoryModel::color)
     );
     private final List<CategoryModel> categories;
 
@@ -54,7 +55,7 @@ public class CategoryTableModel extends MainTableModel {
         var newId = modelGenerator.getCategories().size();
         var instance = (CategoryModel) baseInstance;
         if (instance == null) {
-            instance = new CategoryModel(newId, "", "#00000000");
+            instance = new CategoryModel(newId, "", "#FFFFFF");
         }
         return new CategoryDialogController(instance);
     }

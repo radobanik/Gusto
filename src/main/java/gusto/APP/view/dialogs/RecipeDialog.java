@@ -1,9 +1,13 @@
 package gusto.APP.view.dialogs;
 
 import gusto.APP.controller.ActionContainer;
+import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.model.RecipeIngredientsTableModel;
+import gusto.APP.renderers.BaseRenderer;
 import gusto.APP.renderers.CategoryRenderer;
 import gusto.APP.renderers.UnitRenderer;
+import gusto.APP.utils.ModelGenerator;
+import gusto.APP.utils.utils;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.UnitModel;
 import net.miginfocom.swing.MigLayout;
@@ -20,7 +24,6 @@ public class RecipeDialog extends EntityDialog {
     private final JComboBox<CategoryModel> categoryComboBox = new JComboBox<>();
     private final JSpinner portions = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JSpinner timeToPrepare = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
-    private final JPanel colorBox = new JPanel();
     private final JTable ingredientsTable = new JTable();
     private final JTextArea recipeInstructions = new JTextArea();
 
@@ -39,7 +42,6 @@ public class RecipeDialog extends EntityDialog {
         innerPanel.add(new JLabel("Category:"), "grow");
         innerPanel.add(categoryComboBox, "grow, wmin 250lp");
         categoryComboBox.setRenderer(new CategoryRenderer());
-        innerPanel.add(colorBox, "grow, w 100!, h 20!, wrap");
         panel.add(innerPanel, "wrap");
 
         innerPanel = new JPanel(new MigLayout());
@@ -60,16 +62,29 @@ public class RecipeDialog extends EntityDialog {
         toolBar.add(add);
         toolBar.add(edit);
         toolBar.add(delete);
-        panel.add(toolBar, "wrap, grow, wmin 600lp");
+        panel.add(toolBar, "wrap, grow, w 400!");
 
-        panel.add(new JScrollPane(ingredientsTable), "grow, wrap, wmin 600lp, h 200!");
+        panel.add(new JScrollPane(ingredientsTable), "grow, wrap, w 400!, h 150!");
         ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer());
+        ingredientsTable.setDefaultRenderer(Double.class, new BaseRenderer<>(Double.class));
+        ingredientsTable.setDefaultRenderer(String.class, new BaseRenderer<>(String.class));
+        setInlineEditors();
 
         panel.add(new JLabel("Instructions:"), "grow, wrap");
 
-        panel.add(new JScrollPane(recipeInstructions), "wmin 600lp, h 200!");
+        panel.add(new JScrollPane(recipeInstructions), "w 400lp!, h 150!");
 
         add(panel);
+    }
+
+    private void setInlineEditors() {
+        ingredientsTable.setDefaultEditor(Double.class, new DefaultCellEditor(new JTextField()));
+        var unitsListModel = new DefaultListModel<UnitModel>();
+        unitsListModel.addAll(new ModelGenerator().getUnits());
+        var editorComboBox = new JComboBox<UnitModel>(new ComboBoxModelAdapter<>(unitsListModel));
+        editorComboBox.setRenderer(new UnitRenderer());
+        var editor = new DefaultCellEditor(editorComboBox);
+        ingredientsTable.setDefaultEditor(UnitModel.class, new DefaultCellEditor(editorComboBox));
     }
 
     public void setIngredientsTableModel(RecipeIngredientsTableModel ingredientsTableModel) {
@@ -86,8 +101,8 @@ public class RecipeDialog extends EntityDialog {
     }
 
     public void setColor(Color color) {
-        colorBox.setBackground(color);
-        colorBox.setForeground(color);
+        categoryComboBox.setBackground(color);
+        categoryComboBox.setForeground(utils.getGoodForegroundColor(color));
     }
 
     public void setComboBox(ComboBoxModel<CategoryModel> categoryModel) {

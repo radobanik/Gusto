@@ -3,20 +3,25 @@ package gusto.APP.actions;
 import gusto.APP.model.tableModels.MainTableModel;
 import gusto.APP.utils.Icons;
 import gusto.APP.utils.ModelGenerator;
+import gusto.APP.view.panels.MainPanel;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
+/**
+ * Action for adding a new entry inside Table
+ */
 public final class AddAction extends AbstractAction {
 
-    private final JTable table;
-    private MainTableModel tableModel;
+    private final MainPanel panel;
+    private final MainTableModel tableModel;
 
 
-    public AddAction(JTable table) {
+    public AddAction(MainPanel panel, MainTableModel tableModel) {
         super("Add", Icons.ADD_ICON);
-        this.table = table;
+        this.panel = panel;
+        this.tableModel = tableModel;
 
 //        this.table = table;
 
@@ -27,8 +32,8 @@ public final class AddAction extends AbstractAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        this.tableModel = (MainTableModel) table.getModel();
         var dialog = tableModel.getDialog(new ModelGenerator(), null);
         dialog.showDialog(null, "Add");
+        this.panel.updateFooter();
     }
 }

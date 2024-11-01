@@ -12,8 +12,6 @@ import java.awt.event.MouseEvent;
 import java.util.Optional;
 
 public class CategoryDialogController extends EntityDialogController<CategoryModel, CategoryDialog> {
-    private static final Border highlightBorder = BorderFactory.createLineBorder(Color.BLACK, 2);
-    private static final Border noneBorder = BorderFactory.createLineBorder(Color.BLACK, 0);
     private final CategoryModel category;
 
     public CategoryDialogController(CategoryModel category) {
@@ -32,6 +30,7 @@ public class CategoryDialogController extends EntityDialogController<CategoryMod
         dialog.getColorBoxComponent().addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
+                dialog.setNormalBorder();
                 ColorPickerController colorPicker = new ColorPickerController(dialog.getColor());
                 Optional<Color> result = colorPicker.showDialog(dialog.getMainPanel(), "Select color");
                 if (result.isPresent()) {
@@ -41,13 +40,12 @@ public class CategoryDialogController extends EntityDialogController<CategoryMod
 
             @Override
             public void mouseEntered(MouseEvent e) {
-
-                dialog.getColorBoxComponent().setBorder(highlightBorder);
+                dialog.setHighlightBorder();
             }
 
             @Override
             public void mouseExited(MouseEvent e) {
-                dialog.getColorBoxComponent().setBorder(noneBorder);
+                dialog.setNormalBorder();
             }
         });
     }

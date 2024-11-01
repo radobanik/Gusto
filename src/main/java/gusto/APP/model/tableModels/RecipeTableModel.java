@@ -15,8 +15,10 @@ import java.util.List;
 public class RecipeTableModel extends MainTableModel {
 
     private final List<Column<RecipeDetailModel, ?>> columns = List.of(
-            new Column<>("Name", String.class, RecipeDetailModel::name),
-            new Column<>("Portions", Integer.class, RecipeDetailModel::portions)
+            Column.readonly("Name", String.class, RecipeDetailModel::name),
+            Column.readonly("Preparation time", Integer.class, RecipeDetailModel::preparationTime),
+            Column.readonly("Portions", Integer.class, RecipeDetailModel::portions),
+            Column.readonly("Category", CategoryModel.class, RecipeDetailModel::category)
     );
     private final List<RecipeDetailModel> recipes;
 

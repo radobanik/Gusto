@@ -20,7 +20,7 @@ public class UnitDialog extends EntityDialog {
         panel.add(new JLabel("Quantity:"), "grow");
         panel.add(unitBaseQuantity, "grow, wmin 150lp");
         panel.add(baseUnitsComboBox, "grow, wmin 50lp");
-        baseUnitsComboBox.setRenderer(new BaseUnitRenderer());
+        baseUnitsComboBox.setRenderer(new BaseUnitRenderer(false));
 
         add(panel);
     }

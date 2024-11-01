@@ -1,9 +1,6 @@
 package gusto.APP.utils;
 
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
-import gusto.BL.models.RecipeDetailModel;
-import gusto.BL.models.UnitModel;
+import gusto.BL.models.*;
 import gusto.COMMON.enums.BaseUnit;
 
 import java.util.ArrayList;
@@ -24,9 +21,9 @@ public class ModelGenerator {
         );
 
         this.categories = List.of(
-                new CategoryModel(0, "Vegan", "#66cdaaCC"),
-                new CategoryModel(1, "Easy To Prepare", "#ff634799"),
-                new CategoryModel(2, "Gluten-free", "#4b0082B3")
+                new CategoryModel(0, "Vegan", "#66cdaa"),
+                new CategoryModel(1, "Easy To Prepare", "#ff6347"),
+                new CategoryModel(2, "Gluten-free", "#4b0082")
         );
 
         this.recipes = List.of(
@@ -53,6 +50,18 @@ public class ModelGenerator {
 
     public List<UnitModel> getUnits() {
         return units;
+    }
+
+    public StatisticsDetailModel getStatistics() {
+        var output = new StatisticsDetailModel(new ArrayList<>());
+
+        var i = 0;
+        for (var category : categories) {
+            var count = this.recipes.stream().map(recipe -> recipe.category() == category).filter(val -> val).count();
+            var percentage = ((float) count / (long) recipes.size()) * 100;
+            output.categoryStats().add(new StatisticsListModel(category.name(), category.color(), (int) count, percentage));
+        }
+        return output;
     }
 
 

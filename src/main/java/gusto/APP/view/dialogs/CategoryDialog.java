@@ -3,21 +3,27 @@ package gusto.APP.view.dialogs;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
+import javax.swing.border.Border;
 import java.awt.*;
 
 public class CategoryDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());
     private final JTextField categoryName = new JTextField();
     private final JPanel colorBox = new JPanel();
+    private static final Border highlightBorder = BorderFactory.createLineBorder(Color.LIGHT_GRAY, 2);
+    private static final Border normalBorder = BorderFactory.createLineBorder(Color.BLACK, 2);
 
 
     public CategoryDialog() {
         panel.add(new JLabel("Name:"), "grow");
-        panel.add(categoryName, "grow, wrap");
+        panel.add(categoryName, "grow, wmin 150lp, wrap");
 
         panel.add(new JLabel("Color:"), "grow");
 
-        panel.add(colorBox, "w 20!, h 20!");
+        panel.add(colorBox, "w 50!, h 50!");
+        colorBox.setOpaque(true);
+        setNormalBorder();
+        colorBox.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         add(panel);
     }
@@ -35,11 +41,19 @@ public class CategoryDialog extends EntityDialog {
     }
 
     public void setColor(Color color) {
-        colorBox.setBackground(color);
-        colorBox.setForeground(color);
+        Color c = new Color(color.getRGB());
+        colorBox.setBackground(c);
     }
 
     public JPanel getColorBoxComponent() {
         return colorBox;
+    }
+
+    public void setNormalBorder() {
+        colorBox.setBorder(normalBorder);
+    }
+
+    public void setHighlightBorder() {
+        colorBox.setBorder(highlightBorder);
     }
 }

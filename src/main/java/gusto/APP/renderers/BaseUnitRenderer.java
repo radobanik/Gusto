@@ -1,16 +1,22 @@
 package gusto.APP.renderers;
 
-import gusto.BL.models.CategoryModel;
 import gusto.COMMON.enums.BaseUnit;
 
 import javax.swing.*;
 
 public class BaseUnitRenderer extends ModelRenderer<BaseUnit> {
-    public BaseUnitRenderer() {
+    private final boolean fullname;
+    public BaseUnitRenderer(boolean fullname) {
         super(BaseUnit.class);
+        this.fullname = fullname;
     }
+
     @Override
     protected void updateLabel(JLabel label, BaseUnit value) {
-        label.setText(value.getAbbreviation());
+        if (fullname) {
+            label.setText(value.name().substring(0,1).toUpperCase() + value.name().substring(1).toLowerCase());
+        } else {
+            label.setText(value.getAbbreviation());
+        }
     }
 }
