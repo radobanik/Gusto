@@ -22,7 +22,7 @@ public class UnitRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
+        dbContext = new H2DbContext(new ConfigLoader());
         unitRepository = new UnitRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }
@@ -36,7 +36,7 @@ public class UnitRepositoryTest {
     public void testAddAndGetById() {
         UnitEntity unit = new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0);
         Result<UnitEntity, String> addResult = unitRepository.add(unit);
-        assertTrue(addResult instanceof Result.Success);
+        assertInstanceOf(Result.Success.class, addResult);
 
         Result<UnitEntity, String> retrievedResult = unitRepository.getById(1);
         assertTrue(retrievedResult instanceof Result.Success<UnitEntity, String> success);
@@ -58,7 +58,7 @@ public class UnitRepositoryTest {
 
         UnitEntity updatedUnit = new UnitEntity(existingUnit.id(), "Liter", BaseUnit.MILLILITER, 1000.0);
         Result<UnitEntity, String> updateResult = unitRepository.update(updatedUnit);
-        assertTrue(updateResult instanceof Result.Success);
+        assertInstanceOf(Result.Success.class, updateResult);
 
         Result<UnitEntity, String> retrievedResult = unitRepository.getById(1);
         assertTrue(retrievedResult instanceof Result.Success<UnitEntity, String> updatedSuccess);
@@ -74,13 +74,13 @@ public class UnitRepositoryTest {
         unitRepository.add(unit);
 
         Result<UnitEntity, String> retrievedResult = unitRepository.getById(1);
-        assertTrue(retrievedResult instanceof Result.Success);
+        assertInstanceOf(Result.Success.class, retrievedResult);
 
         Result<Void, String> deleteResult = unitRepository.delete(1);
-        assertTrue(deleteResult instanceof Result.Success);
+        assertInstanceOf(Result.Success.class, deleteResult);
 
         retrievedResult = unitRepository.getById(1);
-        assertTrue(retrievedResult instanceof Result.Error);
+        assertInstanceOf(Result.Error.class, retrievedResult);
     }
 
     @Test

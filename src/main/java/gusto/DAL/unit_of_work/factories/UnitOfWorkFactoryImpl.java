@@ -7,7 +7,9 @@ import gusto.DAL.unit_of_work.UnitOfWorkImpl;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
 import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
+import org.springframework.stereotype.Component;
 
+@Component
 public class UnitOfWorkFactoryImpl implements UnitOfWorkFactory {
 
     private final DbContextFactory<DbContext> _dbContextFactory;

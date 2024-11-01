@@ -3,6 +3,7 @@ package gusto.APP.utils;
 import gusto.BL.models.*;
 import gusto.COMMON.enums.BaseUnit;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,8 +28,8 @@ public class ModelGenerator {
         );
 
         this.recipes = List.of(
-                new RecipeDetailModel(0, "Salad Caesar", new ArrayList<>(ingredients), categories.get(0), "Instructions - unclear", "Description - chaotic", 1, 2),
-                new RecipeDetailModel(1, "Bread with butter", new ArrayList<>(ingredients), categories.get(2), "Instructions - do you need them?", "Easy to prepare", 2, 3)
+                new RecipeDetailModel(0, "Salad Caesar", "", new ArrayList<RecipeIngredientModel>(), categories.get(0), 1, "Instructions - unclear", 1, 1, LocalDateTime.now()),
+                new RecipeDetailModel(1, "Bread with butter", "", new ArrayList<RecipeIngredientModel>(), categories.get(2), 1, "Instructions - do you need them?", 1, 1, LocalDateTime.now())
         );
         this.units = List.of(
                 new UnitModel(0, "Litre", BaseUnit.MILLILITER, 1000),

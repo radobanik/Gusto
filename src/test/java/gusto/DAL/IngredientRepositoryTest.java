@@ -1,18 +1,19 @@
 package gusto.DAL.repository;
 
+import com.github.sviperll.result4j.Result;
 import gusto.APP.config.ConfigLoader;
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.IngredientEntity;
 import gusto.DAL.repository.interfaces.IngredientRepository;
-import com.github.sviperll.result4j.Result;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 public class IngredientRepositoryTest {
 
@@ -21,7 +22,7 @@ public class IngredientRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
+        dbContext = new H2DbContext(new ConfigLoader());
         ingredientRepository = new IngredientRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }
@@ -37,15 +38,13 @@ public class IngredientRepositoryTest {
 
         // Add ingredient
         Result<IngredientEntity, String> addResult = ingredientRepository.add(ingredient);
-        assertTrue(addResult instanceof Result.Success<IngredientEntity, String>,
-                "Ingredient should be added successfully.");
+        assertInstanceOf(Result.Success.class, addResult, "Ingredient should be added successfully.");
 
         IngredientEntity addedIngredient = ((Result.Success<IngredientEntity, String>) addResult).result();
 
         // Verify added ingredient by ID
         Result<IngredientEntity, String> getByIdResult = ingredientRepository.getById(addedIngredient.id());
-        assertTrue(getByIdResult instanceof Result.Success<IngredientEntity, String>,
-                "Ingredient should be retrieved successfully.");
+        assertInstanceOf(Result.Success.class, getByIdResult, "Ingredient should be retrieved successfully.");
         IngredientEntity retrievedIngredient = ((Result.Success<IngredientEntity, String>) getByIdResult).result();
 
         assertEquals(addedIngredient, retrievedIngredient, "Retrieved ingredient should match added ingredient.");
@@ -57,20 +56,17 @@ public class IngredientRepositoryTest {
 
         // Add ingredient
         Result<IngredientEntity, String> addResult = ingredientRepository.add(ingredient);
-        assertTrue(addResult instanceof Result.Success<IngredientEntity, String>,
-                "Ingredient should be added successfully.");
+        assertInstanceOf(Result.Success.class, addResult, "Ingredient should be added successfully.");
         IngredientEntity addedIngredient = ((Result.Success<IngredientEntity, String>) addResult).result();
 
         // Update ingredient
         IngredientEntity updatedIngredient = new IngredientEntity(addedIngredient.id(), "Sea Salt", 0);
         Result<IngredientEntity, String> updateResult = ingredientRepository.update(updatedIngredient);
-        assertTrue(updateResult instanceof Result.Success<IngredientEntity, String>,
-                "Ingredient should be updated successfully.");
+        assertInstanceOf(Result.Success.class, updateResult, "Ingredient should be updated successfully.");
 
         // Verify updated ingredient
         Result<IngredientEntity, String> getByIdResult = ingredientRepository.getById(addedIngredient.id());
-        assertTrue(getByIdResult instanceof Result.Success<IngredientEntity, String>,
-                "Updated ingredient should be retrieved successfully.");
+        assertInstanceOf(Result.Success.class, getByIdResult, "Updated ingredient should be retrieved successfully.");
         IngredientEntity retrievedIngredient = ((Result.Success<IngredientEntity, String>) getByIdResult).result();
 
         assertEquals(updatedIngredient.name(), retrievedIngredient.name(), "Updated ingredient name should match.");
@@ -83,19 +79,16 @@ public class IngredientRepositoryTest {
 
         // Add ingredient
         Result<IngredientEntity, String> addResult = ingredientRepository.add(ingredient);
-        assertTrue(addResult instanceof Result.Success<IngredientEntity, String>,
-                "Ingredient should be added successfully.");
+        assertInstanceOf(Result.Success.class, addResult, "Ingredient should be added successfully.");
         IngredientEntity addedIngredient = ((Result.Success<IngredientEntity, String>) addResult).result();
 
         // Delete ingredient
         Result<Void, String> deleteResult = ingredientRepository.delete(addedIngredient.id());
-        assertTrue(deleteResult instanceof Result.Success<Void, String>,
-                "Ingredient should be deleted successfully.");
+        assertInstanceOf(Result.Success.class, deleteResult, "Ingredient should be deleted successfully.");
 
         // Verify ingredient has been deleted
         Result<IngredientEntity, String> getByIdResult = ingredientRepository.getById(addedIngredient.id());
-        assertTrue(getByIdResult instanceof Result.Error<IngredientEntity, String>,
-                "Deleted ingredient should not be retrievable.");
+        assertInstanceOf(Result.Error.class, getByIdResult, "Deleted ingredient should not be retrievable.");
     }
 
     @Test
@@ -109,8 +102,7 @@ public class IngredientRepositoryTest {
 
         // Retrieve all ingredients
         Result<List<IngredientEntity>, String> allIngredientsResult = ingredientRepository.getAll();
-        assertTrue(allIngredientsResult instanceof Result.Success<List<IngredientEntity>, String>,
-                "All ingredients should be retrieved successfully.");
+        assertInstanceOf(Result.Success.class, allIngredientsResult, "All ingredients should be retrieved successfully.");
 
         List<IngredientEntity> ingredients = ((Result.Success<List<IngredientEntity>, String>) allIngredientsResult).result();
         assertEquals(2, ingredients.size(), "There should be two ingredients.");

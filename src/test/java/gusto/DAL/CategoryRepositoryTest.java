@@ -2,7 +2,7 @@ package gusto.DAL;
 
 import com.github.sviperll.result4j.Result;
 import gusto.APP.config.ConfigLoader;
-import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.BL.models.CategoryModel;
 import gusto.DAL.database.H2DbContext;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.CategoryEntity;
@@ -11,19 +11,26 @@ import gusto.DAL.repository.interfaces.CategoryRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.stereotype.Component;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 
+@Component
 public class CategoryRepositoryTest {
 
+    @Autowired
     private DbContext dbContext;
+    @Autowired
     private CategoryRepository categoryRepository;
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
+        dbContext = new H2DbContext(new ConfigLoader());
         categoryRepository = new CategoryRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }
@@ -47,7 +54,7 @@ public class CategoryRepositoryTest {
         assertNotNull(successResult.result());
         assertEquals("Test Category", successResult.result().name());
         assertEquals("Blue", successResult.result().color());
-        assertNotEquals(0, successResult.result().id()); // Ensure that an ID is generated
+        assertNotEquals(0, successResult.result().id()); // Ensure that an ID is generated*/
     }
 
     @Test

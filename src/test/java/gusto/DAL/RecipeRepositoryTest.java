@@ -3,10 +3,11 @@ package gusto.DAL;
 import com.github.sviperll.result4j.Result;
 import gusto.APP.config.ConfigLoader;
 import gusto.DAL.database.H2DbContext;
-import gusto.DAL.entities.*;
+import gusto.DAL.entities.CategoryEntity;
+import gusto.DAL.entities.RecipeEntity;
+import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.repository.CategoryRepositoryImpl;
 import gusto.DAL.repository.RecipeRepositoryImpl;
-import gusto.DAL.repository.interfaces.CategoryRepository;
 import gusto.DAL.repository.interfaces.RecipeRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +27,7 @@ public class RecipeRepositoryTest {
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(ConfigLoader.getDatabaseConfig());
+        dbContext = new H2DbContext(new ConfigLoader());
         recipeRepository = new RecipeRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
         new CategoryRepositoryImpl(dbContext).add(category);
@@ -52,7 +53,7 @@ public class RecipeRepositoryTest {
         );
 
         Result<RecipeEntity, String> result = recipeRepository.add(recipe);
-        assertTrue(result instanceof Result.Success<RecipeEntity, String>, "Recipe should be added successfully.");
+        assertInstanceOf(Result.Success.class, result, "Recipe should be added successfully.");
         assertNotNull(((Result.Success<RecipeEntity, String>) result).result().id(), "ID should not be null after insertion.");
     }
 
@@ -71,7 +72,7 @@ public class RecipeRepositoryTest {
                 LocalDateTime.now()
         );
         Result<RecipeEntity, String> addResult = recipeRepository.add(originalRecipe);
-        assertTrue(addResult instanceof Result.Success<RecipeEntity, String>, "Original recipe should be added successfully.");
+        assertInstanceOf(Result.Success.class, addResult, "Original recipe should be added successfully.");
 
         // Now update the recipe
         RecipeEntity recipeToUpdate = new RecipeEntity(
@@ -87,10 +88,10 @@ public class RecipeRepositoryTest {
                 LocalDateTime.now()
         );
         Result<RecipeEntity, String> updateResult = recipeRepository.update(recipeToUpdate);
-        assertTrue(updateResult instanceof Result.Success<RecipeEntity, String>, "Recipe should be updated successfully.");
+        assertInstanceOf(Result.Success.class, updateResult, "Recipe should be updated successfully.");
 
         Result<RecipeEntity, String> retrievedRecipe = recipeRepository.getById(((Result.Success<RecipeEntity, String>) addResult).result().id());
-        assertTrue(retrievedRecipe instanceof Result.Success<RecipeEntity, String>, "Recipe should be retrievable after update.");
+        assertInstanceOf(Result.Success.class, retrievedRecipe, "Recipe should be retrievable after update.");
         assertEquals("Banana Pancakes", ((Result.Success<RecipeEntity, String>) retrievedRecipe).result().name(), "Updated name should match.");
     }
 
@@ -109,15 +110,15 @@ public class RecipeRepositoryTest {
                 LocalDateTime.now()
         );
         Result<RecipeEntity, String> addResult = recipeRepository.add(recipe);
-        assertTrue(addResult instanceof Result.Success<RecipeEntity, String>, "Recipe should be added successfully.");
+        assertInstanceOf(Result.Success.class, addResult, "Recipe should be added successfully.");
 
         // Now delete the recipe
         Result<Void, String> deleteResult = recipeRepository.delete(((Result.Success<RecipeEntity, String>) addResult).result().id());
-        assertTrue(deleteResult instanceof Result.Success<Void, String>, "Recipe should be deleted successfully.");
+        assertInstanceOf(Result.Success.class, deleteResult, "Recipe should be deleted successfully.");
 
         // Try to retrieve the deleted recipe
         Result<RecipeEntity, String> retrievedAfterDelete = recipeRepository.getById(((Result.Success<RecipeEntity, String>) addResult).result().id());
-        assertTrue(retrievedAfterDelete instanceof Result.Error<RecipeEntity, String>, "Retrieving deleted recipe should fail.");
+        assertInstanceOf(Result.Error.class, retrievedAfterDelete, "Retrieving deleted recipe should fail.");
     }
 
     @Test
@@ -151,13 +152,13 @@ public class RecipeRepositoryTest {
 
         // Retrieve all recipes
         Result<List<RecipeEntity>, String> allRecipesResult = recipeRepository.getAll();
-        assertTrue(allRecipesResult instanceof Result.Success<List<RecipeEntity>, String>, "Should retrieve all recipes successfully.");
+        assertInstanceOf(Result.Success.class, allRecipesResult, "Should retrieve all recipes successfully.");
         assertEquals(2, ((Result.Success<List<RecipeEntity>, String>) allRecipesResult).result().size(), "Should return two recipes.");
     }
 
     @Test
     public void testGetRecipeByIdNotFound() {
         Result<RecipeEntity, String> result = recipeRepository.getById(999); // Non-existent ID
-        assertTrue(result instanceof Result.Error<RecipeEntity, String>, "Retrieving non-existent recipe should fail.");
+        assertInstanceOf(Result.Error.class, result, "Retrieving non-existent recipe should fail.");
     }
 }

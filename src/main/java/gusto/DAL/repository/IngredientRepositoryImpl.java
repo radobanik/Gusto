@@ -5,14 +5,18 @@ import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.IngredientEntity;
 import gusto.DAL.repository.interfaces.IngredientRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+@Repository
 public class IngredientRepositoryImpl extends BaseRepository implements IngredientRepository {
     private final DbContext dbContext;
 
+    @Autowired
     public IngredientRepositoryImpl(DbContext dbContext) {
         this.dbContext = dbContext;
     }
