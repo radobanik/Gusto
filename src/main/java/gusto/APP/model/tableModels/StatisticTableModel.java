@@ -9,10 +9,10 @@ import java.util.List;
 public class StatisticTableModel extends AbstractTableModel {
 
     private final List<Column<StatisticsListModel, ?>> columns = List.of(
-            new Column<>("Category color", String.class, StatisticsListModel::categoryColor),
-            new Column<>("Category name", String.class, StatisticsListModel::categoryName),
-            new Column<>("No. recipes", Integer.class, StatisticsListModel::recipeCount),
-            new Column<>("Percentage", Double.class, StatisticsListModel::percentage)
+            Column.readonly("Category color", String.class, StatisticsListModel::categoryColor),
+            Column.readonly("Category name", String.class, StatisticsListModel::categoryName),
+            Column.readonly("No. recipes", Integer.class, StatisticsListModel::recipeCount),
+            Column.readonly("Percentage", Double.class, StatisticsListModel::percentage)
     );
     private final List<StatisticsListModel> statistics;
 

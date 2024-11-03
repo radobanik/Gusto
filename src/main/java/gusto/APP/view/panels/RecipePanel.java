@@ -4,6 +4,7 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.controller.FilterDialogController;
+import gusto.APP.controller.RecipeDetailDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
 import gusto.APP.renderers.RecipeCategoryRenderer;
 import gusto.BL.models.CategoryModel;
@@ -11,6 +12,7 @@ import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeFilterModel;
 
 import javax.swing.*;
+import java.util.Optional;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -28,9 +30,9 @@ public class RecipePanel extends MainPanel {
 
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
-                    // TODO
-                    System.out.println("Open recipe detail");
+                if (e.getClickCount() == 2 && table.getSelectionModel().getSelectedItemsCount() == 1) {
+                    var recipeDetail = new RecipeDetailDialogController(model.getRecipe(table.convertRowIndexToModel(table.getSelectedRow())));
+                    recipeDetail.showDialog(null, "Recipe detail");
                 }
                 else {
                     RecipePanel.this.rowClicked(e, table);
@@ -68,7 +70,12 @@ public class RecipePanel extends MainPanel {
         var filterButton = new JButton("Filter recipes");
         filterButton.addActionListener(e -> {
 
-            var fModel = new RecipeFilterModel(modelGenerator.getIngredients(), modelGenerator.getCategories().get(0), 1, 2);
+            var fModel = new RecipeFilterModel(
+                    modelGenerator.getIngredients(),
+                    modelGenerator.getCategories().get(0),
+                    Optional.of(1), Optional.empty(),
+                    Optional.of(1), Optional.empty()
+            );
             var categoryLM = new DefaultListModel<CategoryModel>();
             for (var category : modelGenerator.getCategories()) {
                 categoryLM.addElement(category);
@@ -79,7 +86,7 @@ public class RecipePanel extends MainPanel {
                 ingredientLM.addElement(ingredient);
             }
 
-            var dialogController = new FilterDialogController(fModel, categoryLM, ingredientLM);
+            var dialogController = new FilterDialogController(fModel);
             dialogController.showDialog(RecipePanel.this, "Filter");
         });
         return filterButton;

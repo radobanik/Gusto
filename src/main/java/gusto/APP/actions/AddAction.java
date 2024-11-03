@@ -33,7 +33,7 @@ public final class AddAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         var dialog = tableModel.getDialog(new ModelGenerator(), null);
-        dialog.showDialog(null, "Add");
+        dialog.showDialog(this.panel, "Add");
         this.panel.updateFooter();
     }
 }

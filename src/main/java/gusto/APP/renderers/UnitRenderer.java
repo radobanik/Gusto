@@ -15,7 +15,7 @@ public class UnitRenderer extends ModelRenderer<UnitModel> {
         if (unit == null) {
             label.setText("---");
         } else {
-            label.setText(String.format("%s - %.2f %s", unit.name(), unit.quantityBaseUnit(), unit.baseUnit()));
+            label.setText(String.format("%s - %.2f %s", unit.name(), unit.quantityBaseUnit(), unit.baseUnit().getAbbreviation()));
         }
     }
 }

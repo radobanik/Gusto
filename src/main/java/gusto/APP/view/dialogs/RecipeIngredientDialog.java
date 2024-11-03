@@ -18,8 +18,6 @@ public class RecipeIngredientDialog extends EntityDialog {
     private final ActionContainer add = new ActionContainer("+");
 
     public RecipeIngredientDialog() {
-        setSize(new Dimension(300, 300));
-
         panel.add(new JLabel("Ingredient:"), "grow");
         panel.add(ingredient, "grow, wmin 150lp");
         panel.add(new JButton(add), "wrap");

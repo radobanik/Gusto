@@ -35,7 +35,7 @@ public final class EditAction extends AbstractAction {
         var instance = tableModel.getEntity(modelRow);
 
         var dialog = tableModel.getDialog(new ModelGenerator(), instance);
-        dialog.showDialog(null, "Edit");
+        dialog.showDialog(this.table, "Edit");
 
     }
 }

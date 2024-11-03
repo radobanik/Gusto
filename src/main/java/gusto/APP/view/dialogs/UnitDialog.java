@@ -1,5 +1,6 @@
 package gusto.APP.view.dialogs;
 
+import gusto.APP.renderers.BaseUnitRenderer;
 import gusto.COMMON.enums.BaseUnit;
 import net.miginfocom.swing.MigLayout;
 
@@ -13,14 +14,13 @@ public class UnitDialog extends EntityDialog {
     private final JComboBox<BaseUnit> baseUnitsComboBox = new JComboBox<>();
 
     public UnitDialog() {
-        setSize(new Dimension(300, 300));
-
         panel.add(new JLabel("Name:"), "grow");
         panel.add(unitName, "grow, wmin 150lp, wrap");
 
         panel.add(new JLabel("Quantity:"), "grow");
         panel.add(unitBaseQuantity, "grow, wmin 150lp");
         panel.add(baseUnitsComboBox, "grow, wmin 50lp");
+        baseUnitsComboBox.setRenderer(new BaseUnitRenderer(false));
 
         add(panel);
     }

@@ -12,9 +12,9 @@ import java.util.List;
 public class UnitTableModel extends MainTableModel {
 
     private final List<Column<UnitModel, ?>> columns = List.of(
-            new Column<>("Name", String.class, UnitModel::name),
-            new Column<>("Unit amount", Double.class, UnitModel::quantityBaseUnit),
-            new Column<>("Base unit", String.class, e -> e.baseUnit().name())
+            Column.readonly("Name", String.class, UnitModel::name),
+            Column.readonly("Unit amount", Double.class, UnitModel::quantityBaseUnit),
+            Column.readonly("Base unit", BaseUnit.class, UnitModel::baseUnit)
     );
     private final List<UnitModel> units;
 

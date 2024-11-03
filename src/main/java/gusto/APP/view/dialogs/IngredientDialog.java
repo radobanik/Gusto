@@ -11,8 +11,6 @@ public class IngredientDialog extends EntityDialog {
     private final JSpinner nutritionValue = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
 
     public IngredientDialog() {
-        setSize(new Dimension(300, 300));
-
         panel.add(new JLabel("Name:"), "grow");
         panel.add(name, "grow, wmin 150lp, wrap");
 

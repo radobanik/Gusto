@@ -11,8 +11,8 @@ import java.util.List;
 public class IngredientTableModel extends MainTableModel {
 
     private final List<Column<IngredientModel, ?>> columns = List.of(
-            new Column<>("Name", String.class, IngredientModel::name),
-            new Column<>("Nutrition value", Integer.class, IngredientModel::kcal)
+            Column.readonly("Name", String.class, IngredientModel::name),
+            Column.readonly("Nutrition value", Integer.class, IngredientModel::kcal)
     );
     private final List<IngredientModel> ingredients;
 

@@ -9,20 +9,21 @@ import gusto.COMMON.enums.BaseUnit;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
+import java.util.Objects;
 
 public class RecipeIngredientDialogController extends EntityDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
     private final RecipeIngredientModel recipeIngredientModel;
-    private final ComboBoxModel<IngredientModel> ingredientModel;
-    private final ComboBoxModel<UnitModel> unitModel;
+    private final ComboBoxModel<IngredientModel> ingredientListModel;
+    private final ComboBoxModel<UnitModel> unitListModel;
 
     public RecipeIngredientDialogController(RecipeIngredientModel ingredient,
                                             ListModel<IngredientModel> ingredientsListModel,
                                             ListModel<UnitModel> unitsListModel) {
         super(new RecipeIngredientDialog());
         this.recipeIngredientModel = ingredient;
-        ingredientModel = new ComboBoxModelAdapter<>(ingredientsListModel);
-        unitModel = new ComboBoxModelAdapter<>(unitsListModel);
-        if (recipeIngredientModel != null) {
+        ingredientListModel = new ComboBoxModelAdapter<>(ingredientsListModel);
+        unitListModel = new ComboBoxModelAdapter<>(unitsListModel);
+        if (!Objects.isNull(this.recipeIngredientModel)) {
             setViewValues();
         }
         setModels();
@@ -40,9 +41,10 @@ public class RecipeIngredientDialogController extends EntityDialogController<Rec
     }
 
     private void setModels() {
-        dialog.setIngredientModel(ingredientModel);
-        dialog.setUnitModel(unitModel);
-        unitModel.setSelectedItem(new UnitModel(5, "S", BaseUnit.GRAM, 50)); // TODO: replace with recipeIngredientModel.unit()
+        dialog.setIngredientModel(ingredientListModel);
+        dialog.setUnitModel(unitListModel);
+        ingredientListModel.setSelectedItem(Objects.isNull(recipeIngredientModel) ? null : recipeIngredientModel.ingredient());
+        unitListModel.setSelectedItem(Objects.isNull(recipeIngredientModel) ? null : recipeIngredientModel.unit());
     }
 
     @Override
