@@ -6,6 +6,7 @@ import gusto.APP.model.RecipeIngredientsTableModel;
 import gusto.APP.renderers.BaseRenderer;
 import gusto.APP.renderers.CategoryRenderer;
 import gusto.APP.renderers.UnitRenderer;
+import gusto.APP.utils.Icons;
 import gusto.APP.utils.ModelGenerator;
 import gusto.APP.utils.utils;
 import gusto.BL.models.CategoryModel;
@@ -13,6 +14,7 @@ import gusto.BL.models.UnitModel;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableModel;
 import java.awt.*;
@@ -21,15 +23,16 @@ import java.awt.event.ItemListener;
 public class RecipeDialog extends EntityDialog {
     private final JPanel panel = new JPanel();
     private final JTextField recipeName = new JTextField();
+    private final JTextArea description = new JTextArea();
     private final JComboBox<CategoryModel> categoryComboBox = new JComboBox<>();
     private final JSpinner portions = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JSpinner timeToPrepare = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JTable ingredientsTable = new JTable();
     private final JTextArea recipeInstructions = new JTextArea();
 
-    private final ActionContainer add = new ActionContainer("Add");
-    private final ActionContainer edit = new ActionContainer("Edit");
-    private final ActionContainer delete = new ActionContainer("Delete");
+    private final ActionContainer add = new ActionContainer("Add", Icons.ADD_ICON);
+    private final ActionContainer edit = new ActionContainer("Edit", Icons.EDIT_ICON);
+    private final ActionContainer delete = new ActionContainer("Delete", Icons.DELETE_ICON);
 
 
     public RecipeDialog() {
@@ -39,10 +42,17 @@ public class RecipeDialog extends EntityDialog {
         innerPanel.add(new JLabel("Name:"), "grow");
         innerPanel.add(recipeName, "grow, wmin 250lp, wrap");
 
+        innerPanel.add(new JLabel("Description:"), "grow, aligny top");
+        JScrollPane scrollPane = new JScrollPane(description);
+        description.setLineWrap(true);
+        description.setWrapStyleWord(true);
+        innerPanel.add(scrollPane, "grow, wrap, wmin 250lp");
+        description.setRows(3);
+        panel.add(innerPanel, "wrap");
+
         innerPanel.add(new JLabel("Category:"), "grow");
         innerPanel.add(categoryComboBox, "grow, wmin 250lp");
         categoryComboBox.setRenderer(new CategoryRenderer());
-        panel.add(innerPanel, "wrap");
 
         innerPanel = new JPanel(new MigLayout());
 
@@ -61,7 +71,9 @@ public class RecipeDialog extends EntityDialog {
         toolBar.setBackground(null);
         toolBar.add(add);
         toolBar.add(edit);
+        edit.setEnabled(false);
         toolBar.add(delete);
+        delete.setEnabled(false);
         panel.add(toolBar, "wrap, grow, w 400!");
 
         panel.add(new JScrollPane(ingredientsTable), "grow, wrap, w 400!, h 150!");
@@ -73,6 +85,8 @@ public class RecipeDialog extends EntityDialog {
         panel.add(new JLabel("Instructions:"), "grow, wrap");
 
         panel.add(new JScrollPane(recipeInstructions), "w 400lp!, h 150!");
+        recipeInstructions.setLineWrap(true);
+        recipeInstructions.setWrapStyleWord(true);
 
         add(panel);
     }
@@ -83,13 +97,13 @@ public class RecipeDialog extends EntityDialog {
         unitsListModel.addAll(new ModelGenerator().getUnits());
         var editorComboBox = new JComboBox<UnitModel>(new ComboBoxModelAdapter<>(unitsListModel));
         editorComboBox.setRenderer(new UnitRenderer());
-        var editor = new DefaultCellEditor(editorComboBox);
         ingredientsTable.setDefaultEditor(UnitModel.class, new DefaultCellEditor(editorComboBox));
     }
 
     public void setIngredientsTableModel(RecipeIngredientsTableModel ingredientsTableModel) {
         ingredientsTable.setModel(ingredientsTableModel);
         ingredientsTable.setAutoCreateRowSorter(true);
+        ingredientsTable.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
     }
 
     public String getName() {
@@ -98,6 +112,14 @@ public class RecipeDialog extends EntityDialog {
 
     public void setName(String name) {
         recipeName.setText(name);
+    }
+
+    public String getDescription() {
+        return description.getText();
+    }
+
+    public void setDescription(String name) {
+        description.setText(name);
     }
 
     public void setColor(Color color) {
@@ -145,11 +167,14 @@ public class RecipeDialog extends EntityDialog {
         delete.setAction(action);
     }
 
-    public void setTableSelectionListener(ListSelectionListener listener) {
-        ingredientsTable.getSelectionModel().addListSelectionListener(listener);
-    }
-
     public JTable getIngredientsTable() {
         return ingredientsTable;
+    }
+
+    private void rowSelectionChanged(ListSelectionEvent e) {
+        var selectionModel = (DefaultListSelectionModel) e.getSource();
+
+        edit.setEnabled(selectionModel.getSelectedItemsCount() == 1);
+        delete.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
     }
 }

@@ -28,9 +28,9 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
         addButton(cancel);
 
         JDialog dialogContainer = new JDialog();
+        dialogContainer.requestFocus();
         dialogContainer.setLayout(new BorderLayout());
         dialogContainer.setTitle(title);
-        dialogContainer.setModal(true);
 
         dialogContainer.add(dialog.getMainPanel(), BorderLayout.NORTH);
         dialogContainer.add(dialogButtons, BorderLayout.SOUTH);
@@ -47,6 +47,14 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
         cancel.addActionListener(ea -> dialogContainer.dispose());
         dialogContainer.pack();
         dialogContainer.setResizable(false);
+        dialogContainer.setModal(true);
+        dialogContainer.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent e) {
+                SwingUtilities.invokeLater(() -> dialogContainer.requestFocusInWindow());
+            }
+        });
+
         dialogContainer.setVisible(true);
         return entity;
     }

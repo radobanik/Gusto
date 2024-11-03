@@ -8,6 +8,8 @@ import gusto.BL.models.*;
 import gusto.COMMON.enums.BaseUnit;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 import java.util.ArrayList;
@@ -15,7 +17,7 @@ import java.util.List;
 
 public class RecipeDialogController extends EntityDialogController<RecipeDetailModel, RecipeDialog> {
     private final RecipeDetailModel recipe;
-    private final ComboBoxModel<CategoryModel> categoryModel;
+    private final ComboBoxModel<CategoryModel> categoryListModel;
     private final ListModel<IngredientModel> ingredientsListModel;
     private final ListModel<UnitModel> unitsListModel;
     private final RecipeIngredientsTableModel ingredientsTableModel;
@@ -26,27 +28,20 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
                                   ListModel<UnitModel> unitsListModel) {
         super(new RecipeDialog());
         this.recipe = recipe;
-        this.categoryModel = new ComboBoxModelAdapter<>(categoryListModel);
+        this.categoryListModel = new ComboBoxModelAdapter<>(categoryListModel);
         this.ingredientsListModel = ingredientListModel;
         this.unitsListModel = unitsListModel;
 
-        // TODO: When @Matej fixes RecipeDetailModel, remove code below and use List<RecipeIngredientModel>
-        var re = new RecipeListModel(0,"", new CategoryModel(0,"",""),"",0,0);
-        this.ingredientsTableModel = new RecipeIngredientsTableModel(List.of(
-                new RecipeIngredientModel((int) 1, new IngredientModel(0, "Maslo", 231), 0, re, 1, 50, new UnitModel(1, "Noha", BaseUnit.GRAM, 5), 0),
-                new RecipeIngredientModel(1, new IngredientModel(1, "Muka", 40), 0, re, 50, 1, new UnitModel(2, "Rožok", BaseUnit.GRAM, 3), 0),
-                new RecipeIngredientModel(2, new IngredientModel(2, "Vajcia", 190), 0, re, 50, 1, new UnitModel(3, "Vlas", BaseUnit.MILLILITER, 10), 0)
-
-        ));
-
+        this.ingredientsTableModel = new RecipeIngredientsTableModel(recipe.recipeIngredients(), true);
         setValues();
     }
 
     private void setValues() {
         dialog.setName(recipe.name());
+        dialog.setDescription(recipe.description());
 
-        dialog.setComboBox(categoryModel);
-        categoryModel.setSelectedItem(recipe.category());
+        dialog.setComboBox(categoryListModel);
+        categoryListModel.setSelectedItem(recipe.category());
         dialog.setComboBoxListener(this::changeColor);
         dialog.setColor(utils.hexToColorConvertor(recipe.category().color()));
 
@@ -67,7 +62,7 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
             }
         });
 
-        dialog.setTable(ingredientsTableModel);
+        dialog.setIngredientsTableModel(ingredientsTableModel);
 
         dialog.setInstructions(recipe.instructions());
     }
@@ -94,16 +89,15 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
 
     private void addAction() {
         RecipeIngredientDialogController ridc = new RecipeIngredientDialogController(
-                null, ingredientsListModel, unitsListModel
+                null,
+                ingredientsListModel,
+                unitsListModel
         );
         ridc.showDialog(dialog.getMainPanel(), "Add ingredient");
     }
 
     private void editAction() {
         JTable table = dialog.getIngredientsTable();
-        if (table.getSelectionModel().getSelectedItemsCount() != 1) {
-            return;
-        }
 
         RecipeIngredientModel recipeIngredientModel = ingredientsTableModel.getEntity(table.convertRowIndexToModel(table.getSelectedRow()));
         RecipeIngredientDialogController ridc = new RecipeIngredientDialogController(

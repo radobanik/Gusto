@@ -16,7 +16,7 @@ public abstract class ModelRenderer<T> implements ListCellRenderer<T>, TableCell
     public Component getListCellRendererComponent(JList<? extends T> list, T value, int index, boolean isSelected, boolean cellHasFocus) {
         var label = (JLabel) new DefaultListCellRenderer().getListCellRendererComponent(
                 list, value, index, isSelected, cellHasFocus);
-        updateLabel(label, value);
+        updateListLabel(label, value, index);
         return label;
     }
 
@@ -31,4 +31,7 @@ public abstract class ModelRenderer<T> implements ListCellRenderer<T>, TableCell
     }
 
     protected abstract void updateLabel(JLabel label, T value);
+    protected void updateListLabel(JLabel label, T value, int index) {
+        updateLabel(label, value);
+    }
 }

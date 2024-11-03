@@ -27,14 +27,23 @@ public class ModelGenerator {
                 new CategoryModel(2, "Gluten-free", "#4b0082")
         );
 
-        this.recipes = List.of(
-                new RecipeDetailModel(0, "Salad Caesar", "", new ArrayList<RecipeIngredientModel>(), categories.get(0), 1, "Instructions - unclear", 1, 1, LocalDateTime.now()),
-                new RecipeDetailModel(1, "Bread with butter", "", new ArrayList<RecipeIngredientModel>(), categories.get(2), 1, "Instructions - do you need them?", 1, 1, LocalDateTime.now())
-        );
         this.units = List.of(
                 new UnitModel(0, "Litre", BaseUnit.MILLILITER, 1000),
                 new UnitModel(1, "Teaspoon", BaseUnit.GRAM, 5)
         );
+
+        this.recipes = List.of(
+                new RecipeDetailModel(0, "Salad Caesar", "Some description", new ArrayList<RecipeIngredientModel>(), categories.get(0), 1, "Instructions - unclear", 1, 1, LocalDateTime.now()),
+                new RecipeDetailModel(1, "Bread with butter", "Long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long description",
+                        new ArrayList<RecipeIngredientModel>(), categories.get(2), 1, "Instructions - do you need them? They are boring so much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much ",
+                        1, 1, LocalDateTime.now())
+        );
+
+        RecipeDetailModel r = recipes.get(0);
+        RecipeListModel recipe = new RecipeListModel(r.id(), r.name(), r.category(), r.description(), r.portions(), r.preparationTime());
+        var ri1 = new RecipeIngredientModel(ingredients.get(0), ingredients.get(0).id(), recipe, recipe.id(), 50, units.get(0), units.get(0).id());
+        var ri2 = new RecipeIngredientModel(ingredients.get(1), ingredients.get(1).id(), recipe, recipe.id(), 0.5, units.get(1), units.get(1).id());
+        r.recipeIngredients().addAll(List.of(ri1, ri2));
     }
 
     public List<IngredientModel> getIngredients() {

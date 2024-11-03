@@ -4,6 +4,7 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.controller.FilterDialogController;
+import gusto.APP.controller.RecipeDetailDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
 import gusto.APP.renderers.RecipeCategoryRenderer;
 import gusto.BL.models.CategoryModel;
@@ -29,9 +30,9 @@ public class RecipePanel extends MainPanel {
 
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
-                    // TODO
-                    System.out.println("Open recipe detail");
+                if (e.getClickCount() == 2 && table.getSelectionModel().getSelectedItemsCount() == 1) {
+                    var recipeDetail = new RecipeDetailDialogController(model.getRecipe(table.convertRowIndexToModel(table.getSelectedRow())));
+                    recipeDetail.showDialog(null, "Recipe detail");
                 }
                 else {
                     RecipePanel.this.rowClicked(e, table);
