@@ -4,6 +4,10 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.IngredientTableModel;
+import gusto.APP.renderers.BaseRenderer;
+import gusto.APP.renderers.IngredientNutritionValueRenderer;
+import gusto.APP.renderers.IngredientRenderer;
+import gusto.BL.models.IngredientModel;
 
 import javax.swing.*;
 import java.awt.event.MouseAdapter;
@@ -25,6 +29,7 @@ public class IngredientPanel extends MainPanel {
                 IngredientPanel.this.rowClicked(e, table);
             }
         });
+        table.setDefaultRenderer(Integer.class, new IngredientNutritionValueRenderer<>(Integer.class));
         this.tableScrollPane = new JScrollPane(table);
 
         this.addAction = new AddAction(this, model);
