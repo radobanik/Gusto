@@ -34,13 +34,13 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             unitRepository.delete(id);
             unitOfWork.commit();
-            return new Result.Success(null);
+            return new Result.Success<>(null);
         } catch (UnitOfWorkException e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
         } catch (Exception e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage())));
-            return new Result.Error(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage()));
+            return new Result.Error<>(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage()));
         }
     }
 
@@ -50,19 +50,19 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             Result<UnitEntity, String> unitEntityResult = unitRepository.getById(id);
             if (unitEntityResult instanceof Result.Success<UnitEntity, String> success) {
-                return new Result.Success(unitMapper.toModel(success.result()));
+                return new Result.Success<>(unitMapper.toModel(success.result()));
             } else if (unitEntityResult instanceof Result.Error<UnitEntity, String> error) {
                 logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", id, error.error())));
-                return new Result.Error(String.format("Error retrieving Unit with ID %d: %s", id, error.error()));
+                return new Result.Error<>(String.format("Error retrieving Unit with ID %d: %s", id, error.error()));
             }
             logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", id)));
-            return new Result.Error(String.format("Unexpected result type for ID %d", id));
+            return new Result.Error<>(String.format("Unexpected result type for ID %d", id));
         } catch (UnitOfWorkException e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
         } catch (Exception e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error getting Unit with ID %d: %s", id, e.getMessage())));
-            return new Result.Error(String.format("Error getting Unit with ID %d: %s", id, e.getMessage()));
+            return new Result.Error<>(String.format("Error getting Unit with ID %d: %s", id, e.getMessage()));
         }
     }
 
@@ -73,19 +73,19 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
             Result<List<UnitEntity>, String> unitEntityResult = unitRepository.getAll();
 
             if (unitEntityResult instanceof Result.Success<List<UnitEntity>, String> success) {
-                return new Result.Success(unitMapper.toModelList(success.result()));
+                return new Result.Success<>(unitMapper.toModelList(success.result()));
             } else if (unitEntityResult instanceof Result.Error<List<UnitEntity>, String> error) {
                 logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", error.error())));
-                return new Result.Error(String.format("Error retrieving Unit list: %s", error.error()));
+                return new Result.Error<>(String.format("Error retrieving Unit list: %s", error.error()));
             }
             logger.logError(ErrorMessageFormatter.formatError("Unexpected result type"));
-            return new Result.Error("Unexpected result type");
+            return new Result.Error<>("Unexpected result type");
         } catch (UnitOfWorkException e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
         } catch (Exception e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", e.getMessage())));
-            return new Result.Error(String.format("Error retrieving Unit list: %s", e.getMessage()));
+            return new Result.Error<>(String.format("Error retrieving Unit list: %s", e.getMessage()));
         }
     }
 
@@ -94,7 +94,7 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
         Result<Boolean, List<String>> validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
-            return new Result.Error(error.error());
+            return new Result.Error<>(error.error());
         }
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
@@ -103,19 +103,19 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
             var saveResult = unitRepository.add(unitEntity);
             if (saveResult instanceof Result.Success<UnitEntity, String> success) {
                 unitOfWork.commit();
-                return new Result.Success(unitMapper.toModel(success.result()));
+                return new Result.Success<>(unitMapper.toModel(success.result()));
             } else if (saveResult instanceof Result.Error<UnitEntity, String> error) {
                 logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving unit: %s", error.error())));
-                return new Result.Error(String.format("Error saving unit: %s", error.error()));
+                return new Result.Error<>(List.of(String.format("Error saving unit: %s", error.error())));
             }
             logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when saving unit"));
-            return new Result.Error("Unexpected result type when saving unit");
+            return new Result.Error<>(List.of("Unexpected result type when saving unit"));
         } catch (UnitOfWorkException e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
         } catch (Exception e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving unit: %s", e.getMessage())));
-            return new Result.Error(String.format("Error saving unit: %s", e.getMessage()));
+            return new Result.Error<>(List.of(String.format("Error saving unit: %s", e.getMessage())));
         }
     }
 
@@ -124,7 +124,7 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
         Result<Boolean, List<String>> validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
-            return new Result.Error(error.error());
+            return new Result.Error<>(error.error());
         }
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
@@ -135,25 +135,25 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
                 Result<UnitEntity, String> updateResult = unitRepository.update(unitMapper.toEntity(model));
                 if (updateResult instanceof Result.Success<UnitEntity, String> updatedSuccess) {
                     unitOfWork.commit();
-                    return new Result.Success(unitMapper.toModel(updatedSuccess.result()));
+                    return new Result.Success<>(unitMapper.toModel(updatedSuccess.result()));
                 } else if (updateResult instanceof Result.Error<UnitEntity, String> updateError) {
                     logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating unit: %s", updateError.error())));
-                    return new Result.Error(String.format("Error updating unit: %s", updateError.error()));
+                    return new Result.Error<>(List.of(String.format("Error updating unit: %s", updateError.error())));
                 }
                 logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when updating unit"));
-                return new Result.Error("Unexpected result type when updating unit");
+                return new Result.Error<>(List.of("Unexpected result type when updating unit"));
             } else if (unitEntityResult instanceof Result.Error<UnitEntity, String> error) {
                 logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", model.id(), error.error())));
-                return new Result.Error(String.format("Error retrieving Unit with ID %d: %s", model.id(), error.error()));
+                return new Result.Error<>(List.of(String.format("Error retrieving Unit with ID %d: %s", model.id(), error.error())));
             }
             logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", model.id())));
-            return new Result.Error(String.format("Unexpected result type for ID %d", model.id()));
+            return new Result.Error<>(List.of(String.format("Unexpected result type for ID %d", model.id())));
         } catch (UnitOfWorkException e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
         } catch (Exception e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating unit: %s", e.getMessage())));
-            return new Result.Error(String.format("Error updating unit: %s", e.getMessage()));
+            return new Result.Error<>(List.of(String.format("Error updating unit: %s", e.getMessage())));
         }
     }
 }

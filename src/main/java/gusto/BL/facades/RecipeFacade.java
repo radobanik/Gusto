@@ -109,16 +109,16 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                 return new Result.Success<>(recipeMapper.toDetailModel(success.result()));
             } else if (saveResult instanceof Result.Error<RecipeEntity, String> error) {
                 logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving recipe: %s", error.error())));
-                return new Result.Error(String.format("Error saving recipe: %s", error.error()));
+                return new Result.Error<>(List.of(String.format("Error saving recipe: %s", error.error())));
             }
             logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when saving recipe"));
-            return new Result.Error("Unexpected result type when saving recipe");
+            return new Result.Error<>(List.of("Unexpected result type when saving recipe"));
         } catch (UnitOfWorkException e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
         } catch (Exception e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving recipe: %s", e.getMessage())));
-            return new Result.Error(String.format("Error saving recipe: %s", e.getMessage()));
+            return new Result.Error<>(List.of(String.format("Error saving recipe: %s", e.getMessage())));
         }
     }
 
@@ -141,22 +141,22 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                     return new Result.Success<>(recipeMapper.toDetailModel(updatedSuccess.result()));
                 } else if (updateResult instanceof Result.Error<RecipeEntity, String> updateError) {
                     logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating recipe: %s", updateError.error())));
-                    return new Result.Error(String.format("Error updating recipe: %s", updateError.error()));
+                    return new Result.Error<>(List.of(String.format("Error updating recipe: %s", updateError.error())));
                 }
                 logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when updating recipe"));
-                return new Result.Error("Unexpected result type when updating recipe");
+                return new Result.Error<>(List.of("Unexpected result type when updating recipe"));
             } else if (recipeEntityResult instanceof Result.Error<RecipeEntity, String> error) {
                 logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Recipe with ID %d: %s", model.id(), error.error())));
-                return new Result.Error(String.format("Error retrieving Recipe with ID %d: %s", model.id(), error.error()));
+                return new Result.Error<>(List.of(String.format("Error retrieving Recipe with ID %d: %s", model.id(), error.error())));
             }
             logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", model.id())));
-            return new Result.Error(String.format("Unexpected result type for ID %d", model.id()));
+            return new Result.Error<>(List.of(String.format("Unexpected result type for ID %d", model.id())));
         } catch (UnitOfWorkException e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
         } catch (Exception e) {
             logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating recipe: %s", e.getMessage())));
-            return new Result.Error(String.format("Error updating recipe: %s", e.getMessage()));
+            return new Result.Error<>(List.of(String.format("Error updating recipe: %s", e.getMessage())));
         }
     }
 }
