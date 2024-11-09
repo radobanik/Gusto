@@ -104,6 +104,7 @@ public class MainWindow {
 
     public void show() {
         frame.setSize(1280, 720);
+        frame.setLocationRelativeTo(null);
         frame.setResizable(false);
         frame.setVisible(true);
     }
