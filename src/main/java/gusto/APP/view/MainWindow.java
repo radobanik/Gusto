@@ -57,7 +57,7 @@ public class MainWindow {
 
         tabbedPane.add("Recipes", panels.get(0));
         tabbedPane.add("Ingredients", panels.get(1));
-        tabbedPane.add("Category", panels.get(2));
+        tabbedPane.add("Categories", panels.get(2));
         tabbedPane.add("Units", panels.get(3));
         tabbedPane.add("Statistics", panels.get(4));
         frame.add(tabbedPane);
