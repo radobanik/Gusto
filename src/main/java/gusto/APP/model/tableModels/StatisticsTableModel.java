@@ -6,7 +6,7 @@ import gusto.BL.models.StatisticsListModel;
 import javax.swing.table.AbstractTableModel;
 import java.util.List;
 
-public class StatisticTableModel extends AbstractTableModel {
+public class StatisticsTableModel extends AbstractTableModel {
 
     private final List<Column<StatisticsListModel, ?>> columns = List.of(
             Column.readonly("Category color", String.class, StatisticsListModel::categoryColor),
@@ -16,7 +16,7 @@ public class StatisticTableModel extends AbstractTableModel {
     );
     private final List<StatisticsListModel> statistics;
 
-    public StatisticTableModel(List<StatisticsListModel> statistics) {
+    public StatisticsTableModel(List<StatisticsListModel> statistics) {
         this.statistics = statistics;
     }
 
@@ -43,7 +43,7 @@ public class StatisticTableModel extends AbstractTableModel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-        var entry = statistics.get(rowIndex);
+        StatisticsListModel entry = statistics.get(rowIndex);
         return columns.get(columnIndex).getValue(entry);
     }
 }

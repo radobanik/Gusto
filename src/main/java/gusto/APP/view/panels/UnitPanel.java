@@ -43,6 +43,9 @@ public class UnitPanel extends MainPanel {
 
         table.setComponentPopupMenu(popupMenu);
 
+        table.setAutoCreateRowSorter(true);
+        table.getRowSorter().toggleSortOrder(0);
+
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);
     }

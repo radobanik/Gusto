@@ -53,6 +53,9 @@ public class RecipePanel extends MainPanel {
 
         table.setComponentPopupMenu(popupMenu);
 
+        table.setAutoCreateRowSorter(true);
+        table.getRowSorter().toggleSortOrder(0);
+
         var filterButton = getFilterButton();
         toolBar.add(filterButton);
 

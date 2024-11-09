@@ -4,10 +4,7 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.IngredientTableModel;
-import gusto.APP.renderers.BaseRenderer;
 import gusto.APP.renderers.IngredientNutritionValueRenderer;
-import gusto.APP.renderers.IngredientRenderer;
-import gusto.BL.models.IngredientModel;
 
 import javax.swing.*;
 import java.awt.event.MouseAdapter;
@@ -42,6 +39,9 @@ public class IngredientPanel extends MainPanel {
         toolBar.add(deleteAction);
 
         table.setComponentPopupMenu(popupMenu);
+
+        table.setAutoCreateRowSorter(true);
+        table.getRowSorter().toggleSortOrder(0);
 
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);

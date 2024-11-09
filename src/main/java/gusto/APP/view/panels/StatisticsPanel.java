@@ -1,6 +1,6 @@
 package gusto.APP.view.panels;
 
-import gusto.APP.model.tableModels.StatisticTableModel;
+import gusto.APP.model.tableModels.StatisticsTableModel;
 import gusto.APP.renderers.CategoryBaseRenderer;
 import gusto.APP.renderers.PercentageRenderer;
 import gusto.APP.utils.ModelGenerator;
@@ -31,9 +31,12 @@ public class StatisticsPanel extends JPanel {
     }
 
     private JScrollPane createCategoryStatisticsScrollPanel(StatisticsDetailModel statistics) {
-        var model = new StatisticTableModel(statistics.categoryStats());
+        var model = new StatisticsTableModel(statistics.categoryStats());
         var table = new BasePanelTable(model);
 
+//        table.setDefaultRenderer(String.class, new CategoryBaseRenderer<>(String.class));
+//        table.setDefaultRenderer(Integer.class, new CategoryBaseRenderer<>(Integer.class));
+//        table.setDefaultRenderer(Double.class, new PercentageRenderer());
         table.getColumnModel().getColumn(1).setCellRenderer(new CategoryBaseRenderer<>(String.class));
         table.getColumnModel().getColumn(2).setCellRenderer(new CategoryBaseRenderer<>(Integer.class));
         table.getColumnModel().getColumn(3).setCellRenderer(new PercentageRenderer());
