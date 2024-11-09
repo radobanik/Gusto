@@ -16,12 +16,14 @@ public final class AddAction extends AbstractAction {
 
     private final MainPanel panel;
     private final MainTableModel tableModel;
+    private final JFrame frame;
 
 
-    public AddAction(MainPanel panel, MainTableModel tableModel) {
+    public AddAction(MainPanel panel, MainTableModel tableModel, JFrame frame) {
         super("Add", Icons.ADD_ICON);
         this.panel = panel;
         this.tableModel = tableModel;
+        this.frame = frame;
 
 //        this.table = table;
 
@@ -33,7 +35,7 @@ public final class AddAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         var dialog = tableModel.getDialog(new ModelGenerator(), null);
-        dialog.showDialog(this.panel, "Add");
+        dialog.showDialog(frame, "Add");
         this.panel.updateFooter();
     }
 }

@@ -14,8 +14,8 @@ import java.awt.event.MouseEvent;
  * Panel for Category tab
  */
 public class CategoryPanel extends MainPanel {
-    public CategoryPanel(CategoryTableModel model) {
-        super();
+    public CategoryPanel(CategoryTableModel model, JFrame frame) {
+        super(frame);
 
         var table = new BasePanelTable(model);
         table.getColumnModel().getColumn(1).setCellRenderer(new CategoryColorRenderer());
@@ -28,7 +28,7 @@ public class CategoryPanel extends MainPanel {
         });
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(this, model);
+        this.addAction = new AddAction(this, model, frame);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);

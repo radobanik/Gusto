@@ -49,10 +49,10 @@ public class MainWindow {
         tabModels.put(2, new CategoryTableModel(modelGenerator.getCategories()));
         tabModels.put(3, new UnitTableModel(modelGenerator.getUnits()));
 
-        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0)));
-        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1)));
-        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2)));
-        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3)));
+        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0), frame));
+        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame));
+        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame));
+        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame));
         panels.add(new StatisticsPanel());
 
         tabbedPane.add("Recipes", panels.get(0));

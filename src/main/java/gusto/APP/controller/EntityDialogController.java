@@ -1,25 +1,21 @@
 package gusto.APP.controller;
 
 import gusto.APP.view.dialogs.EntityDialog;
-import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.Optional;
 
-import static javax.swing.JOptionPane.PLAIN_MESSAGE;
-import static javax.swing.JOptionPane.YES_NO_OPTION;
-
 public abstract class EntityDialogController<E, D extends EntityDialog> {
     protected final D dialog;
     private Optional<E> entity = Optional.empty();
-    private JPanel dialogButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    private final JPanel dialogButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
     public EntityDialogController(D dialog) {
         this.dialog = dialog;
     }
 
-    public Optional<E> showDialog(JComponent parentComponent, String title) {
+    public Optional<E> showDialog(JFrame parentFrame, String title) {
 
 
         JButton ok = new JButton("OK");
@@ -27,7 +23,7 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
         addButton(ok);
         addButton(cancel);
 
-        JDialog dialogContainer = new JDialog();
+        JDialog dialogContainer = new JDialog(parentFrame);
         dialogContainer.requestFocus();
         dialogContainer.setLayout(new BorderLayout());
         dialogContainer.setTitle(title);
@@ -46,12 +42,15 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
 
         cancel.addActionListener(ea -> dialogContainer.dispose());
         dialogContainer.pack();
+
+//        var position = new Point(parentFrame.getX() + parentFrame.getWidth() / 2 - dialogContainer.getWidth() / 2, parentFrame.getY());
+        dialogContainer.setLocationRelativeTo(parentFrame);
         dialogContainer.setResizable(false);
         dialogContainer.setModal(true);
         dialogContainer.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowOpened(java.awt.event.WindowEvent e) {
-                SwingUtilities.invokeLater(() -> dialogContainer.requestFocusInWindow());
+                SwingUtilities.invokeLater(dialogContainer::requestFocusInWindow);
             }
         });
 

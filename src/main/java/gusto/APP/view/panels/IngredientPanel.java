@@ -14,8 +14,8 @@ import java.awt.event.MouseEvent;
  * Panel for Ingredients tab
  */
 public class IngredientPanel extends MainPanel {
-    public IngredientPanel(IngredientTableModel model) {
-        super();
+    public IngredientPanel(IngredientTableModel model, JFrame frame) {
+        super(frame);
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
@@ -29,7 +29,7 @@ public class IngredientPanel extends MainPanel {
         table.setDefaultRenderer(Integer.class, new IngredientNutritionValueRenderer<>(Integer.class));
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(this, model);
+        this.addAction = new AddAction(this, model, frame);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);
