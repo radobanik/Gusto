@@ -14,10 +14,10 @@ public class UnitDialog extends EntityDialog {
     private final JComboBox<BaseUnit> baseUnitsComboBox = new JComboBox<>();
 
     public UnitDialog() {
-        panel.add(new JLabel("Name:"), "grow");
+        panel.add(new JLabel("Name: *"), "grow");
         panel.add(unitName, "grow, wmin 150lp, wrap");
 
-        panel.add(new JLabel("Quantity:"), "grow");
+        panel.add(new JLabel("Quantity: *"), "grow");
         panel.add(unitBaseQuantity, "grow, wmin 150lp");
         panel.add(baseUnitsComboBox, "grow, wmin 50lp");
         baseUnitsComboBox.setRenderer(new BaseUnitRenderer(false));

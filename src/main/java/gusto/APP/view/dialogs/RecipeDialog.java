@@ -39,7 +39,7 @@ public class RecipeDialog extends EntityDialog {
         panel.setLayout(new MigLayout());
 
         JPanel innerPanel = new JPanel(new MigLayout());
-        innerPanel.add(new JLabel("Name:"), "grow");
+        innerPanel.add(new JLabel("Name: *"), "grow");
         innerPanel.add(recipeName, "grow, wmin 250lp, wrap");
 
         innerPanel.add(new JLabel("Description:"), "grow, aligny top");
@@ -50,16 +50,16 @@ public class RecipeDialog extends EntityDialog {
         description.setRows(3);
         panel.add(innerPanel, "wrap");
 
-        innerPanel.add(new JLabel("Category:"), "grow");
+        innerPanel.add(new JLabel("Category: *"), "grow");
         innerPanel.add(categoryComboBox, "grow, wmin 250lp");
         categoryComboBox.setRenderer(new CategoryRenderer());
 
         innerPanel = new JPanel(new MigLayout());
 
-        innerPanel.add(new JLabel("Portions:"), "grow");
+        innerPanel.add(new JLabel("Portions: *"), "grow");
         innerPanel.add(portions, "wmin 50lp, wrap");
 
-        innerPanel.add(new JLabel("Time to prepare(minutes):"), "grow");
+        innerPanel.add(new JLabel("Time to prepare(minutes): *"), "grow");
         innerPanel.add(timeToPrepare, "wmin 50lp, wrap");
 
         panel.add(innerPanel, "wrap");
