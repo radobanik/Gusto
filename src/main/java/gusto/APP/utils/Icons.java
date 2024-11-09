@@ -13,6 +13,11 @@ public final class Icons {
     public static final Icon EXPORT_ICON = createIcon("/images/export.png");
     public static final Icon QUIT_ICON = createIcon("/images/quit.png");
 
+    public static final Icon ADD_CATEGORY = createIcon("/images/add_category.png");
+    public static final Icon ADD_INGREDIENT = createIcon("/images/add_ingredient.png");
+    public static final Icon ADD_RECIPE = createIcon("/images/add_recipe.png");
+    public static final Icon ADD_UNIT = createIcon("/images/add_unit.png");
+
     private Icons() {
         throw new AssertionError("This class is not instantiable");
     }

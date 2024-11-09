@@ -4,8 +4,6 @@ import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.CategoryDialog;
 import gusto.BL.models.CategoryModel;
 
-import javax.swing.*;
-import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -32,10 +30,8 @@ public class CategoryDialogController extends EntityDialogController<CategoryMod
             public void mouseClicked(MouseEvent e) {
                 dialog.setNormalBorder();
                 ColorPickerController colorPicker = new ColorPickerController(dialog.getColor());
-                Optional<Color> result = colorPicker.showDialog(dialog.getMainPanel(), "Select color");
-                if (result.isPresent()) {
-                    dialog.setColor(result.get());
-                }
+                Optional<Color> result = colorPicker.showDialog(null, "Select color");
+                result.ifPresent(dialog::setColor);
             }
 
             @Override

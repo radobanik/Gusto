@@ -5,7 +5,6 @@ import gusto.APP.view.dialogs.RecipeIngredientDialog;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeIngredientModel;
 import gusto.BL.models.UnitModel;
-import gusto.COMMON.enums.BaseUnit;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -59,6 +58,6 @@ public class RecipeIngredientDialogController extends EntityDialogController<Rec
 
     private void addAction() {
         IngredientDialogController idc = new IngredientDialogController(null);
-        idc.showDialog(dialog.getMainPanel(), "New ingredient");
+        idc.showDialog(null, "New ingredient");
     }
 }
