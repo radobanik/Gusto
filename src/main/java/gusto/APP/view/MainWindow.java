@@ -4,6 +4,7 @@ import gusto.APP.actions.ExportAction;
 import gusto.APP.actions.ImportAction;
 import gusto.APP.actions.QuitAction;
 import gusto.APP.model.tableModels.*;
+import gusto.APP.utils.Icons;
 import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.panels.*;
 
@@ -79,9 +80,13 @@ public class MainWindow {
         var addMenu = new JMenu("Add");
         addMenu.setMnemonic('A');
         var addCategory = createAddMenuItem("Add Category", new CategoryTableModel(modelGenerator.getCategories()));
+        addCategory.setIcon(Icons.ADD_CATEGORY);
         var addIngredient = createAddMenuItem("Add Ingredient", new IngredientTableModel(modelGenerator.getIngredients()));
+        addIngredient.setIcon(Icons.ADD_INGREDIENT);
         var addRecipe = createAddMenuItem("Add Recipe", new RecipeTableModel(modelGenerator.getRecipes()));
+        addRecipe.setIcon(Icons.ADD_RECIPE);
         var addUnit = createAddMenuItem("Add Unit", new UnitTableModel(modelGenerator.getUnits()));
+        addUnit.setIcon(Icons.ADD_UNIT);
 
         addMenu.add(addCategory);
         addMenu.add(addIngredient);
