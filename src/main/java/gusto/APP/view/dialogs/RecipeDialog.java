@@ -18,7 +18,10 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableModel;
 import java.awt.*;
+import java.awt.event.InputEvent;
 import java.awt.event.ItemListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class RecipeDialog extends EntityDialog {
     private final JPanel panel = new JPanel();
@@ -28,6 +31,7 @@ public class RecipeDialog extends EntityDialog {
     private final JSpinner portions = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JSpinner timeToPrepare = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JTable ingredientsTable = new JTable();
+    private int lastSelectedRowIndex = -1;
     private final JTextArea recipeInstructions = new JTextArea();
 
     private final ActionContainer add = new ActionContainer("Add", Icons.ADD_ICON);
@@ -76,7 +80,18 @@ public class RecipeDialog extends EntityDialog {
         delete.setEnabled(false);
         panel.add(toolBar, "wrap, grow, w 400!");
 
-        panel.add(new JScrollPane(ingredientsTable), "grow, wrap, w 400!, h 150!");
+        scrollPane = new JScrollPane(ingredientsTable);
+        scrollPane.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int clickedRow = ingredientsTable.rowAtPoint(e.getPoint());
+                if (clickedRow == -1 || clickedRow >= ingredientsTable.getRowCount()) {
+                    ingredientsTable.clearSelection();
+                }
+            }
+        });
+
+        panel.add(scrollPane, "grow, wrap, w 400!, h 150!");
         ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer());
         ingredientsTable.setDefaultRenderer(Double.class, new BaseRenderer<>(Double.class));
         ingredientsTable.setDefaultRenderer(String.class, new BaseRenderer<>(String.class));
@@ -104,6 +119,31 @@ public class RecipeDialog extends EntityDialog {
         ingredientsTable.setModel(ingredientsTableModel);
         ingredientsTable.setAutoCreateRowSorter(true);
         ingredientsTable.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
+        ingredientsTable.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                // When is CTRL selection or more rows are selected, continue with default behaviour
+                int clickedRow = ingredientsTable.rowAtPoint(e.getPoint());
+
+                boolean isCtrlOrShift = (e.getModifiersEx() & (InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK)) != 0;
+                if (isCtrlOrShift || ingredientsTable.getSelectedRows().length != 1) {
+                    if (ingredientsTable.getSelectedRows().length == 1) {
+                        lastSelectedRowIndex = ingredientsTable.getSelectedRow();
+                    } else {
+                        lastSelectedRowIndex = -1;
+                    }
+                    return;
+                }
+
+                if (clickedRow == lastSelectedRowIndex) {
+                    ingredientsTable.clearSelection();
+                    lastSelectedRowIndex = -1;
+                } else {
+                    lastSelectedRowIndex = clickedRow;
+                }
+
+            }
+        });
     }
 
     public String getName() {

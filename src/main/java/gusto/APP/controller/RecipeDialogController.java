@@ -28,6 +28,10 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
         this.ingredientsListModel = ingredientListModel;
         this.unitsListModel = unitsListModel;
 
+        recipe.recipeIngredients().addAll(recipe.recipeIngredients());
+        recipe.recipeIngredients().addAll(recipe.recipeIngredients());
+        recipe.recipeIngredients().addAll(recipe.recipeIngredients());
+        recipe.recipeIngredients().addAll(recipe.recipeIngredients());
         this.ingredientsTableModel = new RecipeIngredientsTableModel(recipe.recipeIngredients(), true);
         setValues();
     }
