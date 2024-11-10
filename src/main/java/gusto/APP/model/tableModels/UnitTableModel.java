@@ -1,9 +1,12 @@
 package gusto.APP.model.tableModels;
 
-import gusto.APP.controller.EntityDialogController;
+import gusto.APP.controller.IngredientDialogController;
+import gusto.APP.controller.ModelDialogController;
 import gusto.APP.controller.UnitDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.AppContext;
+import gusto.BL.models.IngredientModel;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
 
@@ -53,13 +56,14 @@ public class UnitTableModel extends MainTableModel {
     }
 
     @Override
-    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
-        var newId = modelGenerator.getUnits().size();
-        var instance = (UnitModel) baseInstance;
-        if (baseInstance == null) {
-            instance = new UnitModel(newId, "", BaseUnit.GRAM, 0, false);
+    public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
+        var instance = (IngredientModel) baseInstance;
+        var controller = AppContext.getContext().getBean(UnitDialogController.class);
+        if (instance != null) {
+            controller.setModel(instance.id());
         }
-        return new UnitDialogController(instance);
+
+        return controller;
     }
 
     @Override

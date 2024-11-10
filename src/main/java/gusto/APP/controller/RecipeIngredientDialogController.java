@@ -1,31 +1,34 @@
 package gusto.APP.controller;
 
+import com.github.sviperll.result4j.Result;
 import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.view.dialogs.RecipeIngredientDialog;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.BL.facades.interfaces.ICategoryFacade;
+import gusto.BL.facades.interfaces.IIngredientFacade;
+import gusto.BL.facades.interfaces.IRecipeIngredientFacade;
+import gusto.BL.facades.interfaces.IUnitFacade;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeIngredientModel;
 import gusto.BL.models.UnitModel;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.util.Objects;
 
-public class RecipeIngredientDialogController extends EntityDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
-    private final RecipeIngredientModel recipeIngredientModel;
-    private final ComboBoxModel<IngredientModel> ingredientListModel;
-    private final ComboBoxModel<UnitModel> unitListModel;
+@Controller
+public class RecipeIngredientDialogController extends DatabaseModelDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
+    private RecipeIngredientModel recipeIngredientModel = null;
+    private final IRecipeIngredientFacade recipeIngredientFacade;
+    private ComboBoxModel<IngredientModel> ingredientListModel;
+    private ComboBoxModel<UnitModel> unitListModel;
 
-    public RecipeIngredientDialogController(RecipeIngredientModel ingredient,
-                                            ListModel<IngredientModel> ingredientsListModel,
-                                            ListModel<UnitModel> unitsListModel) {
+    @Autowired
+    public RecipeIngredientDialogController(FacadeFactory factory) {
         super(new RecipeIngredientDialog());
-        this.recipeIngredientModel = ingredient;
-        ingredientListModel = new ComboBoxModelAdapter<>(ingredientsListModel);
-        unitListModel = new ComboBoxModelAdapter<>(unitsListModel);
-        if (!Objects.isNull(this.recipeIngredientModel)) {
-            setViewValues();
-        }
-        setModels();
+        recipeIngredientFacade = factory.createFacade(IRecipeIngredientFacade.class);
 
         dialog.setAddAction(new AbstractAction() {
             @Override
@@ -35,15 +38,13 @@ public class RecipeIngredientDialogController extends EntityDialogController<Rec
         });
     }
 
-    private void setViewValues() {
-        dialog.setQuantity(recipeIngredientModel.quantity());
-    }
-
-    private void setModels() {
-        dialog.setIngredientModel(ingredientListModel);
-        dialog.setUnitModel(unitListModel);
-        ingredientListModel.setSelectedItem(Objects.isNull(recipeIngredientModel) ? null : recipeIngredientModel.ingredient());
-        unitListModel.setSelectedItem(Objects.isNull(recipeIngredientModel) ? null : recipeIngredientModel.unit());
+    public void setListModels(ListModel<IngredientModel> ingredientListModel, ListModel<UnitModel> unitListModel) {
+        this.ingredientListModel = new ComboBoxModelAdapter<>(ingredientListModel);
+        this.unitListModel = new ComboBoxModelAdapter<>(unitListModel);
+        this.ingredientListModel.setSelectedItem(null);
+        this.unitListModel.setSelectedItem(null);
+        dialog.setIngredientModel(this.ingredientListModel);
+        dialog.setUnitModel(this.unitListModel);
     }
 
     @Override
@@ -52,7 +53,21 @@ public class RecipeIngredientDialogController extends EntityDialogController<Rec
     }
 
     @Override
-    public boolean validate() {
+    public boolean setModel(int id) {
+        var result = recipeIngredientFacade.get(id);
+        if (!(result instanceof Result.Success<RecipeIngredientModel, String> success)) {
+            return false;
+        }
+
+        recipeIngredientModel = success.result();
+        dialog.setQuantity(recipeIngredientModel.quantity());
+        ingredientListModel.setSelectedItem(recipeIngredientModel.ingredient());
+        unitListModel.setSelectedItem(recipeIngredientModel.unit());
+        return true;
+    }
+
+    @Override
+    public boolean validateAndSave() {
         return true;
     }
 

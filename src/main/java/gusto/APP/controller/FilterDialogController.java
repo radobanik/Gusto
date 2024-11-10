@@ -1,13 +1,20 @@
 package gusto.APP.controller;
 
+import com.github.sviperll.result4j.Result;
 import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.model.SortedListModel;
 import gusto.APP.utils.ModelGenerator;
+import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.FilterDialog;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.BL.facades.interfaces.ICategoryFacade;
+import gusto.BL.facades.interfaces.IIngredientFacade;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeFilterModel;
 import net.miginfocom.swing.MigLayout;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
@@ -16,20 +23,37 @@ import java.awt.event.ActionListener;
 import java.util.*;
 import java.util.List;
 
-public class FilterDialogController extends EntityDialogController<RecipeFilterModel, FilterDialog> {
-    private final RecipeFilterModel filterModel;
-    private final ComboBoxModelAdapter<CategoryModel> categoryAdapter;
+@Controller
 
-    private final Set<IngredientModel> allItems = new TreeSet<>(Comparator.comparing(IngredientModel::name));
+public class FilterDialogController extends ModelDialogController<RecipeFilterModel, FilterDialog> {
+    private RecipeFilterModel filterModel = null;
+    private ComboBoxModelAdapter<CategoryModel> categoryAdapter;
+
+    private final Set<IngredientModel> allIngredients = new TreeSet<>(Comparator.comparing(IngredientModel::name));
     private final SortedListModel<IngredientModel> availableItemsListModel = new SortedListModel<>(Comparator.comparing(IngredientModel::name));
-    // private final DefaultListModel<IngredientModel> availableItemsListModel = new DefaultListModel<>();
-    private final ArrayList<IngredientModel> selectedItems = new ArrayList<>();
+    private final ArrayList<IngredientModel> selectedIngredients = new ArrayList<>();
 
-    public FilterDialogController(RecipeFilterModel filterModel) {
+    @Autowired
+    public FilterDialogController(FacadeFactory factory) {
         super(new FilterDialog());
-        this.filterModel = filterModel;
 
-        List<CategoryModel> categoryList = new ArrayList<>(new ModelGenerator().getCategories());
+        setIngredients(factory.createFacade(IIngredientFacade.class));
+        setCategories(factory.createFacade(ICategoryFacade.class));
+
+        JButton clearFilterButton = new JButton("Cancel filter");
+        clearFilterButton.addActionListener(e -> clearFilter());
+        super.addButton(clearFilterButton);
+    }
+
+    private void setCategories(ICategoryFacade categoryFacade) {
+        var result = categoryFacade.getAll();
+        List<CategoryModel> categoryList = new ArrayList<>();
+        if (result instanceof Result.Success<List<CategoryModel>, String> success) {
+            categoryList.addAll(success.result());
+        } else {
+            JOptionPane.showMessageDialog(dialog.getMainPanel(), "Not able to load categories", "Warning", JOptionPane.WARNING_MESSAGE);
+        }
+
         categoryList.add(0, null);
 
         DefaultListModel<CategoryModel> categoryListModel = new DefaultListModel<>();
@@ -38,25 +62,29 @@ public class FilterDialogController extends EntityDialogController<RecipeFilterM
         categoryAdapter = new ComboBoxModelAdapter<>(categoryListModel);
         categoryAdapter.setSelectedItem(null);
         dialog.setCategoriesModel(categoryAdapter);
-
-        JButton clearFilterButton = new JButton("Cancel filter");
-        clearFilterButton.addActionListener(this::clearFilter);
-        super.addButton(clearFilterButton);
-
-        allItems.addAll(new ModelGenerator().getIngredients());
-        availableItemsListModel.addAll(allItems);
-        dialog.setAvailableIngredients(availableItemsListModel);
-        dialog.setAvailableIngredientsSelectionListener(e -> selectSuggestedItem(e));
     }
 
-    private void selectSuggestedItem(ListSelectionEvent e) {
-        if (e.getValueIsAdjusting()) {
-            return;
+    private void setIngredients(IIngredientFacade ingredientFacade) {
+        var result = ingredientFacade.getAll();
+        if (result instanceof Result.Success<List<IngredientModel>, String> success) {
+            allIngredients.addAll(success.result());
+        } else {
+            JOptionPane.showMessageDialog(dialog.getMainPanel(), "Not able to load ingredients", "Warning", JOptionPane.WARNING_MESSAGE);
         }
-        IngredientModel ingredient = dialog.getSelectedAvailableIngredient();
+
+        availableItemsListModel.addAll(allIngredients);
+        dialog.setAvailableIngredients(availableItemsListModel);
+        dialog.setAvailableIngredientsSelectionListener(e -> {
+            if (e.getValueIsAdjusting()) {
+                return;
+            }
+            selectIngredient(dialog.getSelectedAvailableIngredient());
+        });
+    }
+    private void selectIngredient(IngredientModel ingredient) {
         if (ingredient != null) {
             availableItemsListModel.removeElement(ingredient);
-            selectedItems.add(ingredient);
+            selectedIngredients.add(ingredient);
 
             JPanel itemPanel = new JPanel(new MigLayout("insets 2"));
 
@@ -69,30 +97,52 @@ public class FilterDialogController extends EntityDialogController<RecipeFilterM
             selectedItemsPanel.add(itemPanel);
             selectedItemsPanel.revalidate();
             selectedItemsPanel.repaint();
-            removeButton.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    selectedItems.remove(ingredient);
-                    availableItemsListModel.addElement(ingredient);
-                    selectedItemsPanel.remove(itemPanel);
-                    selectedItemsPanel.revalidate();
-                    selectedItemsPanel.repaint();
-                }
+            removeButton.addActionListener(e1 -> {
+                selectedIngredients.remove(ingredient);
+                availableItemsListModel.addElement(ingredient);
+                selectedItemsPanel.remove(itemPanel);
+                selectedItemsPanel.revalidate();
+                selectedItemsPanel.repaint();
             });
         }
     }
 
     @Override
-    public RecipeFilterModel getEntity() {
+    protected RecipeFilterModel getEntity() {
         return filterModel;
     }
 
-    @Override
-    public boolean validate() {
-        return true;
+    public boolean setModel(RecipeFilterModel filterModel) {
+        RecipeFilterModel oldFilterModel = this.filterModel;
+        this.filterModel = filterModel;
+        if (validateAndSave()) {
+            setDialog();
+            return true;
+        }
+
+        this.filterModel = oldFilterModel;
+        return false;
     }
 
-    public void clearFilter(ActionEvent event) {
+    private void setDialog() {
+        clearFilter();
+        for (IngredientModel ingredient : filterModel.recipe_ingredients()) {
+            selectIngredient(ingredient);
+        }
+
+        categoryAdapter.setSelectedItem(filterModel.recipe_category());
+        dialog.setPortionsFrom(utils.optionalToString(filterModel.portionsFrom()));
+        dialog.setPortionsTo(utils.optionalToString(filterModel.portionsTo()));
+        dialog.setPreparationTimeFrom(utils.optionalToString(filterModel.preparationTimeFrom()));
+        dialog.setPreparationTimeTo(utils.optionalToString(filterModel.preparationTimeTo()));
+    }
+
+    @Override
+    public boolean validateAndSave() {
+        return false;
+    }
+
+    public void clearFilter() {
         dialog.setPortionsFrom("");
         dialog.setPortionsTo("");
         dialog.setPreparationTimeFrom("");
@@ -100,8 +150,8 @@ public class FilterDialogController extends EntityDialogController<RecipeFilterM
         categoryAdapter.setSelectedItem(null);
 
         dialog.clearSelectedIngredients();
-        availableItemsListModel.addAll(selectedItems);
-        selectedItems.clear();
+        availableItemsListModel.addAll(selectedIngredients);
+        selectedIngredients.clear();
         dialog.getSelectedItemsPanel().repaint();
     }
 }

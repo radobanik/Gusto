@@ -1,10 +1,13 @@
 package gusto.APP.model.tableModels;
 
 import gusto.APP.controller.CategoryDialogController;
-import gusto.APP.controller.EntityDialogController;
+import gusto.APP.controller.IngredientDialogController;
+import gusto.APP.controller.ModelDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.AppContext;
 import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
 
 import java.util.List;
 
@@ -51,13 +54,14 @@ public class CategoryTableModel extends MainTableModel {
     }
 
     @Override
-    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
-        var newId = modelGenerator.getCategories().size();
+    public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
         var instance = (CategoryModel) baseInstance;
-        if (instance == null) {
-            instance = new CategoryModel(newId, "", "#FFFFFF");
+        var controller = AppContext.getContext().getBean(CategoryDialogController.class);
+        if (instance != null) {
+            controller.setModel(instance.id());
         }
-        return new CategoryDialogController(instance);
+
+        return controller;
     }
 
     @Override

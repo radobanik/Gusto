@@ -7,6 +7,7 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 public class RecipeIngredientsTableModel extends AbstractTableModel implements TableModel {
@@ -94,11 +95,6 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
         }
     }
 
-    public void deleteRow(int rowIndex) {
-        recipeIngredients.remove(rowIndex);
-        fireTableRowsDeleted(rowIndex, rowIndex);
-    }
-
     public void addRow(RecipeIngredientModel ingredient) {
         int newRowIndex = recipeIngredients.size();
         recipeIngredients.add(ingredient);
@@ -108,6 +104,15 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
     public void updateRow(RecipeIngredientModel ingredient) {
         int rowIndex = recipeIngredients.indexOf(ingredient);
         fireTableRowsUpdated(rowIndex, rowIndex);
+    }
+
+    public void deleteRow(int rowIndex) {
+        recipeIngredients.remove(rowIndex);
+        fireTableRowsDeleted(rowIndex, rowIndex);
+    }
+
+    public List<RecipeIngredientModel> getList() {
+        return Collections.unmodifiableList(recipeIngredients);
     }
 
     public RecipeIngredientModel getEntity(int rowIndex) {

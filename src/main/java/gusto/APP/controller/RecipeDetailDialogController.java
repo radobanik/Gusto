@@ -1,19 +1,10 @@
 package gusto.APP.controller;
 
-import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.model.RecipeIngredientsTableModel;
-import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.RecipeDetailDialog;
-import gusto.APP.view.dialogs.RecipeDialog;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeDetailModel;
-import gusto.BL.models.UnitModel;
 
-import javax.swing.*;
-import java.awt.event.ActionEvent;
-
-public class RecipeDetailDialogController extends EntityDialogController<RecipeDetailModel, RecipeDetailDialog> {
+public class RecipeDetailDialogController extends ModelDialogController<RecipeDetailModel, RecipeDetailDialog> {
     private final RecipeDetailModel recipe;
     private final RecipeIngredientsTableModel ingredientsTableModel;
 
@@ -45,7 +36,7 @@ public class RecipeDetailDialogController extends EntityDialogController<RecipeD
     }
 
     @Override
-    public boolean validate() {
-        return true;
+    public boolean validateAndSave() {
+        return false;
     }
 }

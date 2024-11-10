@@ -5,8 +5,10 @@ import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.controller.FilterDialogController;
 import gusto.APP.controller.RecipeDetailDialogController;
+import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
 import gusto.APP.renderers.RecipeCategoryRenderer;
+import gusto.AppContext;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeFilterModel;
@@ -31,8 +33,8 @@ public class RecipePanel extends MainPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2 && table.getSelectionModel().getSelectedItemsCount() == 1) {
-                    var recipeDetail = new RecipeDetailDialogController(model.getRecipe(table.convertRowIndexToModel(table.getSelectedRow())));
-                    recipeDetail.showDialog(null, "Recipe detail");
+                    // var recipeDetail = new RecipeDetailDialogController(model.getRecipe(table.convertRowIndexToModel(table.getSelectedRow())));
+                    // recipeDetail.showDialog(null, "Recipe detail");
                 }
                 else {
                     RecipePanel.this.rowClicked(e, table);
@@ -89,7 +91,8 @@ public class RecipePanel extends MainPanel {
                 ingredientLM.addElement(ingredient);
             }
 
-            var dialogController = new FilterDialogController(fModel);
+            var dialogController = AppContext.getContext().getBean(FilterDialogController.class);
+            dialogController.setModel(fModel);
             dialogController.showDialog(frame, "Filter");
         });
         return filterButton;

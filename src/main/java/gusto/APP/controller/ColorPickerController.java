@@ -4,7 +4,7 @@ import gusto.APP.view.dialogs.ColorPickerDialog;
 
 import java.awt.*;
 
-public class ColorPickerController extends EntityDialogController<Color, ColorPickerDialog> {
+public class ColorPickerController extends ModelDialogController<Color, ColorPickerDialog> {
     private final Color color;
 
     public ColorPickerController(Color color) {
@@ -19,7 +19,7 @@ public class ColorPickerController extends EntityDialogController<Color, ColorPi
     }
 
     @Override
-    public boolean validate() {
+    public boolean validateAndSave() {
         return true;
     }
 }

@@ -1,9 +1,11 @@
 package gusto.APP.model.tableModels;
 
-import gusto.APP.controller.EntityDialogController;
+import gusto.APP.controller.ModelDialogController;
+import gusto.APP.controller.RecipeDetailDialogController;
 import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.AppContext;
 import gusto.BL.models.*;
 
 import javax.swing.*;
@@ -55,7 +57,7 @@ public class RecipeTableModel extends MainTableModel {
     }
 
     @Override
-    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
+    public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
 
         var lmcategory = new DefaultListModel<CategoryModel>();
         for (var category : modelGenerator.getCategories()) {
@@ -73,13 +75,12 @@ public class RecipeTableModel extends MainTableModel {
         }
 
         var instance = (RecipeDetailModel) baseInstance;
-        if (baseInstance == null) {
-            var newId = modelGenerator.getRecipes().size();
-            instance = new RecipeDetailModel(newId, "", "", new java.util.ArrayList<RecipeIngredientModel>(), new CategoryModel(lmcategory.size(), "", "#ffffffff"), 0, "", 2, 0, LocalDateTime.MIN);
+        var controller = AppContext.getContext().getBean(RecipeDialogController.class);
+        if (instance != null) {
+            controller.setModel(instance.id());
         }
 
-
-        return new RecipeDialogController(instance, lmcategory, lmIngredients, lmUnits);
+        return controller;
     }
 
     @Override

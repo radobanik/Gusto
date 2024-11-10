@@ -22,6 +22,7 @@ import java.awt.event.InputEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.Collection;
 
 public class RecipeDialog extends EntityDialog {
     private final JPanel panel = new JPanel();
@@ -95,7 +96,7 @@ public class RecipeDialog extends EntityDialog {
         ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer());
         ingredientsTable.setDefaultRenderer(Double.class, new BaseRenderer<>(Double.class));
         ingredientsTable.setDefaultRenderer(String.class, new BaseRenderer<>(String.class));
-        setInlineEditors();
+        ingredientsTable.setDefaultEditor(Double.class, new DefaultCellEditor(new JTextField()));
 
         panel.add(new JLabel("Instructions:"), "grow, wrap");
 
@@ -106,11 +107,8 @@ public class RecipeDialog extends EntityDialog {
         add(panel);
     }
 
-    private void setInlineEditors() {
-        ingredientsTable.setDefaultEditor(Double.class, new DefaultCellEditor(new JTextField()));
-        var unitsListModel = new DefaultListModel<UnitModel>();
-        unitsListModel.addAll(new ModelGenerator().getUnits());
-        var editorComboBox = new JComboBox<UnitModel>(new ComboBoxModelAdapter<>(unitsListModel));
+    public void setUnitInlineEditor(ListModel<UnitModel> unitListModel) {
+        var editorComboBox = new JComboBox<UnitModel>(new ComboBoxModelAdapter<>(unitListModel));
         editorComboBox.setRenderer(new UnitRenderer());
         ingredientsTable.setDefaultEditor(UnitModel.class, new DefaultCellEditor(editorComboBox));
     }

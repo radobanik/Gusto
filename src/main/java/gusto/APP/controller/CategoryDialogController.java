@@ -1,27 +1,48 @@
 package gusto.APP.controller;
 
+import com.github.sviperll.result4j.Result;
 import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.CategoryDialog;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
+import org.mapstruct.Context;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Controller;
 
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Optional;
 
-public class CategoryDialogController extends EntityDialogController<CategoryModel, CategoryDialog> {
-    private final CategoryModel category;
+@Controller
+public class CategoryDialogController extends DatabaseModelDialogController<CategoryModel, CategoryDialog> {
+    private CategoryModel categoryModel = null;
+    private final ICategoryFacade categoryFacade;
 
-    public CategoryDialogController(CategoryModel category) {
+    @Autowired
+    public CategoryDialogController(FacadeFactory factory) {
         super(new CategoryDialog());
-        this.category = category;
+        categoryFacade = factory.createFacade(ICategoryFacade.class);
+    }
+
+    public boolean setModel(int id) {
+        var result = categoryFacade.get(id);
+        if (!(result instanceof Result.Success<CategoryModel, String> success)) {
+            return false;
+        }
+
+        categoryModel = success.result();
         setViewValues();
         setColorPicker();
+        return true;
     }
 
     private void setViewValues() {
-        dialog.setName(category.name());
-        dialog.setColor(utils.hexToColorConvertor(category.color()));
+        dialog.setName(categoryModel.name());
+        dialog.setColor(utils.hexToColorConvertor(categoryModel.color()));
     }
 
     private void setColorPicker() {
@@ -47,12 +68,12 @@ public class CategoryDialogController extends EntityDialogController<CategoryMod
     }
 
     @Override
-    public CategoryModel getEntity() {
-        return category;
+    protected CategoryModel getEntity() {
+        return categoryModel;
     }
 
     @Override
-    public boolean validate() {
+    public boolean validateAndSave() {
         return !dialog.getName().isEmpty();
     }
 }
