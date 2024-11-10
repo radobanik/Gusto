@@ -53,23 +53,28 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     @Override
     public Result<UnitModel, String> get(int id) {
+        final String userErrorMessage = "Error getting Unit";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            Result<UnitEntity, String> unitEntityResult = unitRepository.getById(id);
-            if (unitEntityResult instanceof Result.Success<UnitEntity, String> success) {
-                return new Result.Success<>(unitMapper.toModel(success.result()));
-            } else if (unitEntityResult instanceof Result.Error<UnitEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", id, error.error())));
-                return new Result.Error<>(String.format("Error retrieving Unit with ID %d: %s", id, error.error()));
+            var unitEntityResult = unitRepository.getById(id);
+            if (!(unitEntityResult instanceof Result.Success<UnitEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", id, ((Result.Error<UnitEntity, String>) unitEntityResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", id)));
-            return new Result.Error<>(String.format("Unexpected result type for ID %d", id));
+            return new Result.Success<>(unitMapper.toModel(success.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error getting Unit with ID %d: %s", id, e.getMessage())));
-            return new Result.Error<>(String.format("Error getting Unit with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error getting Unit with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
