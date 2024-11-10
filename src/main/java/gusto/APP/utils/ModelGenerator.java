@@ -34,8 +34,8 @@ public class ModelGenerator {
 
         this.recipes = List.of(
                 new RecipeDetailModel(0, "Salad Caesar", "Some description", new ArrayList<RecipeIngredientModel>(), categories.get(0), 1, "Instructions - unclear", 1, 1, LocalDateTime.now()),
-                new RecipeDetailModel(1, "Bread with butter", "Long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long description",
-                        new ArrayList<RecipeIngredientModel>(), categories.get(2), 1, "Instructions - do you need them? They are boring so much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much much ",
+                new RecipeDetailModel(1, "Bread with butter", "Long ",
+                        new ArrayList<RecipeIngredientModel>(), categories.get(2), 1, "Instructions - do you need them?",
                         1, 1, LocalDateTime.now())
         );
 
