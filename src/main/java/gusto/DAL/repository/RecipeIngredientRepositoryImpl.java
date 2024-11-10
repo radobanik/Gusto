@@ -197,4 +197,42 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
             return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
+
+    @Override
+    public Result<List<RecipeIngredientEntity>, String> getByUnitId(int unitId) {
+        final String sql = "SELECT * FROM recipe_ingredients WHERE unit_id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, unitId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                List<RecipeIngredientEntity> ingredients = new ArrayList<>();
+
+                while (rs.next()) {
+                    RecipeIngredientEntity recipeIngredient = new RecipeIngredientEntity(
+                            rs.getInt("id"),
+                            null,
+                            rs.getInt("ingredient_id"),
+                            null,
+                            rs.getInt("recipe_id"),
+                            rs.getDouble("quantity"),
+                            null,
+                            rs.getInt("unit_id")
+                    );
+                    ingredients.add(recipeIngredient);
+                }
+
+                if (ingredients.isEmpty()) {
+                    return Result.error(ErrorMessageFormatter.formatError("No ingredients found for the specified unit ID."));
+                }
+
+                return Result.success(ingredients);
+            }
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+        }
+    }
+
 }
