@@ -6,10 +6,13 @@ import gusto.BL.mappers.UnitMapper;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.entities.UnitEntity;
+import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 import gusto.DAL.repository.interfaces.UnitRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -31,6 +34,11 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
         final var userErrorMessage = "Error deleting Unit";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var guardIfUnitUsedInRecipesResult = guardIfUnitUsedInRecipes(unitOfWork, id);
+            if (!(guardIfUnitUsedInRecipesResult instanceof Result.Success<Void, String>)) {
+                return guardIfUnitUsedInRecipesResult;
+            }
+
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             var unitDeleteResult = unitRepository.delete(id);
             if (!(unitDeleteResult instanceof Result.Success<Void, String>)) {
@@ -184,5 +192,28 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
                     userErrorMessage
             );
         }
+    }
+
+    private Result<Void, String> guardIfUnitUsedInRecipes(UnitOfWork unitOfWork, int unitId) {
+        var recipeRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
+        var recipeIngredientsResult = recipeRepository.getByUnitId(unitId);
+
+        if (!(recipeIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, String> successResult)) {
+            final var userErrorMessage = "Error getting Unit";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients for Unit with ID %d: %s",
+                            unitId, ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientsResult).error())),
+                    userErrorMessage);
+        }
+
+        if (!successResult.result().isEmpty()) {
+            final var userErrorMessageIngredientUsedInRecipes = "Error deleting Unit - it is assigned to recipes";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Cannot delete Unit with ID %d because it is used in existing recipes.",
+                            unitId)),
+                    userErrorMessageIngredientUsedInRecipes);
+        }
+
+        return Result.success(null);
     }
 }
