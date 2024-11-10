@@ -235,4 +235,22 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
         }
     }
 
+    @Override
+    public Result<Void, String> deleteByRecipeId(int recipeId) {
+        final String sql = "DELETE FROM recipe_ingredients WHERE recipe_id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, recipeId);
+
+            if (!WasOperationSuccessful(stmt.executeUpdate())) {
+                return Result.error(ErrorMessageFormatter.formatError("No recipe ingredient found with the given ID."));
+            }
+
+            return Result.success(null);
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+        }
+    }
 }
