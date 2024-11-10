@@ -40,4 +40,9 @@ public abstract class FacadeBase {
         }
         return new Result.Success<>(true);
     }
+
+    protected <T> Result<T, String> logAndReturnError(String logMessage, String userMessage) {
+        logger.logError(ErrorMessageFormatter.formatError(logMessage));
+        return new Result.Error<>(userMessage);
+    }
 }
