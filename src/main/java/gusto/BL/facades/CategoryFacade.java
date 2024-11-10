@@ -151,33 +151,41 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
             return new Result.Error<>(error.error());
         }
 
+        String userErrorMessage = String.format("Error updating Category: %s", model.name());
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
-            Result<CategoryEntity, String> categoryEntityResult = categoryRepository.getById(model.id());
+            var getByIdResult = categoryRepository.getById(model.id());
 
-            if (categoryEntityResult instanceof Result.Success<CategoryEntity, String>) {
-                Result<CategoryEntity, String> updateResult = categoryRepository.update(categoryMapper.toEntity(model));
-                if (updateResult instanceof Result.Success<CategoryEntity, String> updatedSuccess) {
-                    unitOfWork.commit();
-                    return new Result.Success<>(categoryMapper.toModel(updatedSuccess.result()));
-                } else if (updateResult instanceof Result.Error<CategoryEntity, String> updateError) {
-                    logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating category: %s", updateError.error())));
-                    return new Result.Error<>(List.of(String.format("Error updating category: %s", updateError.error())));
-                }
-                logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when updating category"));
-                return new Result.Error<>(List.of("Unexpected result type when updating category"));
-            } else if (categoryEntityResult instanceof Result.Error<CategoryEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", model.id(), error.error())));
-                return new Result.Error<>(List.of(String.format("Error retrieving Category with ID %d: %s", model.id(), error.error())));
+            if (!(getByIdResult instanceof Result.Success<CategoryEntity, String> getResult)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", model.id(), ((Result.Error<CategoryEntity, String>) getByIdResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", model.id())));
-            return new Result.Error<>(List.of(String.format("Unexpected result type for ID %d", model.id())));
+
+            var updateResult = categoryRepository.update(categoryMapper.toEntity(model));
+            if (!(updateResult instanceof Result.Success<CategoryEntity, String> updateResultInstance)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error updating category: %s", ((Result.Error<CategoryEntity, String>) updateResult).error())),
+                        userErrorMessage
+                );
+            }
+
+            unitOfWork.commit();
+            return new Result.Success<>(categoryMapper.toModel(updateResultInstance.result()));
+
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating category: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error updating category: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error updating category: %s", e.getMessage())),
+                    userErrorMessage
+
+            );
         }
     }
 }
