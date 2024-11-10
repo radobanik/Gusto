@@ -7,15 +7,21 @@ import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.RecipeListModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.DAL.entities.CategoryEntity;
 import gusto.DAL.entities.RecipeEntity;
+import gusto.DAL.entities.RecipeIngredientEntity;
+import gusto.DAL.repository.interfaces.CategoryRepository;
 import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 import gusto.DAL.repository.interfaces.RecipeRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class RecipeFacade extends FacadeBase implements IRecipeFacade {
@@ -74,7 +80,17 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                         userErrorMessage
                 );
             }
-            return new Result.Success<>(recipeMapper.toDetailModel(success.result()));
+
+            var filledRecipeEntityResult = fillRecipeEntityWithAllData(unitOfWork, success.result());
+
+            if (!(filledRecipeEntityResult instanceof Result.Success<RecipeEntity, String> filledRecipeEntity)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving filled Recipe with ID %d: %s", id, ((Result.Error<RecipeEntity, String>) filledRecipeEntityResult).error())),
+                        userErrorMessage
+                );
+            }
+
+            return new Result.Success<>(recipeMapper.toDetailModel(filledRecipeEntity.result()));
         } catch (UnitOfWorkException e) {
             return logAndReturnError(
                     ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
@@ -136,8 +152,17 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                         userErrorMessage
                 );
             }
+
+            var filledRecipeEntityResult = fillRecipeEntityWithAllData(unitOfWork, result.result());
+            if (!(filledRecipeEntityResult instanceof Result.Success<RecipeEntity, String> filledRecipeEntity)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving filled Recipe with ID %d: %s", result.result().id(), ((Result.Error<RecipeEntity, String>) filledRecipeEntityResult).error())),
+                        userErrorMessage
+                );
+            }
+
             unitOfWork.commit();
-            return new Result.Success<>(recipeMapper.toDetailModel(result.result()));
+            return new Result.Success<>(recipeMapper.toDetailModel(filledRecipeEntity.result()));
         } catch (UnitOfWorkException e) {
             return logAndReturnErrors(
                     ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
@@ -180,8 +205,17 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                 );
             }
 
+            var filledRecipeEntityResult = fillRecipeEntityWithAllData(unitOfWork, updateResultInstance.result());
+
+            if (!(filledRecipeEntityResult instanceof Result.Success<RecipeEntity, String> filledRecipeEntity)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving filled Recipe with ID %d: %s", updateResultInstance.result().id(), ((Result.Error<RecipeEntity, String>) filledRecipeEntityResult).error())),
+                        userErrorMessage
+                );
+            }
+
             unitOfWork.commit();
-            return new Result.Success<>(recipeMapper.toDetailModel(updateResultInstance.result()));
+            return new Result.Success<>(recipeMapper.toDetailModel(filledRecipeEntity.result()));
 
         } catch (UnitOfWorkException e) {
             return logAndReturnErrors(
@@ -194,5 +228,51 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                     userErrorMessage
             );
         }
+    }
+
+    private Result<RecipeEntity, String> fillRecipeEntityWithAllData(UnitOfWork unitOfWork, RecipeEntity recipeEntity) {
+        return new Result.Success<>(new RecipeEntity(recipeEntity.id(),
+                recipeEntity.name(),
+                recipeEntity.description(),
+                (getRecipeIngredientsOfRecipe(unitOfWork, recipeEntity.id()) instanceof Result.Success<List<RecipeIngredientEntity>, String> recipeIngredientResult)
+                        ? recipeIngredientResult.result()
+                        : new ArrayList<>(),
+                (getCategoryOfRecipe(unitOfWork, recipeEntity.categoryId()) instanceof Result.Success<CategoryEntity, String> categorySuccessResult)
+                        ? categorySuccessResult.result()
+                        : null,
+                recipeEntity.categoryId(),
+                recipeEntity.instructions(),
+                recipeEntity.portions(),
+                recipeEntity.preparationTime(),
+                recipeEntity.lastChange())
+        );
+    }
+
+    private Result<CategoryEntity, String> getCategoryOfRecipe(UnitOfWork unitOfWork, int categoryEntityId) {
+        final var userErrorMessage = "Error getting Recipe";
+        var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
+        var recipeCategoryResult = categoryRepository.getById(categoryEntityId);
+        if (!(recipeCategoryResult instanceof Result.Success<CategoryEntity, String> categorySuccessResult)) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving Category of Recipe with ID %d: %s", categoryEntityId, ((Result.Error<CategoryEntity, String>) recipeCategoryResult).error())),
+                    userErrorMessage
+            );
+        }
+        return categorySuccessResult;
+    }
+
+    private Result<List<RecipeIngredientEntity>, String> getRecipeIngredientsOfRecipe(UnitOfWork unitOfWork, int recipeEntityId) {
+        final var userErrorMessage = "Error getting Recipe";
+
+        var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
+        var recipeIngredientResult = recipeIngredientRepository.getByRecipeId(recipeEntityId);
+
+        if (!(recipeIngredientResult instanceof Result.Success<List<RecipeIngredientEntity>, String> recipeIngredientSuccessResult)) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients of Recipe with ID %d: %s", recipeEntityId, ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientResult).error())),
+                    userErrorMessage
+            );
+        }
+        return recipeIngredientSuccessResult;
     }
 }
