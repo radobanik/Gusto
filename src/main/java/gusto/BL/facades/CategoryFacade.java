@@ -55,23 +55,28 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     @Override
     public Result<CategoryModel, String> get(int id) {
+        final String userErrorMessage = "Error getting Category";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             Result<CategoryEntity, String> categoryEntityResult = categoryRepository.getById(id);
-            if (categoryEntityResult instanceof Result.Success<CategoryEntity, String> success) {
-                return new Result.Success<>(categoryMapper.toModel(success.result()));
-            } else if (categoryEntityResult instanceof Result.Error<CategoryEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", id, error.error())));
-                return new Result.Error<>(String.format("Error retrieving Category with ID %d: %s", id, error.error()));
+            if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", id, ((Result.Error<CategoryEntity, String>) categoryEntityResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", id)));
-            return new Result.Error<>(String.format("Unexpected result type for ID %d", id));
+            return new Result.Success<>(categoryMapper.toModel(success.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error getting Category with ID %d: %s", id, e.getMessage())));
-            return new Result.Error<>(String.format("Error getting Category with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error getting Category with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
