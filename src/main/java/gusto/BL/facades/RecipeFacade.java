@@ -8,6 +8,7 @@ import gusto.BL.models.RecipeListModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
 import gusto.DAL.entities.RecipeEntity;
+import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 import gusto.DAL.repository.interfaces.RecipeRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
@@ -32,6 +33,14 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
         final var userErrorMessage = "Error deleting Recipe";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
+            var recipeIngredientDeleteResult = recipeIngredientRepository.deleteByRecipeId(id);
+            if (!(recipeIngredientDeleteResult instanceof Result.Success<Void, String>)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error deleting RecipeIngredients by Recipe ID %d: %s", id, ((Result.Error<Void, String>) recipeIngredientDeleteResult).error())),
+                        userErrorMessage);
+            }
+
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
             var recipeDeleteResult = recipeRepository.delete(id);
             if (!(recipeDeleteResult instanceof Result.Success<Void, String>)) {
