@@ -29,17 +29,26 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
 
     @Override
     public Result<Void, String> delete(int id) {
+        final var userErrorMessage = "Error deleting Recipe";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
-            recipeRepository.delete(id);
+            var recipeDeleteResult = recipeRepository.delete(id);
+            if (!(recipeDeleteResult instanceof Result.Success<Void, String>)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error deleting Recipe with ID %d: %s", id, ((Result.Error<Void, String>) recipeDeleteResult).error())),
+                        userErrorMessage);
+            }
             unitOfWork.commit();
             return new Result.Success<>(null);
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage);
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error deleting Recipe with ID %d: %s", id, e.getMessage())));
-            return new Result.Error<>(String.format("Error deleting Recipe with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error deleting Recipe with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage);
         }
     }
 
