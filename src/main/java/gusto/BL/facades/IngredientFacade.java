@@ -7,9 +7,12 @@ import gusto.BL.models.IngredientModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
 import gusto.DAL.entities.IngredientEntity;
+import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.repository.interfaces.IngredientRepository;
+import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -30,6 +33,11 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
     public Result<Void, String> delete(int id) {
         final var userErrorMessage = "Error deleting Ingredient";
         try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var guardIfIngredientUsedInRecipesResult = guardIfIngredientUsedInRecipes(unitOfWork, id);
+            if(!(guardIfIngredientUsedInRecipesResult instanceof Result.Success<Void, String>)){
+                return guardIfIngredientUsedInRecipesResult;
+            }
+
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var ingredientDeleteResult = ingredientRepository.delete(id);
             if (!(ingredientDeleteResult instanceof Result.Success<Void, String>)) {
@@ -184,5 +192,28 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
                     userErrorMessage
             );
         }
+    }
+
+    private Result<Void, String> guardIfIngredientUsedInRecipes(UnitOfWork unitOfWork, int ingredientId) {
+        var recipeRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
+        var recipeIngredientsResult = recipeRepository.getByIngredientId(ingredientId);
+
+        if (!(recipeIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, String> successResult)) {
+            final var userErrorMessage = "Error getting Ingredient";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients for Ingredient with ID %d: %s",
+                            ingredientId, ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientsResult).error())),
+                    userErrorMessage);
+        }
+
+        if (!successResult.result().isEmpty()) {
+            final var userErrorMessageIngredientUsedInRecipes = "Error deleting Ingredient - it is assigned to recipes";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Cannot delete Ingredient with ID %d because it is used in existing recipes.",
+                            ingredientId)),
+                    userErrorMessageIngredientUsedInRecipes);
+        }
+
+        return Result.success(null);
     }
 }
