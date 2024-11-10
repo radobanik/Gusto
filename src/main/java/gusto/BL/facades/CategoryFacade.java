@@ -115,26 +115,31 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
             return new Result.Error<>(error.error());
         }
 
+        String userErrorMessage = String.format("Error saving Category: %s", model.name());
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             CategoryEntity categoryEntity = categoryMapper.toEntity(model);
             var saveResult = categoryRepository.add(categoryEntity);
 
-            if (saveResult instanceof Result.Success<CategoryEntity, String> success) {
-                unitOfWork.commit();
-                return new Result.Success<>(categoryMapper.toModel(success.result()));
-            } else if (saveResult instanceof Result.Error<CategoryEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving category: %s", error.error())));
-                return new Result.Error<>(List.of(String.format("Error saving category: %s", error.error())));
+            if (!(saveResult instanceof Result.Success<CategoryEntity, String> result)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error saving category: %s", ((Result.Error<CategoryEntity, String>) saveResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when saving category"));
-            return new Result.Error<>(List.of("Unexpected result type when saving category"));
+            unitOfWork.commit();
+            return new Result.Success<>(categoryMapper.toModel(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving category: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error saving category: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error saving category: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
