@@ -53,23 +53,28 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
 
     @Override
     public Result<RecipeIngredientModel, String> get(int id) {
+        final String userErrorMessage = "Error getting ingredient of recipe";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
-            Result<RecipeIngredientEntity, String> recipeIngredientEntityResult = recipeIngredientRepository.getById(id);
-            if (recipeIngredientEntityResult instanceof Result.Success<RecipeIngredientEntity, String> success) {
-                return new Result.Success<>(recipeIngredientMapper.toModel(success.result()));
-            } else if (recipeIngredientEntityResult instanceof Result.Error<RecipeIngredientEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredient with ID %d: %s", id, error.error())));
-                return new Result.Error<>(String.format("Error retrieving RecipeIngredient with ID %d: %s", id, error.error()));
+            var recipeIngredientResult = recipeIngredientRepository.getById(id);
+            if (!(recipeIngredientResult instanceof Result.Success<RecipeIngredientEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredient with ID %d: %s", id, ((Result.Error<RecipeIngredientEntity, String>) recipeIngredientResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", id)));
-            return new Result.Error<>(String.format("Unexpected result type for ID %d", id));
+            return new Result.Success<>(recipeIngredientMapper.toModel(success.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error getting RecipeIngredient with ID %d: %s", id, e.getMessage())));
-            return new Result.Error<>(String.format("Error getting RecipeIngredient with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error getting RecipeIngredient with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
