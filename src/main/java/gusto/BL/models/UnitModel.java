@@ -17,8 +17,10 @@ public record UnitModel(int id,
                         BaseUnit baseUnit,
 
                         @DecimalMin(value = "0.0", inclusive = false, message = "Quantitive base unit must be greater than 0")
-                        double quantityBaseUnit) implements IModel {
-    public UnitModel(String name, BaseUnit baseUnit, double quantityBaseUnit) {
-        this(IModel.CREATIONAL_ID, name, baseUnit, quantityBaseUnit);
+                        double quantityBaseUnit,
+
+                        boolean isBaseUnit) implements IModel {
+    public UnitModel(String name, BaseUnit baseUnit, double quantityBaseUnit, boolean isBaseUnit) {
+        this(IModel.CREATIONAL_ID, name, baseUnit, quantityBaseUnit, isBaseUnit);
     }
 }
