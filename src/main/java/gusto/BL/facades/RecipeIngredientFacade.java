@@ -142,38 +142,47 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
 
     @Override
     public Result<RecipeIngredientModel, List<String>> update(RecipeIngredientModel model) {
+        final String userErrorMessage = "Error updating ingredient of recipe";
+
         Result<Boolean, List<String>> validationResult = validate(model);
+
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
         }
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
-            Result<RecipeIngredientEntity, String> recipeIngredientEntityResult = recipeIngredientRepository.getById(model.id());
+            var getByIdResult = recipeIngredientRepository.getById(model.id());
 
-            if (recipeIngredientEntityResult instanceof Result.Success<RecipeIngredientEntity, String>) {
-                Result<RecipeIngredientEntity, String> updateResult = recipeIngredientRepository.update(recipeIngredientMapper.toEntity(model));
-                if (updateResult instanceof Result.Success<RecipeIngredientEntity, String> updatedSuccess) {
-                    unitOfWork.commit();
-                    return new Result.Success<>(recipeIngredientMapper.toModel(updatedSuccess.result()));
-                } else if (updateResult instanceof Result.Error<RecipeIngredientEntity, String> updateError) {
-                    logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating RecipeIngredient: %s", updateError.error())));
-                    return new Result.Error<>(List.of(String.format("Error updating RecipeIngredient: %s", updateError.error())));
-                }
-                logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when updating RecipeIngredient"));
-                return new Result.Error<>(List.of("Unexpected result type when updating RecipeIngredient"));
-            } else if (recipeIngredientEntityResult instanceof Result.Error<RecipeIngredientEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredient with ID %d: %s", model.id(), error.error())));
-                return new Result.Error<>(List.of(String.format("Error retrieving RecipeIngredient with ID %d: %s", model.id(), error.error())));
+            if (!(getByIdResult instanceof Result.Success<RecipeIngredientEntity, String>)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredient with ID %d: %s", model.id(), ((Result.Error<RecipeIngredientEntity, String>) getByIdResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", model.id())));
-            return new Result.Error<>(List.of(String.format("Unexpected result type for ID %d", model.id())));
+
+            var updateResult = recipeIngredientRepository.update(recipeIngredientMapper.toEntity(model));
+            if (!(updateResult instanceof Result.Success<RecipeIngredientEntity, String> updateResultInstance)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error updating RecipeIngredient: %s", ((Result.Error<RecipeIngredientEntity, String>) updateResult).error())),
+                        userErrorMessage
+                );
+            }
+
+            unitOfWork.commit();
+            return new Result.Success<>(recipeIngredientMapper.toModel(updateResultInstance.result()));
+
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating RecipeIngredient: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error updating RecipeIngredient: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error updating RecipeIngredient: %s", e.getMessage())),
+                    userErrorMessage
+
+            );
         }
     }
 }
