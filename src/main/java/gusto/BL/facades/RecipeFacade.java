@@ -108,32 +108,37 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
 
     @Override
     public Result<RecipeDetailModel, List<String>> save(RecipeDetailModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
         }
 
+        var userErrorMessage = String.format("Error saving Recipe: %s", model.name());
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
-            RecipeEntity recipeEntity = recipeMapper.toEntity(model);
+            var recipeEntity = recipeMapper.toEntity(model);
             var saveResult = recipeRepository.add(recipeEntity);
 
-            if (saveResult instanceof Result.Success<RecipeEntity, String> success) {
-                unitOfWork.commit();
-                return new Result.Success<>(recipeMapper.toDetailModel(success.result()));
-            } else if (saveResult instanceof Result.Error<RecipeEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving recipe: %s", error.error())));
-                return new Result.Error<>(List.of(String.format("Error saving recipe: %s", error.error())));
+            if (!(saveResult instanceof Result.Success<RecipeEntity, String> result)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error saving Recipe: %s", ((Result.Error<RecipeEntity, String>) saveResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when saving recipe"));
-            return new Result.Error<>(List.of("Unexpected result type when saving recipe"));
+            unitOfWork.commit();
+            return new Result.Success<>(recipeMapper.toDetailModel(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving recipe: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error saving recipe: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error saving Recipe: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
