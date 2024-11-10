@@ -30,17 +30,26 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     @Override
     public Result<Void, String> delete(int id) {
+        final String userErrorMessage = "Error deleting Category";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
-            categoryRepository.delete(id);
+            var categoryDeleteResult = categoryRepository.delete(id);
+            if (!(categoryDeleteResult instanceof Result.Success<Void, String>)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error deleting Category with ID %d: %s", id, ((Result.Error<Void, String>) categoryDeleteResult).error())),
+                        userErrorMessage);
+            }
             unitOfWork.commit();
-            return new Result.Success<>(null); // Indicate success with no additional value
+            return new Result.Success<>(null);
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage);
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error deleting Category with ID %d: %s", id, e.getMessage())));
-            return new Result.Error<>(String.format("Error deleting Category with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error deleting Category with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage);
         }
     }
 
