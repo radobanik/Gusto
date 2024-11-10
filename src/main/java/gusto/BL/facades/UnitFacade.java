@@ -80,24 +80,28 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     @Override
     public Result<List<UnitModel>, String> getAll() {
+        final String userErrorMessage = "Error getting Units";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             Result<List<UnitEntity>, String> unitEntityResult = unitRepository.getAll();
-
-            if (unitEntityResult instanceof Result.Success<List<UnitEntity>, String> success) {
-                return new Result.Success<>(unitMapper.toModelList(success.result()));
-            } else if (unitEntityResult instanceof Result.Error<List<UnitEntity>, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", error.error())));
-                return new Result.Error<>(String.format("Error retrieving Unit list: %s", error.error()));
+            if (!(unitEntityResult instanceof Result.Success<List<UnitEntity>, String> result)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", ((Result.Error<List<UnitEntity>, String>) unitEntityResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type"));
-            return new Result.Error<>("Unexpected result type");
+            return new Result.Success<>(unitMapper.toModelList(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error retrieving Unit list: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
