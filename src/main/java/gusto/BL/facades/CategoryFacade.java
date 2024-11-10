@@ -155,7 +155,7 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             var getByIdResult = categoryRepository.getById(model.id());
 
-            if (!(getByIdResult instanceof Result.Success<CategoryEntity, String> getResult)) {
+            if (!(getByIdResult instanceof Result.Success<CategoryEntity, String>)) {
                 return logAndReturnErrors(
                         ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", model.id(), ((Result.Error<CategoryEntity, String>) getByIdResult).error())),
                         userErrorMessage

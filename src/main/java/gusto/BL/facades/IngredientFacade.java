@@ -155,7 +155,7 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var getByIdResult = ingredientRepository.getById(model.id());
 
-            if (!(getByIdResult instanceof Result.Success<IngredientEntity, String> getResult)) {
+            if (!(getByIdResult instanceof Result.Success<IngredientEntity, String>)) {
                 return logAndReturnErrors(
                         ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient with ID %d: %s", model.id(), ((Result.Error<IngredientEntity, String>) getByIdResult).error())),
                         userErrorMessage

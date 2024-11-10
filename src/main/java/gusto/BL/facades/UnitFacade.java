@@ -155,7 +155,7 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             var getByIdResult = unitRepository.getById(model.id());
 
-            if (!(getByIdResult instanceof Result.Success<UnitEntity, String> getResult)) {
+            if (!(getByIdResult instanceof Result.Success<UnitEntity, String>)) {
                 return logAndReturnErrors(
                         ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", model.id(), ((Result.Error<UnitEntity, String>) getByIdResult).error())),
                         userErrorMessage
