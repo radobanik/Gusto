@@ -19,13 +19,11 @@ import java.util.List;
 public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredientFacade {
 
     private final RecipeIngredientMapper recipeIngredientMapper;
-    private final UnitOfWorkFactory unitOfWorkFactory;
 
     @Autowired
     public RecipeIngredientFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
-        super(logger);
+        super(unitOfWorkFactory, logger);
         recipeIngredientMapper = RecipeIngredientMapper.INSTANCE;
-        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     @Override

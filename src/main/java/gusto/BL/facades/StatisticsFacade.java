@@ -26,14 +26,12 @@ public class StatisticsFacade extends FacadeBase implements IStatisticsFacade {
 
     private final RecipeMapper recipeMapper;
     private final CategoryMapper categoryMapper;
-    private final UnitOfWorkFactory unitOfWorkFactory;
 
     @Autowired
     public StatisticsFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
-        super(logger);
+        super(unitOfWorkFactory, logger);
         this.recipeMapper = RecipeMapper.INSTANCE;
         this.categoryMapper = CategoryMapper.INSTANCE;
-        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     public List<StatisticsListModel> getRecipeCountByCategory() {

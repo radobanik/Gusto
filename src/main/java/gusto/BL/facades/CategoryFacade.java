@@ -19,13 +19,11 @@ import java.util.List;
 public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     private final CategoryMapper categoryMapper;
-    private final UnitOfWorkFactory unitOfWorkFactory;
 
     @Autowired
     public CategoryFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
-        super(logger);
+        super(unitOfWorkFactory, logger);
         categoryMapper = CategoryMapper.INSTANCE;
-        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     @Override

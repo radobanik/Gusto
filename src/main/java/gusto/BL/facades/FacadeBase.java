@@ -3,6 +3,7 @@ package gusto.BL.facades;
 import com.github.sviperll.result4j.Result;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -16,11 +17,14 @@ import java.util.Set;
 @Component
 public abstract class FacadeBase {
 
+    protected final UnitOfWorkFactory unitOfWorkFactory;
+
     protected final Logger logger;
 
     protected final Validator validator;
 
-    FacadeBase(Logger logger) {
+    FacadeBase(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
+        this.unitOfWorkFactory = unitOfWorkFactory;
         this.logger = logger;
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
             this.validator = factory.getValidator();

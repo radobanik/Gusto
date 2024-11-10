@@ -19,13 +19,11 @@ import java.util.List;
 public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     private final UnitMapper unitMapper;
-    private final UnitOfWorkFactory unitOfWorkFactory;
 
     @Autowired
     public UnitFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
-        super(logger);
+        super(unitOfWorkFactory, logger);
         unitMapper = UnitMapper.INSTANCE;
-        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     @Override
