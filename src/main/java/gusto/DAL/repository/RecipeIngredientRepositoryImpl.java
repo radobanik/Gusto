@@ -132,4 +132,69 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
             return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
+
+    @Override
+    public Result<List<RecipeIngredientEntity>, String> getByIngredientId(int ingredientId) {
+        final String sql = "SELECT * FROM recipe_ingredients WHERE ingredient_id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, ingredientId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                List<RecipeIngredientEntity> ingredients = new ArrayList<>();
+
+                while (rs.next()) {
+                    RecipeIngredientEntity recipeIngredient = new RecipeIngredientEntity(
+                            rs.getInt("id"),
+                            null,
+                            rs.getInt("ingredient_id"),
+                            null,
+                            rs.getInt("recipe_id"),
+                            rs.getDouble("quantity"),
+                            null,
+                            rs.getInt("unit_id")
+                    );
+                    ingredients.add(recipeIngredient);
+                }
+
+                return Result.success(ingredients);
+            }
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+        }
+    }
+
+    @Override
+    public Result<List<RecipeIngredientEntity>, String> getByRecipeId(int recipeId) {
+        final String sql = "SELECT * FROM recipe_ingredients WHERE recipe_id = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, recipeId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                List<RecipeIngredientEntity> ingredients = new ArrayList<>();
+
+                while (rs.next()) {
+                    RecipeIngredientEntity recipeIngredient = new RecipeIngredientEntity(
+                            rs.getInt("id"),
+                            null,
+                            rs.getInt("ingredient_id"),
+                            null,
+                            rs.getInt("recipe_id"),
+                            rs.getDouble("quantity"),
+                            null,
+                            rs.getInt("unit_id")
+                    );
+                    ingredients.add(recipeIngredient);
+                }
+                return Result.success(ingredients);
+            }
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+        }
+    }
 }
