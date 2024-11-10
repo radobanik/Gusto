@@ -28,7 +28,7 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
 
     @Override
     public Result<Void, String> delete(int id) {
-        final String userErrorMessage = "Error deleting Ingredient";
+        final var userErrorMessage = "Error deleting Ingredient";
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var ingredientDeleteResult = ingredientRepository.delete(id);
@@ -52,7 +52,7 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
 
     @Override
     public Result<IngredientModel, String> get(int id) {
-        final String userErrorMessage = "Error getting Ingredient";
+        final var userErrorMessage = "Error getting Ingredient";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
@@ -80,7 +80,7 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
 
     @Override
     public Result<List<IngredientModel>, String> getAll() {
-        final String userErrorMessage = "Error getting Ingredients";
+        final var userErrorMessage = "Error getting Ingredients";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
@@ -107,13 +107,13 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
 
     @Override
     public Result<IngredientModel, List<String>> save(IngredientModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
         }
 
-        String userErrorMessage = String.format("Error saving Ingredient: %s", model.name());
+        var userErrorMessage = String.format("Error saving Ingredient: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
@@ -143,13 +143,13 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
 
     @Override
     public Result<IngredientModel, List<String>> update(IngredientModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
         }
 
-        String userErrorMessage = String.format("Error updating Ingredient: %s", model.name());
+        var userErrorMessage = String.format("Error updating Ingredient: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
@@ -182,7 +182,6 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
             return logAndReturnErrors(
                     ErrorMessageFormatter.formatError(String.format("Error updating Ingredient: %s", e.getMessage())),
                     userErrorMessage
-
             );
         }
     }

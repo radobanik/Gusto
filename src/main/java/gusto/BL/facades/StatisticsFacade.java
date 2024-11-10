@@ -4,7 +4,10 @@ import com.github.sviperll.result4j.Result;
 import gusto.BL.facades.interfaces.IStatisticsFacade;
 import gusto.BL.mappers.CategoryMapper;
 import gusto.BL.mappers.RecipeMapper;
-import gusto.BL.models.*;
+import gusto.BL.models.CategoryCountModel;
+import gusto.BL.models.RecipeListModel;
+import gusto.BL.models.StatisticsDetailModel;
+import gusto.BL.models.StatisticsListModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
 import gusto.DAL.entities.CategoryEntity;
@@ -39,29 +42,29 @@ public class StatisticsFacade extends FacadeBase implements IStatisticsFacade {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
 
-            Result<List<RecipeEntity>, String> recipeEntityResult = recipeRepository.getAll();
+            var recipeEntityResult = recipeRepository.getAll();
             if (!(recipeEntityResult instanceof Result.Success<List<RecipeEntity>, String> success)) {
                 logger.logError(ErrorMessageFormatter.formatError("Error fetching recipes"));
                 return new ArrayList<>();
             }
 
-            List<RecipeListModel> recipes = recipeMapper.toListModelList(success.result());
-            List<CategoryCountModel> categoryCounts = countRecipesPerCategory(recipes);
-            int totalRecipes = recipes.size();
+            var recipes = recipeMapper.toListModelList(success.result());
+            var categoryCounts = countRecipesPerCategory(recipes);
+            var totalRecipes = recipes.size();
             List<StatisticsListModel> categoryStats = new ArrayList<>();
 
-            for (CategoryCountModel categoryCount : categoryCounts) {
-                int categoryId = categoryCount.categoryId();
-                Result<CategoryEntity, String> categoryEntityResult = categoryRepository.getById(categoryId);
+            for (var categoryCount : categoryCounts) {
+                var categoryId = categoryCount.categoryId();
+                var categoryEntityResult = categoryRepository.getById(categoryId);
 
                 if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, String> catSuccess)) {
                     logger.logError(ErrorMessageFormatter.formatError("Error fetching category with ID " + categoryId));
                     continue;
                 }
 
-                CategoryModel category = categoryMapper.toModel(catSuccess.result());
-                int count = categoryCount.count();
-                double percentage = totalRecipes > 0 ? ((double) count / totalRecipes) * 100 : 0.0;
+                var category = categoryMapper.toModel(catSuccess.result());
+                var count = categoryCount.count();
+                var percentage = totalRecipes > 0 ? ((double) count / totalRecipes) * 100 : 0.0;
                 categoryStats.add(new StatisticsListModel(category.name(), category.color(), count, percentage));
             }
 
@@ -78,8 +81,8 @@ public class StatisticsFacade extends FacadeBase implements IStatisticsFacade {
     private List<CategoryCountModel> countRecipesPerCategory(List<RecipeListModel> recipes) {
         Map<Integer, CategoryCountModel> categoryCountMap = new HashMap<>();
 
-        for (RecipeListModel recipe : recipes) {
-            int categoryId = recipe.category().id();
+        for (var recipe : recipes) {
+            var categoryId = recipe.category().id();
             categoryCountMap.merge(categoryId, new CategoryCountModel(categoryId), (existing, newCount) -> existing.incremented());
         }
 
@@ -87,7 +90,7 @@ public class StatisticsFacade extends FacadeBase implements IStatisticsFacade {
     }
 
     public StatisticsDetailModel getStatisticsDetail() {
-        List<StatisticsListModel> categoryStats = getRecipeCountByCategory();
+        var categoryStats = getRecipeCountByCategory();
         return new StatisticsDetailModel(categoryStats);
     }
 }

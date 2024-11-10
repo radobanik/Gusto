@@ -28,7 +28,7 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     @Override
     public Result<Void, String> delete(int id) {
-        final String userErrorMessage = "Error deleting Unit";
+        final var userErrorMessage = "Error deleting Unit";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
@@ -53,7 +53,7 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     @Override
     public Result<UnitModel, String> get(int id) {
-        final String userErrorMessage = "Error getting Unit";
+        final var userErrorMessage = "Error getting Unit";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
@@ -80,11 +80,11 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     @Override
     public Result<List<UnitModel>, String> getAll() {
-        final String userErrorMessage = "Error getting Units";
+        final var userErrorMessage = "Error getting Units";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            Result<List<UnitEntity>, String> unitEntityResult = unitRepository.getAll();
+            var unitEntityResult = unitRepository.getAll();
             if (!(unitEntityResult instanceof Result.Success<List<UnitEntity>, String> result)) {
                 return logAndReturnError(
                         ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", ((Result.Error<List<UnitEntity>, String>) unitEntityResult).error())),
@@ -107,13 +107,13 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     @Override
     public Result<UnitModel, List<String>> save(UnitModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
         }
 
-        String userErrorMessage = String.format("Error saving Unit: %s", model.name());
+        var userErrorMessage = String.format("Error saving Unit: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
@@ -182,7 +182,6 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
             return logAndReturnErrors(
                     ErrorMessageFormatter.formatError(String.format("Error updating Unit: %s", e.getMessage())),
                     userErrorMessage
-
             );
         }
     }

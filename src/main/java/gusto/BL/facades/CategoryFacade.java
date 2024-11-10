@@ -28,7 +28,7 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     @Override
     public Result<Void, String> delete(int id) {
-        final String userErrorMessage = "Error deleting Category";
+        final var userErrorMessage = "Error deleting Category";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
@@ -53,11 +53,11 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     @Override
     public Result<CategoryModel, String> get(int id) {
-        final String userErrorMessage = "Error getting Category";
+        final var userErrorMessage = "Error getting Category";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
-            Result<CategoryEntity, String> categoryEntityResult = categoryRepository.getById(id);
+            var categoryEntityResult = categoryRepository.getById(id);
             if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, String> success)) {
                 return logAndReturnError(
                         ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", id, ((Result.Error<CategoryEntity, String>) categoryEntityResult).error())),
@@ -80,11 +80,11 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     @Override
     public Result<List<CategoryModel>, String> getAll() {
-        final String userErrorMessage = "Error getting Categories";
+        final var userErrorMessage = "Error getting Categories";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
-            Result<List<CategoryEntity>, String> categoryEntityResult = categoryRepository.getAll();
+            var categoryEntityResult = categoryRepository.getAll();
             if (!(categoryEntityResult instanceof Result.Success<List<CategoryEntity>, String> result)) {
                 return logAndReturnError(
                         ErrorMessageFormatter.formatError(String.format("Error retrieving Category list: %s", ((Result.Error<List<CategoryEntity>, String>) categoryEntityResult).error())),
@@ -107,17 +107,17 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     @Override
     public Result<CategoryModel, List<String>> save(CategoryModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
         }
 
-        String userErrorMessage = String.format("Error saving Category: %s", model.name());
+        var userErrorMessage = String.format("Error saving Category: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
-            CategoryEntity categoryEntity = categoryMapper.toEntity(model);
+            var categoryEntity = categoryMapper.toEntity(model);
             var saveResult = categoryRepository.add(categoryEntity);
 
             if (!(saveResult instanceof Result.Success<CategoryEntity, String> result)) {
@@ -143,13 +143,13 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     @Override
     public Result<CategoryModel, List<String>> update(CategoryModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
         }
 
-        String userErrorMessage = String.format("Error updating Category: %s", model.name());
+        var userErrorMessage = String.format("Error updating Category: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
@@ -182,7 +182,6 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
             return logAndReturnErrors(
                     ErrorMessageFormatter.formatError(String.format("Error updating category: %s", e.getMessage())),
                     userErrorMessage
-
             );
         }
     }

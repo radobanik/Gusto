@@ -4,15 +4,12 @@ import com.github.sviperll.result4j.Result;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
-import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 @Component
 public abstract class FacadeBase {
@@ -26,17 +23,17 @@ public abstract class FacadeBase {
     FacadeBase(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
         this.unitOfWorkFactory = unitOfWorkFactory;
         this.logger = logger;
-        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
             this.validator = factory.getValidator();
         }
     }
 
     protected <T> Result<Boolean, List<String>> validate(T model) {
-        Set<ConstraintViolation<T>> violations = validator.validate(model);
+        var violations = validator.validate(model);
         if (!violations.isEmpty()) {
             List<String> errorMessages = new ArrayList<>();
-            for (ConstraintViolation<T> violation : violations) {
-                String errorMessage = violation.getMessage();
+            for (var violation : violations) {
+                var errorMessage = violation.getMessage();
                 errorMessages.add(errorMessage);
                 logger.logError(ErrorMessageFormatter.formatError(errorMessage));
             }

@@ -28,7 +28,7 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
 
     @Override
     public Result<Void, String> delete(int id) {
-        final String userErrorMessage = "Error deleting ingredient from recipe";
+        final var userErrorMessage = "Error deleting ingredient from recipe";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
@@ -53,7 +53,7 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
 
     @Override
     public Result<RecipeIngredientModel, String> get(int id) {
-        final String userErrorMessage = "Error getting ingredient of recipe";
+        final var userErrorMessage = "Error getting ingredient of recipe";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
@@ -80,7 +80,7 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
 
     @Override
     public Result<List<RecipeIngredientModel>, String> getAll() {
-        final String userErrorMessage = "Error getting ingredients of recipes";
+        final var userErrorMessage = "Error getting ingredients of recipes";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
@@ -107,9 +107,9 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
 
     @Override
     public Result<RecipeIngredientModel, List<String>> save(RecipeIngredientModel model) {
-        final String userErrorMessage = "Error adding ingredient of recipe";
+        final var userErrorMessage = "Error adding ingredient of recipe";
 
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
@@ -142,9 +142,9 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
 
     @Override
     public Result<RecipeIngredientModel, List<String>> update(RecipeIngredientModel model) {
-        final String userErrorMessage = "Error updating ingredient of recipe";
+        final var userErrorMessage = "Error updating ingredient of recipe";
 
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
             return new Result.Error<>(error.error());
@@ -181,7 +181,6 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
             return logAndReturnErrors(
                     ErrorMessageFormatter.formatError(String.format("Error updating RecipeIngredient: %s", e.getMessage())),
                     userErrorMessage
-
             );
         }
     }
