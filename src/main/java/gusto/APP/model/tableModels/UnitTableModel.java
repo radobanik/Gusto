@@ -57,7 +57,7 @@ public class UnitTableModel extends MainTableModel {
         var newId = modelGenerator.getUnits().size();
         var instance = (UnitModel) baseInstance;
         if (baseInstance == null) {
-            instance = new UnitModel(newId, "", BaseUnit.GRAM, 0);
+            instance = new UnitModel(newId, "", BaseUnit.GRAM, 0, false);
         }
         return new UnitDialogController(instance);
     }

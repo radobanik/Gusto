@@ -2,7 +2,8 @@ package gusto.COMMON.enums;
 
 public enum BaseUnit {
     GRAM("g"),
-    MILLILITER("ml");
+    MILLILITER("ml"),
+    PIECES("pcs");
 
     private final String abbreviation;
 
@@ -12,5 +13,14 @@ public enum BaseUnit {
 
     public String getAbbreviation() {
         return abbreviation;
+    }
+
+    public static BaseUnit fromAbbreviation(String abbreviation) {
+        for (BaseUnit unit : BaseUnit.values()) {
+            if (unit.getAbbreviation().equalsIgnoreCase(abbreviation)) {
+                return unit;
+            }
+        }
+        throw new IllegalArgumentException("No matching unit for abbreviation: " + abbreviation);
     }
 }
