@@ -45,4 +45,9 @@ public abstract class FacadeBase {
         logger.logError(ErrorMessageFormatter.formatError(logMessage));
         return new Result.Error<>(userMessage);
     }
+
+    protected <T> Result<T, List<String>> logAndReturnErrors(String logMessage, String userMessage) {
+        logger.logError(ErrorMessageFormatter.formatError(logMessage));
+        return new Result.Error<>(List.of(userMessage));
+    }
 }
