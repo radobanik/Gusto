@@ -117,7 +117,10 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                         userErrorMessage
                 );
             }
-            return new Result.Success<>(recipeMapper.toListModelList(result.result()));
+
+            var filledRecipeEntityResultList = fillRecipeEntityCategoriesList(unitOfWork, result.result());
+
+            return new Result.Success<>(recipeMapper.toListModelList(filledRecipeEntityResultList));
         } catch (UnitOfWorkException e) {
             return logAndReturnError(
                     ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
@@ -246,6 +249,37 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                 recipeEntity.preparationTime(),
                 recipeEntity.lastChange())
         );
+    }
+
+    private List<RecipeEntity> fillRecipeEntityCategoriesList(UnitOfWork unitOfWork, List<RecipeEntity> recipeEntities) {
+        List<Integer> recipeIds = recipeEntities.stream().map(RecipeEntity::id).toList();
+
+        var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
+        Result<Map<Integer, CategoryEntity>, String> recipeCategoriesResult = categoryRepository.getCategoriesByRecipeIds(recipeIds);
+
+        if (!(recipeCategoriesResult instanceof Result.Success<Map<Integer, CategoryEntity>, String> recipeCategories)) {
+            return recipeEntities;
+        }
+
+        Map<Integer, CategoryEntity> recipeCategoryMap = recipeCategories.result();
+
+        return recipeEntities.stream()
+                .map(recipe -> {
+                    CategoryEntity category = recipeCategoryMap.get(recipe.id());
+                    return category != null
+                            ? new RecipeEntity(recipe.id(),
+                            recipe.name(),
+                            recipe.description(),
+                            recipe.recipeIngredients(),
+                            recipe.category(),
+                            recipe.categoryId(),
+                            recipe.instructions(),
+                            recipe.portions(),
+                            recipe.preparationTime(),
+                            recipe.lastChange())
+                            : recipe;
+                })
+                .toList();
     }
 
     private Result<CategoryEntity, String> getCategoryOfRecipe(UnitOfWork unitOfWork, int categoryEntityId) {
