@@ -113,25 +113,31 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
             return new Result.Error<>(error.error());
         }
 
+        String userErrorMessage = String.format("Error saving Unit: %s", model.name());
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            UnitEntity unitEntity = unitMapper.toEntity(model);
-            var saveResult = unitRepository.add(unitEntity);
-            if (saveResult instanceof Result.Success<UnitEntity, String> success) {
-                unitOfWork.commit();
-                return new Result.Success<>(unitMapper.toModel(success.result()));
-            } else if (saveResult instanceof Result.Error<UnitEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving unit: %s", error.error())));
-                return new Result.Error<>(List.of(String.format("Error saving unit: %s", error.error())));
+            var saveResult = unitRepository.add(unitMapper.toEntity(model));
+
+            if (!(saveResult instanceof Result.Success<UnitEntity, String> result)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error saving Unit: %s", ((Result.Error<UnitEntity, String>) saveResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when saving unit"));
-            return new Result.Error<>(List.of("Unexpected result type when saving unit"));
+            
+            unitOfWork.commit();
+            return new Result.Success<>(unitMapper.toModel(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error creating UnitOfWork: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving unit: %s", e.getMessage())));
-            return new Result.Error<>(List.of(String.format("Error saving unit: %s", e.getMessage())));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error saving Unit: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
