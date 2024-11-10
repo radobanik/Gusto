@@ -2,11 +2,13 @@ package gusto;
 
 import com.formdev.flatlaf.FlatLightLaf;
 import gusto.APP.config.ConfigLoader;
+import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.MainWindow;
+import gusto.BL.facades.CategoryFacade;
+import gusto.BL.facades.IngredientFacade;
+import gusto.BL.facades.RecipeFacade;
 import gusto.BL.facades.UnitFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.loaders.RecipeLoader;
-import gusto.BL.models.RecipeDataModel;
 import gusto.DAL.database.H2DbContext;
 
 import javax.swing.*;
@@ -26,24 +28,40 @@ public class Main {
         dbContext.dropAllTables();
         dbContext.initializeDatabase();
 
-        var loader = AppContext.getClass(RecipeLoader.class);
+//        var loader = AppContext.getClass(RecipeLoader.class);
         var facade = AppContext.getClass(FacadeFactory.class).createFacade(UnitFacade.class);
 
-        RecipeDataModel recipes;
+//        RecipeDataModel recipes;
 
         // use debug to see result (new units from json saved into the db)
 
-        var units = facade.getAll(); // see before
+//        var units = facade.getAll(); // see before
+//
+//        try {
+//            recipes = loader.importRecipes("data/import_file.json");
+//        } catch (Exception e) {
+//            System.out.println(e.getMessage());
+//        }
+//
+//        units = facade.getAll(); // see after
 
-        try {
-            recipes = loader.importRecipes("data/import_file.json");
-        } catch (Exception e) {
-            System.out.println(e.getMessage());
+        // Lading of values from ModelGenerator into Database
+        ModelGenerator mg = new ModelGenerator();
+        for (var unit : mg.getUnits()) {
+            facade.save(unit);
         }
-
-        units = facade.getAll(); // see after
-
-
+        for (var ingredient : mg.getIngredients()) {
+            var f = AppContext.getClass(FacadeFactory.class).createFacade(IngredientFacade.class);
+            f.save(ingredient);
+        }
+        for (var category : mg.getCategories()) {
+            var f = AppContext.getClass(FacadeFactory.class).createFacade(CategoryFacade.class);
+            f.save(category);
+        }
+        for (var recipe : mg.getRecipes()) {
+            var f = AppContext.getClass(FacadeFactory.class).createFacade(RecipeFacade.class);
+            f.save(recipe);
+        }
 
         initFlatLafLookAndFeel();
 
