@@ -6,10 +6,17 @@ import gusto.BL.mappers.RecipeIngredientMapper;
 import gusto.BL.models.RecipeIngredientModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.DAL.entities.IngredientEntity;
+import gusto.DAL.entities.RecipeEntity;
 import gusto.DAL.entities.RecipeIngredientEntity;
+import gusto.DAL.entities.UnitEntity;
+import gusto.DAL.repository.interfaces.IngredientRepository;
 import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
+import gusto.DAL.repository.interfaces.RecipeRepository;
+import gusto.DAL.repository.interfaces.UnitRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -64,7 +71,9 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
                         userErrorMessage
                 );
             }
-            return new Result.Success<>(recipeIngredientMapper.toModel(success.result()));
+            var filledRecipeIngredientEntity = fillRecipeIngredientEntityWithAllData(unitOfWork, success.result());
+
+            return new Result.Success<>(recipeIngredientMapper.toModel(filledRecipeIngredientEntity));
         } catch (UnitOfWorkException e) {
             return logAndReturnError(
                     ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
@@ -125,8 +134,11 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
                         userErrorMessage
                 );
             }
+
+            var filledRecipeIngredientEntity = fillRecipeIngredientEntityWithAllData(unitOfWork, result.result());
+
             unitOfWork.commit();
-            return new Result.Success<>(recipeIngredientMapper.toModel(result.result()));
+            return new Result.Success<>(recipeIngredientMapper.toModel(filledRecipeIngredientEntity));
         } catch (UnitOfWorkException e) {
             return logAndReturnErrors(
                     ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
@@ -169,8 +181,10 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
                 );
             }
 
+            var filledRecipeIngredientEntity = fillRecipeIngredientEntityWithAllData(unitOfWork, updateResultInstance.result());
+
             unitOfWork.commit();
-            return new Result.Success<>(recipeIngredientMapper.toModel(updateResultInstance.result()));
+            return new Result.Success<>(recipeIngredientMapper.toModel(filledRecipeIngredientEntity));
 
         } catch (UnitOfWorkException e) {
             return logAndReturnErrors(
@@ -183,5 +197,28 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
                     userErrorMessage
             );
         }
+    }
+
+    private RecipeIngredientEntity fillRecipeIngredientEntityWithAllData(UnitOfWork unitOfWork, RecipeIngredientEntity recipeIngredientEntity) {
+        var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
+        var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
+        var unitRepository = unitOfWork.getRepository(UnitRepository.class);
+
+        return new RecipeIngredientEntity(
+                recipeIngredientEntity.id(),
+                (ingredientRepository.getById(recipeIngredientEntity.ingredientId()) instanceof Result.Success<IngredientEntity, String> ingredientSuccessResult)
+                        ? ingredientSuccessResult.result()
+                        : null,
+                recipeIngredientEntity.ingredientId(),
+                (recipeRepository.getById(recipeIngredientEntity.recipeId()) instanceof Result.Success<RecipeEntity, String> recipeSuccessResult)
+                        ? recipeSuccessResult.result()
+                        : null,
+                recipeIngredientEntity.recipeId(),
+                recipeIngredientEntity.quantity(),
+                (unitRepository.getById(recipeIngredientEntity.unitId()) instanceof Result.Success<UnitEntity, String> unitSuccessResult)
+                        ? unitSuccessResult.result()
+                        : null,
+                recipeIngredientEntity.unitId()
+        );
     }
 }
