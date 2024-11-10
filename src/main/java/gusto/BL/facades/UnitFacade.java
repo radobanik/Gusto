@@ -28,17 +28,26 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     @Override
     public Result<Void, String> delete(int id) {
+        final String userErrorMessage = "Error deleting Unit";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            unitRepository.delete(id);
+            var unitDeleteResult = unitRepository.delete(id);
+            if (!(unitDeleteResult instanceof Result.Success<Void, String>)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, ((Result.Error<Void, String>) unitDeleteResult).error())),
+                        userErrorMessage);
+            }
             unitOfWork.commit();
             return new Result.Success<>(null);
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage);
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage())));
-            return new Result.Error<>(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage);
         }
     }
 
