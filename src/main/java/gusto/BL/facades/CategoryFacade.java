@@ -34,9 +34,9 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
         final var userErrorMessage = "Error deleting Category";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
-            var guardIfCateogryUsedInRecipesResult = guardIfCategoryUsedInRecipes(unitOfWork, id);
-            if(!((guardIfCateogryUsedInRecipesResult instanceof Result.Success<Void, String>))){
-                return guardIfCateogryUsedInRecipesResult;
+            var guardIfCategoryUsedInRecipesResult = guardIfCategoryUsedInRecipes(unitOfWork, id);
+            if(!((guardIfCategoryUsedInRecipesResult instanceof Result.Success<Void, String>))){
+                return guardIfCategoryUsedInRecipesResult;
             }
 
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
