@@ -7,9 +7,12 @@ import gusto.BL.models.CategoryModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
 import gusto.DAL.entities.CategoryEntity;
+import gusto.DAL.entities.RecipeEntity;
 import gusto.DAL.repository.interfaces.CategoryRepository;
+import gusto.DAL.repository.interfaces.RecipeRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -31,6 +34,11 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
         final var userErrorMessage = "Error deleting Category";
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var guardIfCateogryUsedInRecipesResult = guardIfCategoryUsedInRecipes(unitOfWork, id);
+            if(!((guardIfCateogryUsedInRecipesResult instanceof Result.Success<Void, String>))){
+                return guardIfCateogryUsedInRecipesResult;
+            }
+
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             var categoryDeleteResult = categoryRepository.delete(id);
             if (!(categoryDeleteResult instanceof Result.Success<Void, String>)) {
@@ -184,5 +192,29 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
                     userErrorMessage
             );
         }
+    }
+
+    private Result<Void, String> guardIfCategoryUsedInRecipes(UnitOfWork unitOfWork, int categoryId) {
+        var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
+
+        var categoryRecipesResult = recipeRepository.getAllByCategoryId(categoryId);
+
+        if (!(categoryRecipesResult instanceof Result.Success<List<RecipeEntity>, String> successResult)) {
+            final var userErrorMessage = "Error getting Category";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving recipes for Category with ID %d: %s",
+                            categoryId, ((Result.Error<List<RecipeEntity>, String>) categoryRecipesResult).error())),
+                    userErrorMessage);
+        }
+
+        if (!successResult.result().isEmpty()) {
+            final var userErrorMessageCategoryUsedInRecipes = "Error deleting Category - it is assigned to recipes";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Cannot delete Category with ID %d because it is used in existing recipes.",
+                            categoryId)),
+                    userErrorMessageCategoryUsedInRecipes);
+        }
+
+        return Result.success(null);
     }
 }
