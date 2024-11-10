@@ -61,13 +61,14 @@ public class H2DbContext implements DbContext {
     private void initUnitTable() {
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
             String createTableSql = """
-                        CREATE TABLE IF NOT EXISTS units (
-                            id INT PRIMARY KEY AUTO_INCREMENT,
-                            name VARCHAR(255),
-                            base_unit VARCHAR(255),
-                            quantity_base_unit DOUBLE
-                        );
-                    """;
+                    CREATE TABLE IF NOT EXISTS units (
+                        id INT PRIMARY KEY AUTO_INCREMENT,
+                        name VARCHAR(255),
+                        base_unit VARCHAR(255),
+                        quantity_base_unit DOUBLE,
+                        is_base BOOLEAN DEFAULT FALSE
+                    );
+                """;
             stmt.execute(createTableSql);
         } catch (SQLException e) {
             e.printStackTrace();
