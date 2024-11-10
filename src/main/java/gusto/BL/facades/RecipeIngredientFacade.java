@@ -28,17 +28,26 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
 
     @Override
     public Result<Void, String> delete(int id) {
+        final String userErrorMessage = "Error deleting ingredient from recipe";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
-            recipeIngredientRepository.delete(id);
+            var recipeIngredientDeleteResult = recipeIngredientRepository.delete(id);
+            if (!(recipeIngredientDeleteResult instanceof Result.Success<Void, String>)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error deleting RecipeIngredient with ID %d: %s", id, ((Result.Error<Void, String>) recipeIngredientDeleteResult).error())),
+                        userErrorMessage);
+            }
             unitOfWork.commit();
             return new Result.Success<>(null);
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage);
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error deleting RecipeIngredient with ID %d: %s", id, e.getMessage())));
-            return new Result.Error<>(String.format("Error deleting RecipeIngredient with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error deleting RecipeIngredient with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage);
         }
     }
 
