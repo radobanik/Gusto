@@ -28,8 +28,8 @@ public class ModelGenerator {
         );
 
         this.units = List.of(
-                new UnitModel(0, "Litre", BaseUnit.MILLILITER, 1000),
-                new UnitModel(1, "Teaspoon", BaseUnit.GRAM, 5)
+                new UnitModel(0, "Litre", BaseUnit.MILLILITER, 1000, false),
+                new UnitModel(1, "Teaspoon", BaseUnit.GRAM, 5, false)
         );
 
         this.recipes = List.of(
