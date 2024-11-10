@@ -82,24 +82,28 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
     @Override
     public Result<List<CategoryModel>, String> getAll() {
+        final String userErrorMessage = "Error getting Categories";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             Result<List<CategoryEntity>, String> categoryEntityResult = categoryRepository.getAll();
-
-            if (categoryEntityResult instanceof Result.Success<List<CategoryEntity>, String> success) {
-                return new Result.Success<>(categoryMapper.toModelList(success.result()));
-            } else if (categoryEntityResult instanceof Result.Error<List<CategoryEntity>, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Category list: %s", error.error())));
-                return new Result.Error<>(String.format("Error retrieving Category list: %s", error.error()));
+            if (!(categoryEntityResult instanceof Result.Success<List<CategoryEntity>, String> result)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Category list: %s", ((Result.Error<List<CategoryEntity>, String>) categoryEntityResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type"));
-            return new Result.Error<>("Unexpected result type");
+            return new Result.Success<>(categoryMapper.toModelList(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Category list: %s", e.getMessage())));
-            return new Result.Error<>(String.format("Error retrieving Category list: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving Category list: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
