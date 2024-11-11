@@ -34,7 +34,7 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
         final var userErrorMessage = "Error deleting Ingredient";
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var guardIfIngredientUsedInRecipesResult = guardIfIngredientUsedInRecipes(unitOfWork, id);
-            if(!(guardIfIngredientUsedInRecipesResult instanceof Result.Success<Void, String>)){
+            if (!(guardIfIngredientUsedInRecipesResult instanceof Result.Success<Void, String>)) {
                 return guardIfIngredientUsedInRecipesResult;
             }
 
@@ -126,6 +126,13 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var ingredientEntity = ingredientMapper.toEntity(model);
+
+            var guardIfIngredientNameAlreadyUsedResult = guardIfIngredientNameAlreadyUsed(ingredientRepository, model.name());
+
+            if (!(guardIfIngredientNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfIngredientNameAlreadyUsedResult).error()));
+            }
+
             var saveResult = ingredientRepository.add(ingredientEntity);
 
             if (!(saveResult instanceof Result.Success<IngredientEntity, String> result)) {
@@ -161,6 +168,13 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
+
+            var guardIfIngredientNameAlreadyUsedResult = guardIfIngredientNameAlreadyUsed(ingredientRepository, model.name());
+
+            if (!(guardIfIngredientNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfIngredientNameAlreadyUsedResult).error()));
+            }
+
             var getByIdResult = ingredientRepository.getById(model.id());
 
             if (!(getByIdResult instanceof Result.Success<IngredientEntity, String>)) {
@@ -212,6 +226,19 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
                     ErrorMessageFormatter.formatError(String.format("Cannot delete Ingredient with ID %d because it is used in existing recipes.",
                             ingredientId)),
                     userErrorMessageIngredientUsedInRecipes);
+        }
+
+        return Result.success(null);
+    }
+
+    private Result<Void, String> guardIfIngredientNameAlreadyUsed(IngredientRepository ingredientRepository, String ingredientName) {
+        var ingredientFetchByNameResult = ingredientRepository.getByName(ingredientName);
+
+        if (ingredientFetchByNameResult instanceof Result.Success<IngredientEntity, String>) {
+            final var userErrorMessage = String.format("Ingredient with name %s exists", ingredientName);
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Ingredient with name %s exists", ingredientName)),
+                    userErrorMessage);
         }
 
         return Result.success(null);
