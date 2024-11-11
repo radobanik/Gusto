@@ -6,6 +6,7 @@ import gusto.DAL.entities.UnitEntity;
 import java.util.List;
 
 public interface UnitRepository extends Repository<UnitEntity> {
+    Result<UnitEntity, String> getByName(String name);
 
     Result<List<UnitEntity>, String> getAllDerivedFromGrams();
 

@@ -14,8 +14,7 @@ public class UnitOfWorkFactoryImpl implements UnitOfWorkFactory {
 
     private final DbContextFactory<DbContext> _dbContextFactory;
 
-    public UnitOfWorkFactoryImpl(DbContextFactory<DbContext> dbContextFactory)
-    {
+    public UnitOfWorkFactoryImpl(DbContextFactory<DbContext> dbContextFactory) {
         _dbContextFactory = dbContextFactory;
     }
 

@@ -1,17 +1,9 @@
 package gusto.BL;
 
 import com.github.sviperll.result4j.Result;
-import gusto.APP.config.ConfigLoader;
-import gusto.BL.facades.CategoryFacade;
+import gusto.AppContext;
+import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.models.CategoryModel;
-import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
-import gusto.COMMON.utils.logger.FileLogger;
-import gusto.COMMON.utils.logger.interfaces.Logger;
-import gusto.DAL.database.factories.DbContextFactoryImpl;
-import gusto.DAL.database.factories.interfaces.DbContextFactory;
-import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.unit_of_work.factories.UnitOfWorkFactoryImpl;
-import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,18 +12,17 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CategoryFacadeTest {
+public class CategoryFacadeTest extends BLTestsBase {
 
-    private CategoryFacade categoryFacade;
-    private Logger logger;
+    private final ICategoryFacade categoryFacade;
+
+    CategoryFacadeTest() {
+        categoryFacade = AppContext.getContext().getBean(ICategoryFacade.class);
+    }
 
     @BeforeEach
     public void setUp() {
-        DbContextFactory<DbContext> dbContextFactory = new DbContextFactoryImpl(new ConfigLoader());
-        UnitOfWorkFactory unitOfWorkFactory = new UnitOfWorkFactoryImpl(dbContextFactory);
-        logger = new FileLogger();
-        logger.init("logs/Test");
-        categoryFacade = new CategoryFacade(unitOfWorkFactory, logger);
+        cleanDatabase();
     }
 
     @AfterEach
@@ -39,26 +30,17 @@ public class CategoryFacadeTest {
         dropDatabase();
     }
 
-    private void dropDatabase() {
-        try {
-            DbContext dbContext = new DbContextFactoryImpl(new ConfigLoader()).CreateDbContext();
-            dbContext.dropAllTables();
-        } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError("Error dropping database"));
-        }
-    }
-
     @Test
     public void testAddCategory() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("Test Category", "#FFFFFF");
+        var newCategory = new CategoryModel("Test Category", "#FFFFFF");
 
         // Act
         var savedResult = categoryFacade.save(newCategory);
 
         // Assert
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
         assertNotNull(savedCategory);
         assertEquals("Test Category", savedCategory.name());
         assertEquals("#FFFFFF", savedCategory.color());
@@ -68,17 +50,17 @@ public class CategoryFacadeTest {
     @Test
     public void testGetCategory() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("Another Category", "#FFFFFF");
+        var newCategory = new CategoryModel("Another Category", "#FFFFFF");
         var savedResult = categoryFacade.save(newCategory);
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
         var retrievedResult = categoryFacade.get(savedCategory.id());
 
         // Assert
         assertInstanceOf(Result.Success.class, retrievedResult);
-        CategoryModel retrievedCategory = ((Result.Success<CategoryModel, String>) retrievedResult).result();
+        var retrievedCategory = ((Result.Success<CategoryModel, String>) retrievedResult).result();
         assertNotNull(retrievedCategory);
         assertEquals(savedCategory.id(), retrievedCategory.id());
         assertEquals("Another Category", retrievedCategory.name());
@@ -97,8 +79,8 @@ public class CategoryFacadeTest {
     @Test
     public void testGetAllCategories() {
         // Arrange
-        CategoryModel category1 = new CategoryModel("Category One", "#FFFFFF");
-        CategoryModel category2 = new CategoryModel("Category Two", "#FFFFFF");
+        var category1 = new CategoryModel("Category One", "#FFFFFF");
+        var category2 = new CategoryModel("Category Two", "#FFFFFF");
         categoryFacade.save(category1);
         categoryFacade.save(category2);
 
@@ -115,10 +97,10 @@ public class CategoryFacadeTest {
     @Test
     public void testDeleteCategory() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("To Be Deleted", "#FFFFFF");
+        var newCategory = new CategoryModel("To Be Deleted", "#FFFFFF");
         var savedResult = categoryFacade.save(newCategory);
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
         var deleteResult = categoryFacade.delete(savedCategory.id());
@@ -136,14 +118,14 @@ public class CategoryFacadeTest {
         // Act & Assert
         assertDoesNotThrow(() -> {
             var result = categoryFacade.delete(999);
-            assertInstanceOf(Result.Success.class, result);
+            assertInstanceOf(Result.Error.class, result);
         });
     }
 
     @Test
     public void testAddCategoryWithEmptyName() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("", "#FFFFFF");
+        var newCategory = new CategoryModel("", "#FFFFFF");
 
         // Act
         var savedResult = categoryFacade.save(newCategory);
@@ -156,7 +138,7 @@ public class CategoryFacadeTest {
     @Test
     public void testAddCategoryWithNullName() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel(null, "#FFFFFF");
+        var newCategory = new CategoryModel(null, "#FFFFFF");
 
         // Act
         var savedResult = categoryFacade.save(newCategory);
@@ -169,7 +151,7 @@ public class CategoryFacadeTest {
     @Test
     public void testAddCategoryWithNullColor() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("Test Category", null);
+        var newCategory = new CategoryModel("Test Category", null);
 
         // Act
         var savedResult = categoryFacade.save(newCategory);
@@ -182,18 +164,18 @@ public class CategoryFacadeTest {
     @Test
     public void testUpdateCategory() {
         // Arrange
-        CategoryModel originalCategory = new CategoryModel("Original Category", "#FFFFFF");
+        var originalCategory = new CategoryModel("Original Category", "#FFFFFF");
         var savedResult = categoryFacade.save(originalCategory);
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
-        CategoryModel updatedCategory = new CategoryModel(savedCategory.id(), "Updated Category", "#FFFFFA");
+        var updatedCategory = new CategoryModel(savedCategory.id(), "Updated Category", "#FFFFFA");
         var updateResult = categoryFacade.update(updatedCategory);
 
         // Assert
         assertInstanceOf(Result.Success.class, updateResult);
-        CategoryModel result = ((Result.Success<CategoryModel, List<String>>) updateResult).result();
+        var result = ((Result.Success<CategoryModel, List<String>>) updateResult).result();
         assertNotNull(result);
         assertEquals("Updated Category", result.name());
         assertEquals("#FFFFFA", result.color());
@@ -202,10 +184,11 @@ public class CategoryFacadeTest {
     @Test
     public void testDeleteMultipleCategories() {
         // Arrange
-        CategoryModel category1 = new CategoryModel("Category 1", "#FFFFFF");
-        CategoryModel category2 = new CategoryModel("Category 2", "#FFFFFF");
-        categoryFacade.save(category1);
-        categoryFacade.save(category2);
+        var saveResult1 = categoryFacade.save(new CategoryModel("Category 1", "#FFFFFF"));
+        var saveResult2 = categoryFacade.save(new CategoryModel("Category 2", "#FFFFFF"));
+        var category1 = ((Result.Success<CategoryModel, List<String>>) saveResult1).result();
+        var category2 = ((Result.Success<CategoryModel, List<String>>) saveResult2).result();
+
 
         // Act
         var deleteResult1 = categoryFacade.delete(category1.id());
@@ -234,14 +217,14 @@ public class CategoryFacadeTest {
     @Test
     public void testAddCategoryWithSpecialCharactersInName() {
         // Arrange
-        CategoryModel specialCategory = new CategoryModel("Special@#Category!", "#FFFFFF");
+        var specialCategory = new CategoryModel("Special@#Category!", "#FFFFFF");
 
         // Act
         var savedResult = categoryFacade.save(specialCategory);
 
         // Assert
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
         assertNotNull(savedCategory);
         assertEquals("Special@#Category!", savedCategory.name());
         assertEquals("#FFFFFF", savedCategory.color());

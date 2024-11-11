@@ -1,4 +1,12 @@
 package gusto.BL.facades.interfaces;
 
-public interface IStatisticsFacade { // extends IFacadeBase<StatisticsListModel, StatisticsDetailModel>
+import gusto.BL.models.StatisticsDetailModel;
+import gusto.BL.models.StatisticsListModel;
+
+import java.util.List;
+
+public interface IStatisticsFacade {
+    List<StatisticsListModel> getRecipeCountByCategory();
+
+    StatisticsDetailModel getStatisticsDetail();
 }
