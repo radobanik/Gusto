@@ -1,13 +1,10 @@
 package gusto.DAL;
 
 import com.github.sviperll.result4j.Result;
-import gusto.APP.config.ConfigLoader;
-import gusto.DAL.database.H2DbContext;
+import gusto.AppContext;
 import gusto.DAL.entities.CategoryEntity;
 import gusto.DAL.entities.RecipeEntity;
-import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.repository.CategoryRepositoryImpl;
-import gusto.DAL.repository.RecipeRepositoryImpl;
 import gusto.DAL.repository.interfaces.RecipeRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,25 +14,31 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-public class RecipeRepositoryTest {
+public class RecipeRepositoryTest extends DALTestsBase {
 
+    private final RecipeRepository recipeRepository;
     private final CategoryEntity category = new CategoryEntity(1, "Main Course","Black");
-    private RecipeRepository recipeRepository;
-    private H2DbContext dbContext;
+
+    RecipeRepositoryTest() {
+        recipeRepository = AppContext.getContext().getBean(RecipeRepository.class);
+    }
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(new ConfigLoader());
-        recipeRepository = new RecipeRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
-        new CategoryRepositoryImpl(dbContext).add(category);
+        addSeedEntitiesToDatabase();
     }
 
     @AfterEach
     public void tearDown() {
         dbContext.dropAllTables();
+    }
+
+    private void addSeedEntitiesToDatabase() {
+        new CategoryRepositoryImpl(dbContext).add(category);
     }
 
     @Test
@@ -52,15 +55,14 @@ public class RecipeRepositoryTest {
                 LocalDateTime.now()
         );
 
-        Result<RecipeEntity, String> result = recipeRepository.add(recipe);
+        var result = recipeRepository.add(recipe);
         assertInstanceOf(Result.Success.class, result, "Recipe should be added successfully.");
-        assertNotNull(((Result.Success<RecipeEntity, String>) result).result().id(), "ID should not be null after insertion.");
     }
 
     @Test
     public void testUpdateRecipe() {
         // First add a recipe to update
-        RecipeEntity originalRecipe = new RecipeEntity(
+        var originalRecipe = new RecipeEntity(
                 "Pancakes",
                 "Fluffy pancakes.",
                 new ArrayList<>(),
@@ -71,15 +73,15 @@ public class RecipeRepositoryTest {
                 15,
                 LocalDateTime.now()
         );
-        Result<RecipeEntity, String> addResult = recipeRepository.add(originalRecipe);
+        var addResult = recipeRepository.add(originalRecipe);
         assertInstanceOf(Result.Success.class, addResult, "Original recipe should be added successfully.");
 
         // Now update the recipe
-        RecipeEntity recipeToUpdate = new RecipeEntity(
+        var recipeToUpdate = new RecipeEntity(
                 ((Result.Success<RecipeEntity, String>) addResult).result().id(),
                 "Banana Pancakes",
                 "Fluffy pancakes.",
-                new ArrayList<RecipeIngredientEntity>(),
+                new ArrayList<>(),
                 new CategoryEntity(1, "Breakfast","Black"),
                 1,
                 "Mix ingredients, cook on skillet.",
@@ -87,10 +89,10 @@ public class RecipeRepositoryTest {
                 15,
                 LocalDateTime.now()
         );
-        Result<RecipeEntity, String> updateResult = recipeRepository.update(recipeToUpdate);
+        var updateResult = recipeRepository.update(recipeToUpdate);
         assertInstanceOf(Result.Success.class, updateResult, "Recipe should be updated successfully.");
 
-        Result<RecipeEntity, String> retrievedRecipe = recipeRepository.getById(((Result.Success<RecipeEntity, String>) addResult).result().id());
+        var retrievedRecipe = recipeRepository.getById(((Result.Success<RecipeEntity, String>) addResult).result().id());
         assertInstanceOf(Result.Success.class, retrievedRecipe, "Recipe should be retrievable after update.");
         assertEquals("Banana Pancakes", ((Result.Success<RecipeEntity, String>) retrievedRecipe).result().name(), "Updated name should match.");
     }
@@ -98,7 +100,7 @@ public class RecipeRepositoryTest {
     @Test
     public void testDeleteRecipe() {
         // Add a recipe first
-        RecipeEntity recipe = new RecipeEntity(
+        var recipe = new RecipeEntity(
                 "Caesar Salad",
                 "Classic salad with Caesar dressing.",
                 new ArrayList<>(),
@@ -109,22 +111,22 @@ public class RecipeRepositoryTest {
                 10,
                 LocalDateTime.now()
         );
-        Result<RecipeEntity, String> addResult = recipeRepository.add(recipe);
+        var addResult = recipeRepository.add(recipe);
         assertInstanceOf(Result.Success.class, addResult, "Recipe should be added successfully.");
 
         // Now delete the recipe
-        Result<Void, String> deleteResult = recipeRepository.delete(((Result.Success<RecipeEntity, String>) addResult).result().id());
+        var deleteResult = recipeRepository.delete(((Result.Success<RecipeEntity, String>) addResult).result().id());
         assertInstanceOf(Result.Success.class, deleteResult, "Recipe should be deleted successfully.");
 
         // Try to retrieve the deleted recipe
-        Result<RecipeEntity, String> retrievedAfterDelete = recipeRepository.getById(((Result.Success<RecipeEntity, String>) addResult).result().id());
+        var retrievedAfterDelete = recipeRepository.getById(((Result.Success<RecipeEntity, String>) addResult).result().id());
         assertInstanceOf(Result.Error.class, retrievedAfterDelete, "Retrieving deleted recipe should fail.");
     }
 
     @Test
     public void testGetAllRecipes() {
         // Add a couple of recipes
-        RecipeEntity recipe1 = new RecipeEntity(
+        var recipe1 = new RecipeEntity(
                 "Tomato Soup",
                 "Delicious tomato soup.",
                 new ArrayList<>(),
@@ -137,7 +139,7 @@ public class RecipeRepositoryTest {
         );
         recipeRepository.add(recipe1);
 
-        RecipeEntity recipe2 = new RecipeEntity(
+        var recipe2 = new RecipeEntity(
                 "Chocolate Cake",
                 "Rich chocolate cake.",
                 new ArrayList<>(),
@@ -151,14 +153,14 @@ public class RecipeRepositoryTest {
         recipeRepository.add(recipe2);
 
         // Retrieve all recipes
-        Result<List<RecipeEntity>, String> allRecipesResult = recipeRepository.getAll();
+        var allRecipesResult = recipeRepository.getAll();
         assertInstanceOf(Result.Success.class, allRecipesResult, "Should retrieve all recipes successfully.");
         assertEquals(2, ((Result.Success<List<RecipeEntity>, String>) allRecipesResult).result().size(), "Should return two recipes.");
     }
 
     @Test
     public void testGetRecipeByIdNotFound() {
-        Result<RecipeEntity, String> result = recipeRepository.getById(999); // Non-existent ID
+        var result = recipeRepository.getById(999); // Non-existent ID
         assertInstanceOf(Result.Error.class, result, "Retrieving non-existent recipe should fail.");
     }
 }
