@@ -137,6 +137,26 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
     }
 
     @Override
+    public Result<RecipeEntity, String> getByName(String name) {
+        final String sql = "SELECT * FROM recipes WHERE name = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, name);
+            ResultSet rs = stmt.executeQuery();
+
+            if (!rs.next()) {
+                return Result.error(ErrorMessageFormatter.formatError(String.format("Recipe with name '%s' not found.", name)));
+            }
+
+            return Result.success(mapRowToRecipe(rs));
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+        }
+    }
+
+    @Override
     public Result<List<RecipeEntity>, String> getAllByCategoryId(int categoryId) {
         final String sql = "SELECT * FROM recipes WHERE category_id = ?";
 
