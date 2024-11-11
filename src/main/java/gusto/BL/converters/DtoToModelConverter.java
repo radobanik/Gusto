@@ -23,15 +23,17 @@ public class DtoToModelConverter {
 
     public UnitModel convertUnit(UnitDto unitDto) {
         return new UnitModel(
+                unitDto.id(),
                 unitDto.name(),
                 BaseUnit.fromAbbreviation(unitDto.baseUnit()),
                 unitDto.quantityBaseUnit(),
-                unitDto.isBase()
+                false
         );
     }
 
     public IngredientModel convertIngredient(IngredientDto ingredientDto) {
         return new IngredientModel(
+                ingredientDto.id(),
                 ingredientDto.name(),
                 ingredientDto.kcal()
         );
@@ -39,6 +41,7 @@ public class DtoToModelConverter {
 
     public CategoryModel convertCategory(CategoryDto categoryDto) {
         return new CategoryModel(
+                categoryDto.id(),
                 categoryDto.name(),
                 categoryDto.color()
         );
@@ -46,6 +49,7 @@ public class DtoToModelConverter {
 
     public RecipeDetailModel convertRecipe(RecipeDto recipeDto) {
         return new RecipeDetailModel(
+                recipeDto.id(),
                 recipeDto.name(),
                 recipeDto.description(),
                 convertRecipeIngredients(recipeDto),
@@ -61,6 +65,7 @@ public class DtoToModelConverter {
     public List<RecipeIngredientModel> convertRecipeIngredients(RecipeDto recipeDto) {
         return recipeDto.recipeIngredients().stream()
                 .map(recipeIngredientDto -> new RecipeIngredientModel(
+                        recipeIngredientDto.id(),
                         convertIngredient(getIngredientDtoByRecipeIngredient(recipeIngredientDto)),
                         getIngredientDtoByRecipeIngredient(recipeIngredientDto).id(),
                         getRecipeListModelByRecipe(recipeDto),
@@ -70,6 +75,26 @@ public class DtoToModelConverter {
                         getUnitDtoByRecipeIngredient(unitDtos, recipeIngredientDto).id()
                 ))
                 .collect(Collectors.toList());
+    }
+
+    public RecipeDataModel convertRecipeData(RecipeDataDto recipeDataDto) {
+        return new RecipeDataModel(
+                recipeDataDto.units().stream()
+                        .map(this::convertUnit)
+                        .collect(Collectors.toList()),
+
+                recipeDataDto.ingredients().stream()
+                        .map(this::convertIngredient)
+                        .collect(Collectors.toList()),
+
+                recipeDataDto.categories().stream()
+                        .map(this::convertCategory)
+                        .collect(Collectors.toList()),
+
+                recipeDataDto.recipes().stream()
+                        .map(this::convertRecipe)
+                        .collect(Collectors.toList())
+        );
     }
 
     private CategoryDto getCategoryDtoRecipe(RecipeDto recipeDto) {
