@@ -1,7 +1,5 @@
 package gusto.COMMON.utils.logger.interfaces;
 
-import org.springframework.stereotype.Component;
-
 public interface Logger {
     void logInfo(String message);
 

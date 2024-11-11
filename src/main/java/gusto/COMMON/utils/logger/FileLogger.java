@@ -1,8 +1,6 @@
 package gusto.COMMON.utils.logger;
 
 import gusto.COMMON.utils.logger.interfaces.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
 
 import java.io.File;

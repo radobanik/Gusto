@@ -136,6 +136,49 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
         }
     }
 
+    @Override
+    public Result<RecipeEntity, String> getByName(String name) {
+        final String sql = "SELECT * FROM recipes WHERE name = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, name);
+            ResultSet rs = stmt.executeQuery();
+
+            if (!rs.next()) {
+                return Result.error(ErrorMessageFormatter.formatError(String.format("Recipe with name '%s' not found.", name)));
+            }
+
+            return Result.success(mapRowToRecipe(rs));
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+        }
+    }
+
+    @Override
+    public Result<List<RecipeEntity>, String> getAllByCategoryId(int categoryId) {
+        final String sql = "SELECT * FROM recipes WHERE category_id = ?";
+
+        List<RecipeEntity> recipes = new ArrayList<>();
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, categoryId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    recipes.add(mapRowToRecipe(rs));
+                }
+            }
+
+            return Result.success(recipes);
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+        }
+    }
+
     private RecipeEntity mapRowToRecipe(ResultSet rs) throws SQLException {
         return new RecipeEntity(
                 rs.getInt("id"),
