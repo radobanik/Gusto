@@ -27,14 +27,14 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testAddIngredient() {
         // Arrange
-        IngredientModel newIngredient = new IngredientModel("Test Ingredient", 150);
+        var newIngredient = new IngredientModel("Test Ingredient", 150);
 
         // Act
         var savedResult = ingredientFacade.save(newIngredient);
 
         // Assert
         assertInstanceOf(Result.Success.class, savedResult);
-        IngredientModel savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
+        var savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
         assertNotNull(savedIngredient);
         assertEquals("Test Ingredient", savedIngredient.name());
         assertEquals(150, savedIngredient.kcal());
@@ -44,17 +44,17 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testGetIngredient() {
         // Arrange
-        IngredientModel newIngredient = new IngredientModel("Another Ingredient", 200);
+        var newIngredient = new IngredientModel("Another Ingredient", 200);
         var savedResult = ingredientFacade.save(newIngredient);
         assertInstanceOf(Result.Success.class, savedResult);
-        IngredientModel savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
+        var savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
 
         // Act
         var retrievedResult = ingredientFacade.get(savedIngredient.id());
 
         // Assert
         assertInstanceOf(Result.Success.class, retrievedResult);
-        IngredientModel retrievedIngredient = ((Result.Success<IngredientModel, String>) retrievedResult).result();
+        var retrievedIngredient = ((Result.Success<IngredientModel, String>) retrievedResult).result();
         assertNotNull(retrievedIngredient);
         assertEquals(savedIngredient.id(), retrievedIngredient.id());
         assertEquals("Another Ingredient", retrievedIngredient.name());
@@ -73,8 +73,8 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testGetAllIngredients() {
         // Arrange
-        IngredientModel ingredient1 = new IngredientModel("Ingredient One", 100);
-        IngredientModel ingredient2 = new IngredientModel("Ingredient Two", 200);
+        var ingredient1 = new IngredientModel("Ingredient One", 100);
+        var ingredient2 = new IngredientModel("Ingredient Two", 200);
         ingredientFacade.save(ingredient1);
         ingredientFacade.save(ingredient2);
 
@@ -91,10 +91,10 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testDeleteIngredient() {
         // Arrange
-        IngredientModel newIngredient = new IngredientModel("To Be Deleted", 120);
+        var newIngredient = new IngredientModel("To Be Deleted", 120);
         var savedResult = ingredientFacade.save(newIngredient);
         assertInstanceOf(Result.Success.class, savedResult);
-        IngredientModel savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
+        var savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
 
         // Act
         var deleteResult = ingredientFacade.delete(savedIngredient.id());
@@ -119,7 +119,7 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testAddIngredientWithEmptyName() {
         // Arrange
-        IngredientModel newIngredient = new IngredientModel("", 100);
+        var newIngredient = new IngredientModel("", 100);
 
         // Act
         var savedResult = ingredientFacade.save(newIngredient);
@@ -132,7 +132,7 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testAddIngredientWithNullName() {
         // Arrange
-        IngredientModel newIngredient = new IngredientModel(null, 100);
+        var newIngredient = new IngredientModel(null, 100);
 
         // Act
         var savedResult = ingredientFacade.save(newIngredient);
@@ -145,7 +145,7 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testAddIngredientWithZeroKcal() {
         // Arrange
-        IngredientModel newIngredient = new IngredientModel("Zero Kcal Ingredient", 0);
+        var newIngredient = new IngredientModel("Zero Kcal Ingredient", 0);
 
         // Act
         var savedResult = ingredientFacade.save(newIngredient);
@@ -158,18 +158,18 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testUpdateIngredient() {
         // Arrange
-        IngredientModel originalIngredient = new IngredientModel("Original Ingredient", 150);
+        var originalIngredient = new IngredientModel("Original Ingredient", 150);
         var savedResult = ingredientFacade.save(originalIngredient);
         assertInstanceOf(Result.Success.class, savedResult);
-        IngredientModel savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
+        var savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
 
         // Act
-        IngredientModel updatedIngredient = new IngredientModel(savedIngredient.id(), "Updated Ingredient", 180);
+        var updatedIngredient = new IngredientModel(savedIngredient.id(), "Updated Ingredient", 180);
         var updateResult = ingredientFacade.update(updatedIngredient);
 
         // Assert
         assertInstanceOf(Result.Success.class, updateResult);
-        IngredientModel result = ((Result.Success<IngredientModel, List<String>>) updateResult).result();
+        var result = ((Result.Success<IngredientModel, List<String>>) updateResult).result();
         assertNotNull(result);
         assertEquals("Updated Ingredient", result.name());
         assertEquals(180, result.kcal());
@@ -190,14 +190,14 @@ public class IngredientFacadeTest extends BLTestsBase {
     @Test
     public void testAddIngredientWithSpecialCharactersInName() {
         // Arrange
-        IngredientModel specialIngredient = new IngredientModel("Special@#Ingredient!", 120);
+        var specialIngredient = new IngredientModel("Special@#Ingredient!", 120);
 
         // Act
         var savedResult = ingredientFacade.save(specialIngredient);
 
         // Assert
         assertInstanceOf(Result.Success.class, savedResult);
-        IngredientModel savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
+        var savedIngredient = ((Result.Success<IngredientModel, List<String>>) savedResult).result();
         assertNotNull(savedIngredient);
         assertEquals("Special@#Ingredient!", savedIngredient.name());
         assertEquals(120, savedIngredient.kcal());
