@@ -34,7 +34,7 @@ public class UnitRepositoryTest {
 
     @Test
     public void testAddAndGetById() {
-        UnitEntity unit = new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0);
+        UnitEntity unit = new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0, false);
         Result<UnitEntity, String> addResult = unitRepository.add(unit);
         assertInstanceOf(Result.Success.class, addResult);
 
@@ -49,14 +49,14 @@ public class UnitRepositoryTest {
 
     @Test
     public void testUpdate() {
-        UnitEntity unit = new UnitEntity("Liter", BaseUnit.MILLILITER, 250.0);
+        UnitEntity unit = new UnitEntity("Liter", BaseUnit.MILLILITER, 250.0, false);
         unitRepository.add(unit);
 
         Result<UnitEntity, String> getResult = unitRepository.getById(1);
         assertTrue(getResult instanceof Result.Success<UnitEntity, String> success);
         UnitEntity existingUnit = ((Result.Success<UnitEntity, String>) getResult).result();
 
-        UnitEntity updatedUnit = new UnitEntity(existingUnit.id(), "Liter", BaseUnit.MILLILITER, 1000.0);
+        UnitEntity updatedUnit = new UnitEntity(existingUnit.id(), "Liter", BaseUnit.MILLILITER, 1000.0, false);
         Result<UnitEntity, String> updateResult = unitRepository.update(updatedUnit);
         assertInstanceOf(Result.Success.class, updateResult);
 
@@ -70,7 +70,7 @@ public class UnitRepositoryTest {
 
     @Test
     public void testDelete() {
-        UnitEntity unit = new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0);
+        UnitEntity unit = new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0, false);
         unitRepository.add(unit);
 
         Result<UnitEntity, String> retrievedResult = unitRepository.getById(1);
@@ -85,8 +85,8 @@ public class UnitRepositoryTest {
 
     @Test
     public void testGetAll() {
-        unitRepository.add(new UnitEntity("Cup", BaseUnit.GRAM, 250.0));
-        unitRepository.add(new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0));
+        unitRepository.add(new UnitEntity("Cup", BaseUnit.GRAM, 250.0, false));
+        unitRepository.add(new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0, false));
 
         Result<List<UnitEntity>, String> result = unitRepository.getAll();
         assertTrue(result instanceof Result.Success<List<UnitEntity>, String> success);
@@ -99,9 +99,9 @@ public class UnitRepositoryTest {
 
     @Test
     public void testGetAllDerivedFromGrams() {
-        unitRepository.add(new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0));
-        unitRepository.add(new UnitEntity(0, "Milligram", BaseUnit.GRAM, 0.001));
-        unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.MILLILITER, 300.0));
+        unitRepository.add(new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0, false));
+        unitRepository.add(new UnitEntity(0, "Milligram", BaseUnit.GRAM, 0.001, false));
+        unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.MILLILITER, 300.0, false));
 
         Result<List<UnitEntity>, String> result = unitRepository.getAllDerivedFromGrams();
         assertTrue(result instanceof Result.Success<List<UnitEntity>, String> success);
@@ -114,9 +114,9 @@ public class UnitRepositoryTest {
 
     @Test
     public void testGetAllDerivedFromMilliliter() {
-        unitRepository.add(new UnitEntity(0, "Milliliter", BaseUnit.MILLILITER, 1.0));
-        unitRepository.add(new UnitEntity(0, "Centiliter", BaseUnit.MILLILITER, 0.01));
-        unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.GRAM, 300.0));
+        unitRepository.add(new UnitEntity(0, "Milliliter", BaseUnit.MILLILITER, 1.0, false));
+        unitRepository.add(new UnitEntity(0, "Centiliter", BaseUnit.MILLILITER, 0.01, false));
+        unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.GRAM, 300.0, false));
 
         Result<List<UnitEntity>, String> result = unitRepository.getAllDerivedFromMilliliter();
         assertTrue(result instanceof Result.Success<List<UnitEntity>, String> success);
