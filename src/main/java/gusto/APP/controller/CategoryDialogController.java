@@ -3,6 +3,7 @@ package gusto.APP.controller;
 import com.github.sviperll.result4j.Result;
 import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.CategoryDialog;
+import gusto.AppContext;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.models.CategoryModel;
@@ -21,12 +22,23 @@ import java.util.Optional;
 @Component
 public class CategoryDialogController extends DatabaseModelDialogController<CategoryModel, CategoryDialog> {
     private CategoryModel categoryModel = null;
-    private final ICategoryFacade categoryFacade;
-
+    private ICategoryFacade categoryFacade;
+    private FacadeFactory factory;
     @Autowired
-    public CategoryDialogController(FacadeFactory factory) {
+    private CategoryDialogController(FacadeFactory factory) {
+
         super(new CategoryDialog());
+        this.factory = factory;
+    }
+
+    private void init() {
         categoryFacade = factory.createFacade(ICategoryFacade.class);
+    }
+
+    public static CategoryDialogController build() {
+        CategoryDialogController categoryController = AppContext.getClass(CategoryDialogController.class);
+        categoryController.init();
+        return categoryController;
     }
 
     public boolean setModel(int id) {

@@ -7,6 +7,7 @@ import gusto.APP.model.SortedListModel;
 import gusto.APP.utils.ModelGenerator;
 import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.FilterDialog;
+import gusto.AppContext;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.facades.interfaces.IIngredientFacade;
@@ -32,21 +33,31 @@ import java.util.function.Supplier;
 public class FilterDialogController extends ModelDialogController<RecipeFilterModel, FilterDialog> {
     private RecipeFilterModel filterModel = null;
     private ComboBoxModelAdapter<CategoryModel> categoryAdapter;
+    private FacadeFactory factory;
 
     private final Set<IngredientModel> allIngredients = new TreeSet<>(Comparator.comparing(IngredientModel::name));
     private final SortedListModel<IngredientModel> availableItemsListModel = new SortedListModel<>(Comparator.comparing(IngredientModel::name));
     private final ArrayList<IngredientModel> selectedIngredients = new ArrayList<>();
 
     @Autowired
-    public FilterDialogController(FacadeFactory factory) {
+    private FilterDialogController(FacadeFactory factory) {
         super(new FilterDialog());
-
-        setIngredients(factory.createFacade(IIngredientFacade.class));
-        setCategories(factory.createFacade(ICategoryFacade.class));
+        this.factory = factory;
 
         JButton clearFilterButton = new JButton("Cancel filter");
         clearFilterButton.addActionListener(e -> clearFilter());
         super.addButton(clearFilterButton);
+    }
+
+    private void init() {
+        setIngredients(factory.createFacade(IIngredientFacade.class));
+        setCategories(factory.createFacade(ICategoryFacade.class));
+    }
+
+    public static FilterDialogController build() {
+        FilterDialogController filterController = AppContext.getClass(FilterDialogController.class);
+        filterController.init();
+        return filterController;
     }
 
     private void setCategories(ICategoryFacade categoryFacade) {

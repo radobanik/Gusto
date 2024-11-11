@@ -2,6 +2,7 @@ package gusto.APP.controller;
 
 import com.github.sviperll.result4j.Result;
 import gusto.APP.view.dialogs.UnitDialog;
+import gusto.AppContext;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.IUnitFacade;
 import gusto.BL.models.IngredientModel;
@@ -17,15 +18,25 @@ import java.util.Objects;
 @Controller
 public class UnitDialogController extends DatabaseModelDialogController<UnitModel, UnitDialog> {
     private UnitModel unitModel = null;
-    private final IUnitFacade unitFacade;
-
+    private IUnitFacade unitFacade;
+    private FacadeFactory factory;
     private final ComboBoxModel<BaseUnit> baseUnitModel = new DefaultComboBoxModel<>(BaseUnit.values());
 
     @Autowired
-    public UnitDialogController(FacadeFactory factory) {
+    private UnitDialogController(FacadeFactory factory) {
         super(new UnitDialog());
+        this.factory = factory;
+    }
+
+    private void init() {
         unitFacade = factory.createFacade(IUnitFacade.class);
         dialog.setBaseUnitsComboBoxModel(baseUnitModel);
+    }
+
+    public static UnitDialogController build() {
+        UnitDialogController unitController = AppContext.getClass(UnitDialogController.class);
+        unitController.init();
+        return unitController;
     }
 
     @Override

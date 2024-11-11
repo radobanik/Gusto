@@ -27,21 +27,18 @@ import java.util.Optional;
 @Controller
 public class RecipeDialogController extends DatabaseModelDialogController<RecipeDetailModel, RecipeDialog> {
     private RecipeDetailModel recipeModel = null;
-    private final IRecipeFacade recipeFacade;
-    private final IIngredientFacade ingredientFacade;
+    private IRecipeFacade recipeFacade;
+    private IIngredientFacade ingredientFacade;
+    private FacadeFactory factory;
     private ComboBoxModel<CategoryModel> categoryListModel;
     private final DefaultListModel<UnitModel> units = new DefaultListModel<>();
     private RecipeIngredientsTableModel ingredientsTableModel;
     public static final int NOT_CREATED_RECIPE_INGREDIENT_ID = -1;
 
     @Autowired
-    public RecipeDialogController(FacadeFactory factory) {
+    private RecipeDialogController(FacadeFactory factory) {
         super(new RecipeDialog());
-        recipeFacade = factory.createFacade(IRecipeFacade.class);
-        ingredientFacade = factory.createFacade(IIngredientFacade.class);
-
-        setCategories(factory.createFacade(ICategoryFacade.class));
-        setUnits(factory.createFacade(IUnitFacade.class));
+        this.factory = factory;
 
         ingredientsTableModel = new RecipeIngredientsTableModel(new ArrayList<>(), true);
         dialog.setIngredientsTableModel(ingredientsTableModel);
@@ -60,6 +57,19 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         });
     }
 
+    private void init() {
+        recipeFacade = factory.createFacade(IRecipeFacade.class);
+        ingredientFacade = factory.createFacade(IIngredientFacade.class);
+
+        setCategories(factory.createFacade(ICategoryFacade.class));
+        setUnits(factory.createFacade(IUnitFacade.class));
+    }
+
+    public static RecipeDialogController build() {
+        RecipeDialogController recipeController = AppContext.getClass(RecipeDialogController.class);
+        recipeController.init();
+        return recipeController;
+    }
     private void setCategories(ICategoryFacade categoryFacade) {
         var categoryListModel = new DefaultListModel<CategoryModel>();
 
@@ -93,7 +103,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
 
     @Override
     public boolean validateAndSave() {
-        return false;
+        return true;
     }
 
     @Override
@@ -128,20 +138,19 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
 
     private ListModel<IngredientModel> getAvailableIngredients() {
         var result = ingredientFacade.getAll();
-        List availableIngredients = new ArrayList<IngredientModel>();
+        List<IngredientModel> availableIngredients = new ArrayList<>();
         if (result instanceof Result.Success<List<IngredientModel>, String> success) {
             availableIngredients.addAll(success.result());
         }
 
-        availableIngredients.removeAll(ingredientsTableModel.getList().stream().map(re -> re.ingredient()).toList());
+        availableIngredients.removeAll(ingredientsTableModel.getList().stream().map(RecipeIngredientModel::ingredient).toList());
         DefaultListModel<IngredientModel> ingredientListModel = new DefaultListModel<>();
         ingredientListModel.addAll(availableIngredients);
         return ingredientListModel;
     }
 
     private void addAction() {
-        var ridc = AppContext.getContext().getBean(RecipeIngredientDialogController.class);
-        ridc.setListModels(getAvailableIngredients(), units);
+        var ridc = RecipeIngredientDialogController.build(getAvailableIngredients(), units);
         ridc.setRecipe(recipeModel);
         Optional<RecipeIngredientModel> result = ridc.showDialog(null, "Add ingredient");
         if (result.isEmpty()) {
@@ -155,9 +164,9 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     private void editAction() {
         JTable table = dialog.getIngredientsTable();
         RecipeIngredientModel recipeIngredientModel = ingredientsTableModel.getEntity(table.convertRowIndexToModel(table.getSelectedRow()));
-        var ridc = AppContext.getContext().getBean(RecipeIngredientDialogController.class);
-        ridc.setListModels(getAvailableIngredients(), units);
-        ridc.setModel();
+        var ridc = RecipeIngredientDialogController.build(getAvailableIngredients(), units);
+        ridc.setModel(recipeIngredientModel.id());
+        ridc.setRecipe(recipeModel);
         ridc.showDialog(null, "Edit ingredient");
     }
 

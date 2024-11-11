@@ -3,11 +3,9 @@ package gusto.APP.controller;
 import com.github.sviperll.result4j.Result;
 import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.view.dialogs.RecipeIngredientDialog;
+import gusto.AppContext;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.facades.interfaces.ICategoryFacade;
-import gusto.BL.facades.interfaces.IIngredientFacade;
-import gusto.BL.facades.interfaces.IRecipeIngredientFacade;
-import gusto.BL.facades.interfaces.IUnitFacade;
+import gusto.BL.facades.interfaces.*;
 import gusto.BL.models.*;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,15 +21,15 @@ import java.util.Optional;
 public class RecipeIngredientDialogController extends DatabaseModelDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
     private RecipeIngredientModel recipeIngredientModel = null;
     private RecipeListModel recipe = null;
-    private final IRecipeIngredientFacade recipeIngredientFacade;
+    private IRecipeIngredientFacade recipeIngredientFacade;
+    private FacadeFactory factory;
     private ComboBoxModel<IngredientModel> ingredientListModel;
     private ComboBoxModel<UnitModel> unitListModel;
 
     @Autowired
-    public RecipeIngredientDialogController(FacadeFactory factory) {
+    private RecipeIngredientDialogController(FacadeFactory factory) {
         super(new RecipeIngredientDialog());
-        recipeIngredientFacade = factory.createFacade(IRecipeIngredientFacade.class);
-
+        this.factory = factory;
         dialog.setAddAction(new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -40,13 +38,24 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
         });
     }
 
-    public void setListModels(ListModel<IngredientModel> ingredientListModel, ListModel<UnitModel> unitListModel) {
+    private void init() {
+        recipeIngredientFacade = factory.createFacade(IRecipeIngredientFacade.class);
+    }
+
+    private void setListModels(ListModel<IngredientModel> ingredientListModel, ListModel<UnitModel> unitListModel) {
         this.ingredientListModel = new ComboBoxModelAdapter<>(ingredientListModel);
         this.unitListModel = new ComboBoxModelAdapter<>(unitListModel);
         this.ingredientListModel.setSelectedItem(null);
         this.unitListModel.setSelectedItem(null);
         dialog.setIngredientModel(this.ingredientListModel);
         dialog.setUnitModel(this.unitListModel);
+    }
+
+    public static RecipeIngredientDialogController build(ListModel<IngredientModel> ingredientListModel, ListModel<UnitModel> unitListModel) {
+        RecipeIngredientDialogController recipeIngredientController = AppContext.getClass(RecipeIngredientDialogController.class);
+        recipeIngredientController.init();
+        recipeIngredientController.setListModels(ingredientListModel, unitListModel);
+        return recipeIngredientController;
     }
 
     @Override
@@ -132,7 +141,7 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
     }
 
     private void addAction() {
-        IngredientDialogController idc = new IngredientDialogController(null);
+        IngredientDialogController idc = IngredientDialogController.build();
         idc.showDialog(null, "New ingredient");
     }
 }

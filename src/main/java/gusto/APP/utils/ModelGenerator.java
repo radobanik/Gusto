@@ -16,26 +16,26 @@ public class ModelGenerator {
 
     public ModelGenerator() {
         this.ingredients = List.of(
-                new IngredientModel(0, "Flour", 12),
-                new IngredientModel(1, "Milk", 30),
-                new IngredientModel(2, "Eggs", 120)
+                new IngredientModel(1, "Flour", 12),
+                new IngredientModel(2, "Milk", 30),
+                new IngredientModel(3, "Eggs", 120)
         );
 
         this.categories = List.of(
-                new CategoryModel(0, "Vegan", "#66cdaa"),
-                new CategoryModel(1, "Easy To Prepare", "#ff6347"),
-                new CategoryModel(2, "Gluten-free", "#4b0082")
+                new CategoryModel(1, "Vegan", "#66cdaa"),
+                new CategoryModel(2, "Easy To Prepare", "#ff6347"),
+                new CategoryModel(3, "Gluten-free", "#4b0082")
         );
 
         this.units = List.of(
-                new UnitModel(0, "Litre", BaseUnit.MILLILITER, 1000, false),
-                new UnitModel(1, "Teaspoon", BaseUnit.GRAM, 5, false)
+                new UnitModel(1, "Litre", BaseUnit.MILLILITER, 1000, false),
+                new UnitModel(2, "Teaspoon", BaseUnit.GRAM, 5, false)
         );
 
         this.recipes = List.of(
-                new RecipeDetailModel(0, "Salad Caesar", "Some description", new ArrayList<RecipeIngredientModel>(), categories.get(0), 1, "Instructions - unclear", 1, 1, LocalDateTime.now()),
-                new RecipeDetailModel(1, "Bread with butter", "Long ",
-                        new ArrayList<RecipeIngredientModel>(), categories.get(2), 1, "Instructions - do you need them?",
+                new RecipeDetailModel(1, "Salad Caesar", "Some description", new ArrayList<RecipeIngredientModel>(), categories.get(0), 1, "Instructions - unclear", 1, 1, LocalDateTime.now()),
+                new RecipeDetailModel(2, "Bread with butter", "Long ",
+                        new ArrayList<RecipeIngredientModel>(), categories.get(1), 2, "Instructions - do you need them?",
                         1, 1, LocalDateTime.now())
         );
 

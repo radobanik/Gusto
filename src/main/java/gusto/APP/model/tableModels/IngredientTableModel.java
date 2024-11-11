@@ -50,7 +50,7 @@ public class IngredientTableModel extends MainTableModel {
     @Override
     public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
         var instance = (IngredientModel) baseInstance;
-        var controller = AppContext.getContext().getBean(IngredientDialogController.class);
+        var controller = IngredientDialogController.build();
         if (instance != null) {
             controller.setModel(instance.id());
         }

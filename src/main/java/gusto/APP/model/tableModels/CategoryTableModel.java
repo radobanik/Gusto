@@ -56,7 +56,7 @@ public class CategoryTableModel extends MainTableModel {
     @Override
     public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
         var instance = (CategoryModel) baseInstance;
-        var controller = AppContext.getContext().getBean(CategoryDialogController.class);
+        var controller = CategoryDialogController.build();
         if (instance != null) {
             controller.setModel(instance.id());
         }

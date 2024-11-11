@@ -58,7 +58,7 @@ public class UnitTableModel extends MainTableModel {
     @Override
     public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
         var instance = (IngredientModel) baseInstance;
-        var controller = AppContext.getContext().getBean(UnitDialogController.class);
+        var controller = UnitDialogController.build();
         if (instance != null) {
             controller.setModel(instance.id());
         }

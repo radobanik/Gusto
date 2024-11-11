@@ -35,8 +35,6 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
             if (validateAndSave()) {
                 modelToReturn = Optional.of(getEntity());
                 dialogContainer.dispose();
-            } else {
-                JOptionPane.showMessageDialog(dialog.getMainPanel(), "Invalid input");
             }
         });
 

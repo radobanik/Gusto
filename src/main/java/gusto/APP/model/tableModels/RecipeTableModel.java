@@ -75,7 +75,7 @@ public class RecipeTableModel extends MainTableModel {
         }
 
         var instance = (RecipeDetailModel) baseInstance;
-        var controller = AppContext.getContext().getBean(RecipeDialogController.class);
+        var controller = RecipeDialogController.build();
         if (instance != null) {
             controller.setModel(instance.id());
         }
