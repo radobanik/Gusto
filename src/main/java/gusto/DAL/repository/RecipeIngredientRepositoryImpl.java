@@ -240,10 +240,6 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
 
             stmt.setInt(1, recipeId);
 
-            if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No recipe ingredient found with the given ID."));
-            }
-
             return Result.success(null);
         } catch (SQLException e) {
             return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
