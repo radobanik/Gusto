@@ -7,9 +7,12 @@ import gusto.BL.models.IngredientModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
 import gusto.DAL.entities.IngredientEntity;
+import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.repository.interfaces.IngredientRepository;
+import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -19,142 +22,225 @@ import java.util.List;
 public class IngredientFacade extends FacadeBase implements IIngredientFacade {
 
     private final IngredientMapper ingredientMapper;
-    private final UnitOfWorkFactory unitOfWorkFactory;
 
     @Autowired
     public IngredientFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
-        super(logger);
+        super(unitOfWorkFactory, logger);
         ingredientMapper = IngredientMapper.INSTANCE;
-        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     @Override
     public Result<Void, String> delete(int id) {
+        final var userErrorMessage = "Error deleting Ingredient";
         try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var guardIfIngredientUsedInRecipesResult = guardIfIngredientUsedInRecipes(unitOfWork, id);
+            if (!(guardIfIngredientUsedInRecipesResult instanceof Result.Success<Void, String>)) {
+                return guardIfIngredientUsedInRecipesResult;
+            }
+
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
-            ingredientRepository.delete(id);
+            var ingredientDeleteResult = ingredientRepository.delete(id);
+            if (!(ingredientDeleteResult instanceof Result.Success<Void, String>)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error deleting Ingredient with ID %d: %s", id, ((Result.Error<Void, String>) ingredientDeleteResult).error())),
+                        userErrorMessage);
+            }
             unitOfWork.commit();
-            return new Result.Success(null); // Indicate success with no additional value
+            return new Result.Success<>(null);
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage);
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error deleting Ingredient with ID %d: %s", id, e.getMessage())));
-            return new Result.Error(String.format("Error deleting Ingredient with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error deleting Ingredient with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage);
         }
     }
 
     @Override
     public Result<IngredientModel, String> get(int id) {
+        final var userErrorMessage = "Error getting Ingredient";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
-            Result<IngredientEntity, String> ingredientEntityResult = ingredientRepository.getById(id);
-            if (ingredientEntityResult instanceof Result.Success<IngredientEntity, String> success) {
-                return new Result.Success(ingredientMapper.toModel(success.result()));
-            } else if (ingredientEntityResult instanceof Result.Error<IngredientEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient with ID %d: %s", id, error.error())));
-                return new Result.Error(String.format("Error retrieving Ingredient with ID %d: %s", id, error.error()));
+            var ingredientEntityResult = ingredientRepository.getById(id);
+
+            if (!(ingredientEntityResult instanceof Result.Success<IngredientEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient with ID %d: %s", id, ((Result.Error<IngredientEntity, String>) ingredientEntityResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", id)));
-            return new Result.Error(String.format("Unexpected result type for ID %d", id));
+            return new Result.Success<>(ingredientMapper.toModel(success.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error getting Ingredient with ID %d: %s", id, e.getMessage())));
-            return new Result.Error(String.format("Error getting Ingredient with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error getting Ingredient with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
     @Override
     public Result<List<IngredientModel>, String> getAll() {
+        final var userErrorMessage = "Error getting Ingredients";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
-            Result<List<IngredientEntity>, String> ingredientEntityResult = ingredientRepository.getAll();
-
-            if (ingredientEntityResult instanceof Result.Success<List<IngredientEntity>, String> success) {
-                return new Result.Success(ingredientMapper.toModelList(success.result()));
-            } else if (ingredientEntityResult instanceof Result.Error<List<IngredientEntity>, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient list: %s", error.error())));
-                return new Result.Error(String.format("Error retrieving Ingredient list: %s", error.error()));
+            var ingredientEntityResult = ingredientRepository.getAll();
+            if (!(ingredientEntityResult instanceof Result.Success<List<IngredientEntity>, String> result)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient list: %s", ((Result.Error<List<IngredientEntity>, String>) ingredientEntityResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type"));
-            return new Result.Error("Unexpected result type");
+            return new Result.Success<>(ingredientMapper.toModelList(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient list: %s", e.getMessage())));
-            return new Result.Error(String.format("Error retrieving Ingredient list: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient list: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
     @Override
     public Result<IngredientModel, List<String>> save(IngredientModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
-            return new Result.Error(error.error());
+            return new Result.Error<>(error.error());
         }
+
+        var userErrorMessage = String.format("Error saving Ingredient: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
-            IngredientEntity ingredientEntity = ingredientMapper.toEntity(model);
-            var saveResult = ingredientRepository.add(ingredientEntity);
-            if (saveResult instanceof Result.Success<IngredientEntity, String> success) {
-                unitOfWork.commit();
-                return new Result.Success(ingredientMapper.toModel(success.result()));
-            } else if (saveResult instanceof Result.Error<IngredientEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving ingredient: %s", error.error())));
-                return new Result.Error(String.format("Error saving ingredient: %s", error.error()));
+            var ingredientEntity = ingredientMapper.toEntity(model);
+
+            var guardIfIngredientNameAlreadyUsedResult = guardIfIngredientNameAlreadyUsed(ingredientRepository, model.name());
+
+            if (!(guardIfIngredientNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfIngredientNameAlreadyUsedResult).error()));
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when saving ingredient"));
-            return new Result.Error("Unexpected result type when saving ingredient");
+
+            var saveResult = ingredientRepository.add(ingredientEntity);
+
+            if (!(saveResult instanceof Result.Success<IngredientEntity, String> result)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error saving Ingredient: %s", ((Result.Error<IngredientEntity, String>) saveResult).error())),
+                        userErrorMessage
+                );
+            }
+            unitOfWork.commit();
+            return new Result.Success<>(ingredientMapper.toModel(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving ingredient: %s", e.getMessage())));
-            return new Result.Error(String.format("Error saving ingredient: %s", e.getMessage()));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error saving Ingredient: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
     @Override
     public Result<IngredientModel, List<String>> update(IngredientModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
-            return new Result.Error(error.error());
+            return new Result.Error<>(error.error());
         }
+
+        var userErrorMessage = String.format("Error updating Ingredient: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
 
-            Result<IngredientEntity, String> ingredientEntityResult = ingredientRepository.getById(model.id());
+            var guardIfIngredientNameAlreadyUsedResult = guardIfIngredientNameAlreadyUsed(ingredientRepository, model.name());
 
-            if (ingredientEntityResult instanceof Result.Success<IngredientEntity, String>) {
-                Result<IngredientEntity, String> updateResult = ingredientRepository.update(ingredientMapper.toEntity(model));
-                if (updateResult instanceof Result.Success<IngredientEntity, String> updatedSuccess) {
-                    unitOfWork.commit();
-                    return new Result.Success(ingredientMapper.toModel(updatedSuccess.result()));
-                } else if (updateResult instanceof Result.Error<IngredientEntity, String> updateError) {
-                    logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating ingredient: %s", updateError.error())));
-                    return new Result.Error(String.format("Error updating ingredient: %s", updateError.error()));
-                }
-                logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when updating ingredient"));
-                return new Result.Error("Unexpected result type when updating ingredient");
-            } else if (ingredientEntityResult instanceof Result.Error<IngredientEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient with ID %d: %s", model.id(), error.error())));
-                return new Result.Error(String.format("Error retrieving Ingredient with ID %d: %s", model.id(), error.error()));
+            if (!(guardIfIngredientNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfIngredientNameAlreadyUsedResult).error()));
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", model.id())));
-            return new Result.Error(String.format("Unexpected result type for ID %d", model.id()));
+
+            var getByIdResult = ingredientRepository.getById(model.id());
+
+            if (!(getByIdResult instanceof Result.Success<IngredientEntity, String>)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient with ID %d: %s", model.id(), ((Result.Error<IngredientEntity, String>) getByIdResult).error())),
+                        userErrorMessage
+                );
+            }
+
+            var updateResult = ingredientRepository.update(ingredientMapper.toEntity(model));
+            if (!(updateResult instanceof Result.Success<IngredientEntity, String> updateResultInstance)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error updating Ingredient: %s", ((Result.Error<IngredientEntity, String>) updateResult).error())),
+                        userErrorMessage
+                );
+            }
+
+            unitOfWork.commit();
+            return new Result.Success<>(ingredientMapper.toModel(updateResultInstance.result()));
+
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating ingredient: %s", e.getMessage())));
-            return new Result.Error(String.format("Error updating ingredient: %s", e.getMessage()));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error updating Ingredient: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
+    }
+
+    private Result<Void, String> guardIfIngredientUsedInRecipes(UnitOfWork unitOfWork, int ingredientId) {
+        var recipeRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
+        var recipeIngredientsResult = recipeRepository.getByIngredientId(ingredientId);
+
+        if (!(recipeIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, String> successResult)) {
+            final var userErrorMessage = "Error getting Ingredient";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients for Ingredient with ID %d: %s",
+                            ingredientId, ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientsResult).error())),
+                    userErrorMessage);
+        }
+
+        if (!successResult.result().isEmpty()) {
+            final var userErrorMessageIngredientUsedInRecipes = "Error deleting Ingredient - it is assigned to recipes";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Cannot delete Ingredient with ID %d because it is used in existing recipes.",
+                            ingredientId)),
+                    userErrorMessageIngredientUsedInRecipes);
+        }
+
+        return Result.success(null);
+    }
+
+    private Result<Void, String> guardIfIngredientNameAlreadyUsed(IngredientRepository ingredientRepository, String ingredientName) {
+        var ingredientFetchByNameResult = ingredientRepository.getByName(ingredientName);
+
+        if (ingredientFetchByNameResult instanceof Result.Success<IngredientEntity, String>) {
+            final var userErrorMessage = String.format("Ingredient with name %s exists", ingredientName);
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Ingredient with name %s exists", ingredientName)),
+                    userErrorMessage);
+        }
+
+        return Result.success(null);
     }
 }

@@ -1,6 +1,5 @@
 package gusto.DAL.repository.factories.interfaces;
 
-import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.interfaces.Repository;
 
 public interface RepositoryFactory {

@@ -6,12 +6,14 @@ import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.CategoryEntity;
 import gusto.DAL.repository.interfaces.CategoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Repository;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Repository
 public class CategoryRepositoryImpl extends BaseRepository implements CategoryRepository {
@@ -112,6 +114,30 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
     }
 
     @Override
+    public Result<CategoryEntity, String> getByName(String name) {
+        final String selectSql = "SELECT * FROM categories WHERE name = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(selectSql)) {
+            stmt.setString(1, name);
+
+            ResultSet rs = stmt.executeQuery();
+
+            if (!rs.next()) {
+                return Result.error(ErrorMessageFormatter.formatError(String.format("Category with name '%s' not found.", name)));
+            }
+
+            return Result.success(new CategoryEntity(
+                    rs.getInt("id"),
+                    rs.getString("name"),
+                    rs.getString("color")
+            ));
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+        }
+    }
+
+    @Override
     public Result<List<CategoryEntity>, String> getAll() {
         final String query = "SELECT * FROM categories";
 
@@ -135,4 +161,42 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
             return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
     }
+
+    @Override
+    public Result<Map<Integer, CategoryEntity>, String> getCategoriesByRecipeIds(List<Integer> recipeIds) {
+        if (recipeIds == null || recipeIds.isEmpty()) {
+            return Result.success(new HashMap<>());
+        }
+
+        final String ids = recipeIds.stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(", "));
+
+        final String query = "SELECT r.id AS recipe_id, c.id AS category_id, c.name, c.color " +
+                "FROM categories c " +
+                "JOIN recipes r ON r.category_id = c.id " +
+                "WHERE r.id IN (" + ids + ")";
+
+        try (Connection conn = dbContext.getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            ResultSet rs = stmt.executeQuery(query);
+            Map<Integer, CategoryEntity> recipeCategoryMap = new HashMap<>();
+
+            while (rs.next()) {
+                int recipeId = rs.getInt("recipe_id");
+                CategoryEntity category = new CategoryEntity(
+                        rs.getInt("category_id"),
+                        rs.getString("name"),
+                        rs.getString("color")
+                );
+                recipeCategoryMap.put(recipeId, category);
+            }
+
+            return Result.success(recipeCategoryMap);
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+        }
+    }
+
 }

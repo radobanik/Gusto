@@ -6,10 +6,13 @@ import gusto.BL.mappers.UnitMapper;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.DAL.entities.RecipeIngredientEntity;
 import gusto.DAL.entities.UnitEntity;
+import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
 import gusto.DAL.repository.interfaces.UnitRepository;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -19,141 +22,225 @@ import java.util.List;
 public class UnitFacade extends FacadeBase implements IUnitFacade {
 
     private final UnitMapper unitMapper;
-    private final UnitOfWorkFactory unitOfWorkFactory;
 
     @Autowired
     public UnitFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
-        super(logger);
+        super(unitOfWorkFactory, logger);
         unitMapper = UnitMapper.INSTANCE;
-        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     @Override
     public Result<Void, String> delete(int id) {
+        final var userErrorMessage = "Error deleting Unit";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var guardIfUnitUsedInRecipesResult = guardIfUnitUsedInRecipes(unitOfWork, id);
+            if (!(guardIfUnitUsedInRecipesResult instanceof Result.Success<Void, String>)) {
+                return guardIfUnitUsedInRecipesResult;
+            }
+
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            unitRepository.delete(id);
+            var unitDeleteResult = unitRepository.delete(id);
+            if (!(unitDeleteResult instanceof Result.Success<Void, String>)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, ((Result.Error<Void, String>) unitDeleteResult).error())),
+                        userErrorMessage);
+            }
             unitOfWork.commit();
-            return new Result.Success(null);
+            return new Result.Success<>(null);
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage);
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage())));
-            return new Result.Error(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage);
         }
     }
 
     @Override
     public Result<UnitModel, String> get(int id) {
+        final var userErrorMessage = "Error getting Unit";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            Result<UnitEntity, String> unitEntityResult = unitRepository.getById(id);
-            if (unitEntityResult instanceof Result.Success<UnitEntity, String> success) {
-                return new Result.Success(unitMapper.toModel(success.result()));
-            } else if (unitEntityResult instanceof Result.Error<UnitEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", id, error.error())));
-                return new Result.Error(String.format("Error retrieving Unit with ID %d: %s", id, error.error()));
+            var unitEntityResult = unitRepository.getById(id);
+            if (!(unitEntityResult instanceof Result.Success<UnitEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", id, ((Result.Error<UnitEntity, String>) unitEntityResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", id)));
-            return new Result.Error(String.format("Unexpected result type for ID %d", id));
+            return new Result.Success<>(unitMapper.toModel(success.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error getting Unit with ID %d: %s", id, e.getMessage())));
-            return new Result.Error(String.format("Error getting Unit with ID %d: %s", id, e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error getting Unit with ID %d: %s", id, e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
     @Override
     public Result<List<UnitModel>, String> getAll() {
+        final var userErrorMessage = "Error getting Units";
+
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            Result<List<UnitEntity>, String> unitEntityResult = unitRepository.getAll();
-
-            if (unitEntityResult instanceof Result.Success<List<UnitEntity>, String> success) {
-                return new Result.Success(unitMapper.toModelList(success.result()));
-            } else if (unitEntityResult instanceof Result.Error<List<UnitEntity>, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", error.error())));
-                return new Result.Error(String.format("Error retrieving Unit list: %s", error.error()));
+            var unitEntityResult = unitRepository.getAll();
+            if (!(unitEntityResult instanceof Result.Success<List<UnitEntity>, String> result)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", ((Result.Error<List<UnitEntity>, String>) unitEntityResult).error())),
+                        userErrorMessage
+                );
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type"));
-            return new Result.Error("Unexpected result type");
+            return new Result.Success<>(unitMapper.toModelList(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", e.getMessage())));
-            return new Result.Error(String.format("Error retrieving Unit list: %s", e.getMessage()));
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
     @Override
     public Result<UnitModel, List<String>> save(UnitModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
-            return new Result.Error(error.error());
+            return new Result.Error<>(error.error());
         }
+
+        var userErrorMessage = String.format("Error saving Unit: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            UnitEntity unitEntity = unitMapper.toEntity(model);
-            var saveResult = unitRepository.add(unitEntity);
-            if (saveResult instanceof Result.Success<UnitEntity, String> success) {
-                unitOfWork.commit();
-                return new Result.Success(unitMapper.toModel(success.result()));
-            } else if (saveResult instanceof Result.Error<UnitEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving unit: %s", error.error())));
-                return new Result.Error(String.format("Error saving unit: %s", error.error()));
+
+            var guardIfUnitNameAlreadyUsedResult = guardIfUnitNameAlreadyUsed(unitRepository, model.name());
+
+            if (!(guardIfUnitNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfUnitNameAlreadyUsedResult).error()));
             }
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when saving unit"));
-            return new Result.Error("Unexpected result type when saving unit");
+
+            var saveResult = unitRepository.add(unitMapper.toEntity(model));
+
+            if (!(saveResult instanceof Result.Success<UnitEntity, String> result)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error saving Unit: %s", ((Result.Error<UnitEntity, String>) saveResult).error())),
+                        userErrorMessage
+                );
+            }
+
+            unitOfWork.commit();
+            return new Result.Success<>(unitMapper.toModel(result.result()));
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error saving unit: %s", e.getMessage())));
-            return new Result.Error(String.format("Error saving unit: %s", e.getMessage()));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error saving Unit: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
     }
 
     @Override
     public Result<UnitModel, List<String>> update(UnitModel model) {
-        Result<Boolean, List<String>> validationResult = validate(model);
+        var validationResult = validate(model);
 
         if (validationResult instanceof Result.Error<Boolean, List<String>> error) {
-            return new Result.Error(error.error());
+            return new Result.Error<>(error.error());
         }
+
+        var userErrorMessage = String.format("Error updating Unit: %s", model.name());
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
-            Result<UnitEntity, String> unitEntityResult = unitRepository.getById(model.id());
 
-            if (unitEntityResult instanceof Result.Success<UnitEntity, String> success) {
-                Result<UnitEntity, String> updateResult = unitRepository.update(unitMapper.toEntity(model));
-                if (updateResult instanceof Result.Success<UnitEntity, String> updatedSuccess) {
-                    unitOfWork.commit();
-                    return new Result.Success(unitMapper.toModel(updatedSuccess.result()));
-                } else if (updateResult instanceof Result.Error<UnitEntity, String> updateError) {
-                    logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating unit: %s", updateError.error())));
-                    return new Result.Error(String.format("Error updating unit: %s", updateError.error()));
-                }
-                logger.logError(ErrorMessageFormatter.formatError("Unexpected result type when updating unit"));
-                return new Result.Error("Unexpected result type when updating unit");
-            } else if (unitEntityResult instanceof Result.Error<UnitEntity, String> error) {
-                logger.logError(ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", model.id(), error.error())));
-                return new Result.Error(String.format("Error retrieving Unit with ID %d: %s", model.id(), error.error()));
+            var guardIfUnitNameAlreadyUsedResult = guardIfUnitNameAlreadyUsed(unitRepository, model.name());
+
+            if (!(guardIfUnitNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfUnitNameAlreadyUsedResult).error()));
             }
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Unexpected result type for ID %d", model.id())));
-            return new Result.Error(String.format("Unexpected result type for ID %d", model.id()));
+
+            var getByIdResult = unitRepository.getById(model.id());
+
+            if (!(getByIdResult instanceof Result.Success<UnitEntity, String>)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", model.id(), ((Result.Error<UnitEntity, String>) getByIdResult).error())),
+                        userErrorMessage
+                );
+            }
+
+            var updateResult = unitRepository.update(unitMapper.toEntity(model));
+            if (!(updateResult instanceof Result.Success<UnitEntity, String> updateResultInstance)) {
+                return logAndReturnErrors(
+                        ErrorMessageFormatter.formatError(String.format("Error updating Unit: %s", ((Result.Error<UnitEntity, String>) updateResult).error())),
+                        userErrorMessage
+                );
+            }
+
+            unitOfWork.commit();
+            return new Result.Success<>(unitMapper.toModel(updateResultInstance.result()));
+
         } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())));
-            return new Result.Error(String.format("Error creating UnitOfWork: %s", e.getMessage()));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
+                    userErrorMessage
+            );
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError(String.format("Error updating unit: %s", e.getMessage())));
-            return new Result.Error(String.format("Error updating unit: %s", e.getMessage()));
+            return logAndReturnErrors(
+                    ErrorMessageFormatter.formatError(String.format("Error updating Unit: %s", e.getMessage())),
+                    userErrorMessage
+            );
         }
+    }
+
+    private Result<Void, String> guardIfUnitUsedInRecipes(UnitOfWork unitOfWork, int unitId) {
+        var recipeRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
+        var recipeIngredientsResult = recipeRepository.getByUnitId(unitId);
+
+        if (!(recipeIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, String> successResult)) {
+            final var userErrorMessage = "Error getting Unit";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients for Unit with ID %d: %s",
+                            unitId, ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientsResult).error())),
+                    userErrorMessage);
+        }
+
+        if (!successResult.result().isEmpty()) {
+            final var userErrorMessageIngredientUsedInRecipes = "Error deleting Unit - it is assigned to recipes";
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Cannot delete Unit with ID %d because it is used in existing recipes.",
+                            unitId)),
+                    userErrorMessageIngredientUsedInRecipes);
+        }
+
+        return Result.success(null);
+    }
+
+    private Result<Void, String> guardIfUnitNameAlreadyUsed(UnitRepository unitRepository, String unitName) {
+        var unitFetchByNameResult = unitRepository.getByName(unitName);
+
+        if (unitFetchByNameResult instanceof Result.Success<UnitEntity, String>) {
+            final var userErrorMessage = String.format("Unit with name %s exists", unitName);
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Unit with name %s exists", unitName)),
+                    userErrorMessage);
+        }
+
+        return Result.success(null);
     }
 }

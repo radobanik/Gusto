@@ -109,6 +109,31 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
     }
 
     @Override
+    public Result<IngredientEntity, String> getByName(String name) {
+        final String selectSql = "SELECT * FROM ingredients WHERE name = ?";
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(selectSql)) {
+
+            stmt.setString(1, name);
+            ResultSet rs = stmt.executeQuery();
+
+            if (!WasOperationSuccessful(rs.next())) {
+                return Result.error(ErrorMessageFormatter.formatError(
+                        String.format("Ingredient with name '%s' not found.", name)));
+            }
+
+            return Result.success(new IngredientEntity(
+                    rs.getInt("id"),
+                    rs.getString("name"),
+                    rs.getInt("kcal")
+            ));
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+        }
+    }
+
+
+    @Override
     public Result<List<IngredientEntity>, String> getAll() {
         final String query = "SELECT * FROM ingredients";
         try (Connection conn = dbContext.getConnection();

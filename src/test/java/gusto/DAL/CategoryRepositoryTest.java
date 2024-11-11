@@ -1,37 +1,27 @@
 package gusto.DAL;
 
 import com.github.sviperll.result4j.Result;
-import gusto.APP.config.ConfigLoader;
-import gusto.BL.models.CategoryModel;
-import gusto.DAL.database.H2DbContext;
-import gusto.DAL.database.interfaces.DbContext;
+import gusto.AppContext;
 import gusto.DAL.entities.CategoryEntity;
-import gusto.DAL.repository.CategoryRepositoryImpl;
 import gusto.DAL.repository.interfaces.CategoryRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import org.springframework.stereotype.Component;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 
-@Component
-public class CategoryRepositoryTest {
+import static org.junit.jupiter.api.Assertions.*;
 
-    @Autowired
-    private DbContext dbContext;
-    @Autowired
-    private CategoryRepository categoryRepository;
+public class CategoryRepositoryTest extends DALTestsBase {
+
+    private final CategoryRepository categoryRepository;
+
+    CategoryRepositoryTest() {
+        categoryRepository = AppContext.getContext().getBean(CategoryRepository.class);
+    }
 
     @BeforeEach
     public void setUp() {
-        dbContext = new H2DbContext(new ConfigLoader());
-        categoryRepository = new CategoryRepositoryImpl(dbContext);
         dbContext.cleanDatabase();
     }
 
@@ -43,7 +33,7 @@ public class CategoryRepositoryTest {
     @Test
     public void testAddCategory() {
         // Arrange
-        CategoryEntity newCategory = new CategoryEntity("Test Category", "Blue");
+        var newCategory = new CategoryEntity("Test Category", "Blue");
 
         // Act
         var result = categoryRepository.add(newCategory);
@@ -60,10 +50,10 @@ public class CategoryRepositoryTest {
     @Test
     public void testGetCategoryById() {
         // Arrange
-        CategoryEntity newCategory = new CategoryEntity("Test Category", "Blue");
+        var newCategory = new CategoryEntity("Test Category", "Blue");
         var addResult = categoryRepository.add(newCategory);
         assertInstanceOf(Result.Success.class, addResult);
-        int categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
+        var categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
 
         // Act
         var getResult = categoryRepository.getById(categoryId);
@@ -78,13 +68,13 @@ public class CategoryRepositoryTest {
     @Test
     public void testUpdateCategory() {
         // Arrange
-        CategoryEntity newCategory = new CategoryEntity("Test Category", "Blue");
+        var newCategory = new CategoryEntity("Test Category", "Blue");
         var addResult = categoryRepository.add(newCategory);
         assertInstanceOf(Result.Success.class, addResult);
-        int categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
+        var categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
 
         // Update
-        CategoryEntity updatedCategory = new CategoryEntity(categoryId, "Updated Category", "Red");
+        var updatedCategory = new CategoryEntity(categoryId, "Updated Category", "Red");
 
         // Act
         var updateResult = categoryRepository.update(updatedCategory);
@@ -103,10 +93,10 @@ public class CategoryRepositoryTest {
     @Test
     public void testDeleteCategory() {
         // Arrange
-        CategoryEntity newCategory = new CategoryEntity("Test Category", "Blue");
+        var newCategory = new CategoryEntity("Test Category", "Blue");
         var addResult = categoryRepository.add(newCategory);
         assertInstanceOf(Result.Success.class, addResult);
-        int categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
+        var categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
 
         // Act
         var deleteResult = categoryRepository.delete(categoryId);
@@ -122,8 +112,8 @@ public class CategoryRepositoryTest {
     @Test
     public void testGetAllCategories() {
         // Arrange
-        CategoryEntity category1 = new CategoryEntity("Category 1", "Color 1");
-        CategoryEntity category2 = new CategoryEntity("Category 2", "Color 2");
+        var category1 = new CategoryEntity("Category 1", "Color 1");
+        var category2 = new CategoryEntity("Category 2", "Color 2");
         categoryRepository.add(category1);
         categoryRepository.add(category2);
 
@@ -132,7 +122,7 @@ public class CategoryRepositoryTest {
 
         // Assert
         assertInstanceOf(Result.Success.class, allCategoriesResult);
-        List<CategoryEntity> categories = ((Result.Success<List<CategoryEntity>, String>) allCategoriesResult).result();
+        var categories = ((Result.Success<List<CategoryEntity>, String>) allCategoriesResult).result();
         assertEquals(2, categories.size());
         assertTrue(categories.stream().anyMatch(c -> c.name().equals("Category 1")));
         assertTrue(categories.stream().anyMatch(c -> c.name().equals("Category 2")));
