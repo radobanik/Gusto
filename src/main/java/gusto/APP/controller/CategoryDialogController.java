@@ -6,7 +6,6 @@ import gusto.APP.view.dialogs.CategoryDialog;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
 import org.mapstruct.Context;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -15,9 +14,11 @@ import org.springframework.stereotype.Controller;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
-@Controller
+@Component
 public class CategoryDialogController extends DatabaseModelDialogController<CategoryModel, CategoryDialog> {
     private CategoryModel categoryModel = null;
     private final ICategoryFacade categoryFacade;
@@ -74,6 +75,30 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
 
     @Override
     public boolean validateAndSave() {
-        return !dialog.getName().isEmpty();
+        if (dialog.getName().isEmpty()) {
+            showWarning("Category name can not be empty");
+            return false;
+        }
+
+        String name = dialog.getName();
+        String color = utils.colorToHexConvertor(dialog.getColor());
+
+        CategoryModel model;
+        Result<CategoryModel, List<String>> result;
+        if (Objects.isNull(categoryModel)) {
+            model = new CategoryModel(name, color);
+            result = categoryFacade.save(model);
+        } else {
+            model = new CategoryModel(categoryModel.id(), name, color);
+            result = categoryFacade.update(model);
+        }
+
+        if (result instanceof Result.Success<CategoryModel, List<String>> success) {
+            categoryModel = success.result();
+            return true;
+        }
+
+        showWarning("Invalid category");
+        return false;
     }
 }

@@ -22,6 +22,7 @@ import java.awt.event.ItemEvent;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class RecipeDialogController extends DatabaseModelDialogController<RecipeDetailModel, RecipeDialog> {
@@ -31,6 +32,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     private ComboBoxModel<CategoryModel> categoryListModel;
     private final DefaultListModel<UnitModel> units = new DefaultListModel<>();
     private RecipeIngredientsTableModel ingredientsTableModel;
+    public static final int NOT_CREATED_RECIPE_INGREDIENT_ID = -1;
 
     @Autowired
     public RecipeDialogController(FacadeFactory factory) {
@@ -140,7 +142,14 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     private void addAction() {
         var ridc = AppContext.getContext().getBean(RecipeIngredientDialogController.class);
         ridc.setListModels(getAvailableIngredients(), units);
-        ridc.showDialog(null, "Add ingredient");
+        ridc.setRecipe(recipeModel);
+        Optional<RecipeIngredientModel> result = ridc.showDialog(null, "Add ingredient");
+        if (result.isEmpty()) {
+            return;
+        }
+
+        RecipeIngredientModel recipeIngredient = result.get();
+        ingredientsTableModel.addRow(recipeIngredient);
     }
 
     private void editAction() {
@@ -148,7 +157,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         RecipeIngredientModel recipeIngredientModel = ingredientsTableModel.getEntity(table.convertRowIndexToModel(table.getSelectedRow()));
         var ridc = AppContext.getContext().getBean(RecipeIngredientDialogController.class);
         ridc.setListModels(getAvailableIngredients(), units);
-        ridc.setModel(recipeIngredientModel.id());
+        ridc.setModel();
         ridc.showDialog(null, "Edit ingredient");
     }
 

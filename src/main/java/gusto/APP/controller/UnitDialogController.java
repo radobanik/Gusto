@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
+import java.util.List;
+import java.util.Objects;
 
 @Controller
 public class UnitDialogController extends DatabaseModelDialogController<UnitModel, UnitDialog> {
@@ -28,10 +30,7 @@ public class UnitDialogController extends DatabaseModelDialogController<UnitMode
 
     @Override
     protected UnitModel getEntity() {
-        String name = dialog.getName();
-        BaseUnit baseUnit = (BaseUnit) baseUnitModel.getSelectedItem();
-        double baseQuantity = Double.parseDouble(dialog.getBaseQuantity());
-        return new UnitModel(unitModel.id(), name, baseUnit, baseQuantity, false);
+        return unitModel;
     }
 
     @Override
@@ -50,11 +49,40 @@ public class UnitDialogController extends DatabaseModelDialogController<UnitMode
 
     @Override
     public boolean validateAndSave() {
-        try {
-            Double.parseDouble(dialog.getBaseQuantity());
-            return !dialog.getName().isEmpty();
-        } catch (NumberFormatException e) {
+        String name = dialog.getName();
+        Double baseQuantity;
+
+        if (name.isEmpty()) {
+            showWarning("Unit name must be empty");
             return false;
         }
+        try {
+            baseQuantity = Double.parseDouble(dialog.getBaseQuantity());
+            if (baseQuantity <= 0) {
+                showWarning("Base quantity must be positive real number");
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            showWarning("Base quantity must be positive real number");
+            return false;
+        }
+
+        UnitModel model;
+        Result<UnitModel, List<String>> result;
+        if (Objects.isNull(unitModel)) {
+            model = new UnitModel(name, (BaseUnit) baseUnitModel.getSelectedItem(), baseQuantity, false);
+            result = unitFacade.save(model);
+        } else {
+            model = new UnitModel(unitModel.id(), name, (BaseUnit) baseUnitModel.getSelectedItem(), baseQuantity, false);
+            result = unitFacade.update(model);
+        }
+
+        if (result instanceof Result.Success<UnitModel, List<String>> success) {
+            unitModel = success.result();
+            return true;
+        }
+
+        showWarning("Invalid unit");
+        return false;
     }
 }

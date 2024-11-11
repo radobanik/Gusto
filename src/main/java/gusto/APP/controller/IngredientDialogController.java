@@ -5,11 +5,14 @@ import gusto.APP.view.dialogs.IngredientDialog;
 import gusto.BL.facades.factories.FacadeFactoryImpl;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.IIngredientFacade;
+import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
+import javax.swing.*;
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 public class IngredientDialogController extends DatabaseModelDialogController<IngredientModel, IngredientDialog> {
@@ -42,6 +45,31 @@ public class IngredientDialogController extends DatabaseModelDialogController<In
 
     @Override
     public boolean validateAndSave() {
-        return !dialog.getName().isEmpty();
+        String name = dialog.getName();
+        int nutritionValue = dialog.getNutritionValue().intValue();
+
+        if (name.isEmpty()) {
+            showWarning("Ingredient name can not be empty");
+            return false;
+        }
+
+        IngredientModel model;
+        Result<IngredientModel, List<String>> result;
+        if (Objects.isNull(ingredientModel)) {
+            model = new IngredientModel(name, nutritionValue);
+            result = ingredientFacade.save(model);
+        } else {
+            model = new IngredientModel(ingredientModel.id(), name, nutritionValue);
+            result = ingredientFacade.update(model);
+        }
+
+        if (result instanceof Result.Success<IngredientModel, List<String>> success) {
+            ingredientModel = success.result();
+            return true;
+        }
+
+        showWarning("Invalid ingredient");
+        return false;
+
     }
 }

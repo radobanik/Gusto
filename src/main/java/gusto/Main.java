@@ -9,6 +9,7 @@ import gusto.BL.facades.IngredientFacade;
 import gusto.BL.facades.RecipeFacade;
 import gusto.BL.facades.UnitFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.BL.loaders.RecipeLoader;
 import gusto.DAL.database.H2DbContext;
 
 import javax.swing.*;

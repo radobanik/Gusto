@@ -36,13 +36,13 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
                     }
                     int idx = recipeIngredients.indexOf(e);
                     RecipeIngredientModel rim = new RecipeIngredientModel(e.ingredient(), e.ingredientId(), e.recipe(), e.recipeId(), newValue, e.unit(), e.unitId());
-                    recipeIngredients.set(idx, rim);
+                    updateRow(rim, idx);
                 }),
                 Column.editable("Unit", UnitModel.class, RecipeIngredientModel::unit, (e, t) -> {
                     int idx = recipeIngredients.indexOf(e);
                     UnitModel um = (UnitModel) t;
                     RecipeIngredientModel rim = new RecipeIngredientModel(e.ingredient(), e.ingredientId(), e.recipe(), e.recipeId(), e.quantity(), um, um.id());
-                    recipeIngredients.set(idx, rim);
+                    updateRow(rim, idx);
                 })
         ));
     }
@@ -106,9 +106,18 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
         fireTableRowsUpdated(rowIndex, rowIndex);
     }
 
+    public void updateRow(RecipeIngredientModel ingredient, int rowIndex) {
+        recipeIngredients.set(rowIndex, ingredient);
+        fireTableRowsUpdated(rowIndex, rowIndex);
+    }
+
     public void deleteRow(int rowIndex) {
         recipeIngredients.remove(rowIndex);
         fireTableRowsDeleted(rowIndex, rowIndex);
+    }
+
+    public int getRowIndex(RecipeIngredientModel ingredient) {
+        return recipeIngredients.indexOf(ingredient);
     }
 
     public List<RecipeIngredientModel> getList() {

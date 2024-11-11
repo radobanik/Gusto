@@ -61,7 +61,9 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
 
     protected abstract E getEntity();
 
-
+    protected void showWarning(String warning) {
+        JOptionPane.showMessageDialog(null, warning, "Warning", JOptionPane.WARNING_MESSAGE);
+    }
     public abstract boolean validateAndSave();
 
     public void addButton(JButton button) {

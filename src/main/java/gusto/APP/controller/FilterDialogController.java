@@ -1,6 +1,7 @@
 package gusto.APP.controller;
 
 import com.github.sviperll.result4j.Result;
+import com.sun.el.lang.FunctionMapperImpl;
 import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.model.SortedListModel;
 import gusto.APP.utils.ModelGenerator;
@@ -13,6 +14,7 @@ import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeFilterModel;
 import net.miginfocom.swing.MigLayout;
+import org.mapstruct.ap.internal.model.source.Method;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 
@@ -22,6 +24,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.*;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 @Controller
 
@@ -112,20 +116,9 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
         return filterModel;
     }
 
-    public boolean setModel(RecipeFilterModel filterModel) {
-        RecipeFilterModel oldFilterModel = this.filterModel;
+    public void setModel(RecipeFilterModel filterModel) {
         this.filterModel = filterModel;
-        if (validateAndSave()) {
-            setDialog();
-            return true;
-        }
 
-        this.filterModel = oldFilterModel;
-        return false;
-    }
-
-    private void setDialog() {
-        clearFilter();
         for (IngredientModel ingredient : filterModel.recipe_ingredients()) {
             selectIngredient(ingredient);
         }
@@ -139,7 +132,36 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
 
     @Override
     public boolean validateAndSave() {
-        return false;
+        List<Optional<Integer>> values = new ArrayList(List.of(null, null, null, null));
+        String names[] = {"Portion from", "Portion to", "Preparation time from", "Preparation time to"};
+        List<Supplier<String>> calls = List.of(dialog::getPortionsFrom, dialog::getPortionsTo, dialog::getPreparationTimeFrom, dialog::getPreparationTimeTo);
+
+        for (int i = 0; i < calls.size(); i++) {
+            try {
+                String stringValue = calls.get(i).get();
+                if (stringValue.isEmpty()) {
+                    values.set(i, Optional.empty());
+                } else {
+                    values.set(i, Optional.of(Integer.parseInt(stringValue)));
+                    if (values.get(i).get() < 0) {
+                        showWarning(String.format("\"%s\" must be non negative integer"));
+                        return false;
+                    }
+                }
+            } catch (NumberFormatException e) {
+                showWarning(String.format("\"%s\" must be non negative integer"));
+                return false;
+            }
+        }
+
+
+        filterModel = new RecipeFilterModel(
+                selectedIngredients,
+                (CategoryModel) categoryAdapter.getSelectedItem(),
+                values.get(0), values.get(1), values.get(2), values.get(3)
+        );
+
+        return true;
     }
 
     public void clearFilter() {
