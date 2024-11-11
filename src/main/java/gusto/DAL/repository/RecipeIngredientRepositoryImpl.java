@@ -224,10 +224,6 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
                     ingredients.add(recipeIngredient);
                 }
 
-                if (ingredients.isEmpty()) {
-                    return Result.error(ErrorMessageFormatter.formatError("No ingredients found for the specified unit ID."));
-                }
-
                 return Result.success(ingredients);
             }
         } catch (SQLException e) {
