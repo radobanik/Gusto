@@ -34,7 +34,7 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testAddUnit() {
         // Arrange
-        var newUnit = new UnitModel("Test Unit", BaseUnit.GRAM, 1.0);
+        var newUnit = new UnitModel("Test Unit", BaseUnit.GRAM, 1.0, true);
 
         // Act
         var savedResult = unitFacade.save(newUnit);
@@ -52,7 +52,7 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testGetUnit() {
         // Arrange
-        var newUnit = new UnitModel("Another Unit", BaseUnit.MILLILITER, 0.5);
+        var newUnit = new UnitModel("Another Unit", BaseUnit.MILLILITER, 0.5, true);
         var savedResult = unitFacade.save(newUnit);
         assertInstanceOf(Result.Success.class, savedResult);
         var savedUnit = ((Result.Success<UnitModel, List<String>>) savedResult).result();
@@ -82,8 +82,8 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testGetAllUnits() {
         // Arrange
-        var unit1 = new UnitModel("Unit One", BaseUnit.GRAM, 1.0);
-        var unit2 = new UnitModel("Unit Two", BaseUnit.MILLILITER, 1.0);
+        var unit1 = new UnitModel("Unit One", BaseUnit.GRAM, 1.0, true);
+        var unit2 = new UnitModel("Unit Two", BaseUnit.MILLILITER, 1.0, true);
         unitFacade.save(unit1);
         unitFacade.save(unit2);
 
@@ -100,7 +100,7 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testDeleteUnit() {
         // Arrange
-        var newUnit = new UnitModel("To Be Deleted", BaseUnit.GRAM, 1.0);
+        var newUnit = new UnitModel("To Be Deleted", BaseUnit.GRAM, 1.0, true);
         var savedResult = unitFacade.save(newUnit);
         assertInstanceOf(Result.Success.class, savedResult);
         var savedUnit = ((Result.Success<UnitModel, List<String>>) savedResult).result();
@@ -128,7 +128,7 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testAddUnitWithEmptyName() {
         // Arrange
-        var newUnit = new UnitModel("", BaseUnit.GRAM, 1.0);
+        var newUnit = new UnitModel("", BaseUnit.GRAM, 1.0, true);
 
         // Act
         var savedResult = unitFacade.save(newUnit);
@@ -141,7 +141,7 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testAddUnitWithNullName() {
         // Arrange
-        var newUnit = new UnitModel(null, BaseUnit.GRAM, 1.0);
+        var newUnit = new UnitModel(null, BaseUnit.GRAM, 1.0, true);
 
         // Act
         var savedResult = unitFacade.save(newUnit);
@@ -154,7 +154,7 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testAddUnitWithZeroQuantityBaseUnit() {
         // Arrange
-        var newUnit = new UnitModel("Invalid Unit", BaseUnit.GRAM, 0.0);
+        var newUnit = new UnitModel("Invalid Unit", BaseUnit.GRAM, 0.0, true);
 
         // Act
         var savedResult = unitFacade.save(newUnit);
@@ -167,13 +167,13 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testUpdateUnit() {
         // Arrange
-        var originalUnit = new UnitModel("Original Unit", BaseUnit.GRAM, 1.0);
+        var originalUnit = new UnitModel("Original Unit", BaseUnit.GRAM, 1.0, true);
         var savedResult = unitFacade.save(originalUnit);
         assertInstanceOf(Result.Success.class, savedResult);
         var savedUnit = ((Result.Success<UnitModel, List<String>>) savedResult).result();
 
         // Act
-        var updatedUnit = new UnitModel(savedUnit.id(), "Updated Unit", BaseUnit.MILLILITER, 2.0);
+        var updatedUnit = new UnitModel(savedUnit.id(), "Updated Unit", BaseUnit.MILLILITER, 2.0, true);
         var updateResult = unitFacade.update(updatedUnit);
 
         // Assert
@@ -200,7 +200,7 @@ public class UnitFacadeTest extends BLTestsBase {
     @Test
     public void testAddUnitWithSpecialCharactersInName() {
         // Arrange
-        var specialUnit = new UnitModel("Special@#Unit!", BaseUnit.GRAM, 1.0);
+        var specialUnit = new UnitModel("Special@#Unit!", BaseUnit.GRAM, 1.0, true);
 
         // Act
         var savedResult = unitFacade.save(specialUnit);

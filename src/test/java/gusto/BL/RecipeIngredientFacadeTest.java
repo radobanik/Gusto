@@ -75,7 +75,7 @@ public class RecipeIngredientFacadeTest extends BLTestsBase {
     }
 
     private UnitModel addSampleUnit() {
-        var unit = new UnitModel("Sample Unit", BaseUnit.GRAM, 1.0);
+        var unit = new UnitModel("Sample Unit", BaseUnit.GRAM, 1.0, true);
         var result = AppContext.getContext().getBean(IUnitFacade.class).save(unit);
         assertInstanceOf(Result.Success.class, result);
         return ((Result.Success<UnitModel, List<String>>) result).result();

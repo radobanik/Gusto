@@ -33,7 +33,7 @@ public class UnitRepositoryTest extends DALTestsBase {
 
     @Test
     public void testAddAndGetById() {
-        var unit = new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0);
+        var unit = new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0, true);
         var addResult = unitRepository.add(unit);
         assertInstanceOf(Result.Success.class, addResult);
 
@@ -48,14 +48,14 @@ public class UnitRepositoryTest extends DALTestsBase {
 
     @Test
     public void testUpdate() {
-        var unit = new UnitEntity("Liter", BaseUnit.MILLILITER, 250.0);
+        var unit = new UnitEntity("Liter", BaseUnit.MILLILITER, 250.0, true);
         unitRepository.add(unit);
 
         var getResult = unitRepository.getById(1);
         assertInstanceOf(Result.Success.class, getResult);
         var existingUnit = ((Result.Success<UnitEntity, String>) getResult).result();
 
-        var updatedUnit = new UnitEntity(existingUnit.id(), "Liter", BaseUnit.MILLILITER, 1000.0);
+        var updatedUnit = new UnitEntity(existingUnit.id(), "Liter", BaseUnit.MILLILITER, 1000.0, true);
         var updateResult = unitRepository.update(updatedUnit);
         assertInstanceOf(Result.Success.class, updateResult);
 
@@ -69,7 +69,7 @@ public class UnitRepositoryTest extends DALTestsBase {
 
     @Test
     public void testDelete() {
-        var unit = new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0);
+        var unit = new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0, true);
         unitRepository.add(unit);
 
         var retrievedResult = unitRepository.getById(1);
@@ -84,8 +84,8 @@ public class UnitRepositoryTest extends DALTestsBase {
 
     @Test
     public void testGetAll() {
-        unitRepository.add(new UnitEntity("Cup", BaseUnit.GRAM, 250.0));
-        unitRepository.add(new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0));
+        unitRepository.add(new UnitEntity("Cup", BaseUnit.GRAM, 250.0, true));
+        unitRepository.add(new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0, true));
 
         var result = unitRepository.getAll();
         assertInstanceOf(Result.Success.class, result);
@@ -98,9 +98,9 @@ public class UnitRepositoryTest extends DALTestsBase {
 
     @Test
     public void testGetAllDerivedFromGrams() {
-        unitRepository.add(new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0));
-        unitRepository.add(new UnitEntity(0, "Milligram", BaseUnit.GRAM, 0.001));
-        unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.MILLILITER, 300.0));
+        unitRepository.add(new UnitEntity(0, "Gram", BaseUnit.GRAM, 1.0, true));
+        unitRepository.add(new UnitEntity(0, "Milligram", BaseUnit.GRAM, 0.001, true));
+        unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.MILLILITER, 300.0, true));
 
         var result = unitRepository.getAllDerivedFromGrams();
         assertInstanceOf(Result.Success.class, result);
@@ -113,9 +113,9 @@ public class UnitRepositoryTest extends DALTestsBase {
 
     @Test
     public void testGetAllDerivedFromMilliliter() {
-        unitRepository.add(new UnitEntity(0, "Milliliter", BaseUnit.MILLILITER, 1.0));
-        unitRepository.add(new UnitEntity(0, "Centiliter", BaseUnit.MILLILITER, 0.01));
-        unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.GRAM, 300.0));
+        unitRepository.add(new UnitEntity(0, "Milliliter", BaseUnit.MILLILITER, 1.0, true));
+        unitRepository.add(new UnitEntity(0, "Centiliter", BaseUnit.MILLILITER, 0.01, true));
+        unitRepository.add(new UnitEntity(0, "Cup", BaseUnit.GRAM, 300.0, true));
 
         var result = unitRepository.getAllDerivedFromMilliliter();
         assertInstanceOf(Result.Success.class, result);
