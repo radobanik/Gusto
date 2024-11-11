@@ -168,15 +168,17 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
             return Result.success(new HashMap<>());
         }
 
-        final String query = """
-                SELECT r.id AS recipe_id, c.id AS category_id, c.name, c.color 
-                FROM categories c
-                JOIN recipes r ON r.category_id = c.id
-                WHERE r.id IN (%s)
-                """.formatted(recipeIds.stream().map(String::valueOf).collect(Collectors.joining(", ")));
+        final String ids = recipeIds.stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(", "));
+
+        final String query = "SELECT r.id AS recipe_id, c.id AS category_id, c.name, c.color " +
+                "FROM categories c " +
+                "JOIN recipes r ON r.category_id = c.id " +
+                "WHERE r.id IN (" + ids + ")";
 
         try (Connection conn = dbContext.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
+             Statement stmt = conn.createStatement()) {
 
             ResultSet rs = stmt.executeQuery(query);
             Map<Integer, CategoryEntity> recipeCategoryMap = new HashMap<>();
