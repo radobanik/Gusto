@@ -35,7 +35,7 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var guardIfCategoryUsedInRecipesResult = guardIfCategoryUsedInRecipes(unitOfWork, id);
-            if(!((guardIfCategoryUsedInRecipesResult instanceof Result.Success<Void, String>))){
+            if (!((guardIfCategoryUsedInRecipesResult instanceof Result.Success<Void, String>))) {
                 return guardIfCategoryUsedInRecipesResult;
             }
 
@@ -125,8 +125,14 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
-            var categoryEntity = categoryMapper.toEntity(model);
-            var saveResult = categoryRepository.add(categoryEntity);
+
+            var guardIfCategoryNameAlreadyUsedResult = guardIfCategoryNameAlreadyUsed(categoryRepository, model.name());
+
+            if (!(guardIfCategoryNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfCategoryNameAlreadyUsedResult).error()));
+            }
+
+            var saveResult = categoryRepository.add(categoryMapper.toEntity(model));
 
             if (!(saveResult instanceof Result.Success<CategoryEntity, String> result)) {
                 return logAndReturnErrors(
@@ -161,6 +167,13 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
+
+            var guardIfCategoryNameAlreadyUsedResult = guardIfCategoryNameAlreadyUsed(categoryRepository, model.name());
+
+            if (!(guardIfCategoryNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfCategoryNameAlreadyUsedResult).error()));
+            }
+
             var getByIdResult = categoryRepository.getById(model.id());
 
             if (!(getByIdResult instanceof Result.Success<CategoryEntity, String>)) {
@@ -213,6 +226,19 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
                     ErrorMessageFormatter.formatError(String.format("Cannot delete Category with ID %d because it is used in existing recipes.",
                             categoryId)),
                     userErrorMessageCategoryUsedInRecipes);
+        }
+
+        return Result.success(null);
+    }
+
+    private Result<Void, String> guardIfCategoryNameAlreadyUsed(CategoryRepository categoryRepository, String categoryName) {
+        var categoryFetchByNameResult = categoryRepository.getByName(categoryName);
+
+        if (categoryFetchByNameResult instanceof Result.Success<CategoryEntity, String>) {
+            final var userErrorMessage = String.format("Category with name %s exists", categoryName);
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Category with name %s exists", categoryName)),
+                    userErrorMessage);
         }
 
         return Result.success(null);
