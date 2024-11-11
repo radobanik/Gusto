@@ -5,6 +5,7 @@ import gusto.AppContext;
 import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.models.CategoryModel;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,6 +18,11 @@ public class CategoryFacadeTest extends BLTestsBase {
 
     CategoryFacadeTest() {
         categoryFacade = AppContext.getContext().getBean(ICategoryFacade.class);
+    }
+
+    @BeforeEach
+    public void setUp() {
+        cleanDatabase();
     }
 
     @AfterEach

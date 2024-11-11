@@ -24,11 +24,11 @@ public class RecipeIngredientRepositoryTest extends DALTestsBase {
 
     private final IngredientEntity ingredient = new IngredientEntity(1, "Tomato", 1);
 
-    private final CategoryEntity category = new CategoryEntity(1, "Main Course","Black");
+    private final CategoryEntity category = new CategoryEntity(1, "Main Course", "Black");
 
     private final RecipeEntity recipe = new RecipeEntity(1, "Tomato Soup", "Delicious tomato soup", null, category, 1, "Boil tomatoes", 4, 30, null);
 
-    private final UnitEntity unit = new UnitEntity(1,"GRAM", BaseUnit.GRAM,10);
+    private final UnitEntity unit = new UnitEntity(1, "GRAM", BaseUnit.GRAM, 10);
 
     RecipeIngredientRepositoryTest() {
         recipeIngredientRepository = AppContext.getContext().getBean(RecipeIngredientRepository.class);

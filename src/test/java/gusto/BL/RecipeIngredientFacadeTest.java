@@ -6,6 +6,7 @@ import gusto.BL.facades.interfaces.*;
 import gusto.BL.models.*;
 import gusto.COMMON.enums.BaseUnit;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -34,6 +35,15 @@ public class RecipeIngredientFacadeTest extends BLTestsBase {
         sampleRecipeListModel = sampleRecipes.getValue();
         sampleIngredient = addSampleIngredient();
         sampleUnit = addSampleUnit();
+    }
+
+    @BeforeEach
+    public void setUp() {
+        cleanDatabase();
+        addSampleCategory();
+        addSampleRecipe();
+        addSampleIngredient();
+        addSampleUnit();
     }
 
     @AfterEach

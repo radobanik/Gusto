@@ -25,4 +25,13 @@ public abstract class BLTestsBase {
             logger.logError(ErrorMessageFormatter.formatError("Error dropping database"));
         }
     }
+
+    protected void cleanDatabase() {
+        try {
+            DbContext dbContext = (DbContext) dbContextFactory.CreateDbContext();
+            dbContext.cleanDatabase();
+        } catch (Exception e) {
+            logger.logError(ErrorMessageFormatter.formatError("Error dropping database"));
+        }
+    }
 }

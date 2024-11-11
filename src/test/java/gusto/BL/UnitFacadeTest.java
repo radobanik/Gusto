@@ -6,6 +6,7 @@ import gusto.BL.facades.interfaces.IUnitFacade;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,6 +19,11 @@ public class UnitFacadeTest extends BLTestsBase {
 
     UnitFacadeTest() {
         unitFacade = AppContext.getContext().getBean(IUnitFacade.class);
+    }
+
+    @BeforeEach
+    public void setUp() {
+        cleanDatabase();
     }
 
     @AfterEach

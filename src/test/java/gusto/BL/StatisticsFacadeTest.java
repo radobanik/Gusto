@@ -18,11 +18,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class StatisticsFacadeTest extends BLTestsBase {
 
-    private StatisticsFacade statisticsFacade;
+    private final StatisticsFacade statisticsFacade;
+
+    StatisticsFacadeTest() {
+        statisticsFacade = AppContext.getContext().getBean(StatisticsFacade.class);
+    }
 
     @BeforeEach
     public void setUp() {
-        statisticsFacade = AppContext.getContext().getBean(StatisticsFacade.class);
+        cleanDatabase();
     }
 
     @AfterEach

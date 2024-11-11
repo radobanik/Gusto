@@ -5,6 +5,7 @@ import gusto.AppContext;
 import gusto.BL.facades.interfaces.IIngredientFacade;
 import gusto.BL.models.IngredientModel;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,6 +18,11 @@ public class IngredientFacadeTest extends BLTestsBase {
 
     IngredientFacadeTest() {
         ingredientFacade = AppContext.getContext().getBean(IIngredientFacade.class);
+    }
+
+    @BeforeEach
+    public void setUp() {
+        cleanDatabase();
     }
 
     @AfterEach

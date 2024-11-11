@@ -7,8 +7,8 @@ import gusto.BL.facades.interfaces.IRecipeFacade;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.RecipeListModel;
-import gusto.BL.models.UnitModel;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -23,15 +23,10 @@ public class RecipeFacadeTest extends BLTestsBase {
 
     private final IRecipeFacade recipeFacade;
     private final CategoryModel sampleCategory;
-    private final RecipeDetailModel sampleRecipeDetailModel;
-    private final RecipeListModel sampleRecipeListModel;
 
     RecipeFacadeTest() {
         recipeFacade = AppContext.getContext().getBean(IRecipeFacade.class);
         sampleCategory = addSampleCategory();
-        var sampleRecipes = addSampleRecipe();
-        sampleRecipeDetailModel = sampleRecipes.getKey();
-        sampleRecipeListModel = sampleRecipes.getValue();
     }
 
     private Map.Entry<RecipeDetailModel, RecipeListModel> addSampleRecipe() {
@@ -70,6 +65,12 @@ public class RecipeFacadeTest extends BLTestsBase {
         var result = AppContext.getContext().getBean(ICategoryFacade.class).save(categoryModel);
         assertInstanceOf(Result.Success.class, result);
         return ((Result.Success<CategoryModel, List<String>>) result).result();
+    }
+
+    @BeforeEach
+    public void setUp() {
+        cleanDatabase();
+        addSampleCategory();
     }
 
     @AfterEach

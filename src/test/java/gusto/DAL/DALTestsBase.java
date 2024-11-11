@@ -7,7 +7,7 @@ public abstract class DALTestsBase {
 
     protected final DbContext dbContext;
 
-    DALTestsBase(){
+    DALTestsBase() {
         dbContext = AppContext.getContext().getBean(DbContext.class);
     }
 }
