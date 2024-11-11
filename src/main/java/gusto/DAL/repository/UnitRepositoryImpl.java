@@ -158,7 +158,8 @@ public class UnitRepositoryImpl extends BaseRepository implements UnitRepository
                         rs.getInt("id"),
                         rs.getString("name"),
                         BaseUnit.valueOf(rs.getString("base_unit")),
-                        rs.getDouble("quantity_base_unit")
+                        rs.getDouble("quantity_base_unit"),
+                        rs.getBoolean("is_base")
                 ));
             } else {
                 return Result.error(ErrorMessageFormatter.formatError(String.format("Unit with name '%s' not found.", name)));
