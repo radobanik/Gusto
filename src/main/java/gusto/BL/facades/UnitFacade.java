@@ -125,6 +125,13 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
+
+            var guardIfUnitNameAlreadyUsedResult = guardIfUnitNameAlreadyUsed(unitRepository, model.name());
+
+            if (!(guardIfUnitNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfUnitNameAlreadyUsedResult).error()));
+            }
+
             var saveResult = unitRepository.add(unitMapper.toEntity(model));
 
             if (!(saveResult instanceof Result.Success<UnitEntity, String> result)) {
@@ -161,6 +168,13 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
+
+            var guardIfUnitNameAlreadyUsedResult = guardIfUnitNameAlreadyUsed(unitRepository, model.name());
+
+            if (!(guardIfUnitNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfUnitNameAlreadyUsedResult).error()));
+            }
+
             var getByIdResult = unitRepository.getById(model.id());
 
             if (!(getByIdResult instanceof Result.Success<UnitEntity, String>)) {
@@ -212,6 +226,19 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
                     ErrorMessageFormatter.formatError(String.format("Cannot delete Unit with ID %d because it is used in existing recipes.",
                             unitId)),
                     userErrorMessageIngredientUsedInRecipes);
+        }
+
+        return Result.success(null);
+    }
+
+    private Result<Void, String> guardIfUnitNameAlreadyUsed(UnitRepository unitRepository, String unitName) {
+        var unitFetchByNameResult = unitRepository.getByName(unitName);
+
+        if (unitFetchByNameResult instanceof Result.Success<UnitEntity, String>) {
+            final var userErrorMessage = String.format("Unit with name %s exists", unitName);
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Unit with name %s exists", unitName)),
+                    userErrorMessage);
         }
 
         return Result.success(null);
