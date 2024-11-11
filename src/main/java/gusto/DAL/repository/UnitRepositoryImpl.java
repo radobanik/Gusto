@@ -142,6 +142,31 @@ public class UnitRepositoryImpl extends BaseRepository implements UnitRepository
     }
 
     @Override
+    public Result<UnitEntity, String> getByName(String name) {
+        final String selectSql = "SELECT * FROM units WHERE name = ?";
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(selectSql)) {
+
+            stmt.setString(1, name);
+
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return Result.success(new UnitEntity(
+                        rs.getInt("id"),
+                        rs.getString("name"),
+                        BaseUnit.valueOf(rs.getString("base_unit")),
+                        rs.getDouble("quantity_base_unit")
+                ));
+            } else {
+                return Result.error(ErrorMessageFormatter.formatError(String.format("Unit with name '%s' not found.", name)));
+            }
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+        }
+    }
+
+    @Override
     public Result<List<UnitEntity>, String> getAllDerivedFromGrams() {
         return getAllByBaseUnit(BaseUnit.GRAM.name());
     }
