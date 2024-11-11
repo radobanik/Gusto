@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 public class AppContext {
     private static ApplicationContext context;
 
-    private AppContext() {}
+    public AppContext() {}
 
     public static ApplicationContext getContext() {
         if (context == null) {
