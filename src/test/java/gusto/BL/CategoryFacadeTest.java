@@ -1,51 +1,27 @@
 package gusto.BL;
 
 import com.github.sviperll.result4j.Result;
-import gusto.APP.config.ConfigLoader;
-import gusto.BL.facades.CategoryFacade;
+import gusto.AppContext;
+import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.models.CategoryModel;
-import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
-import gusto.COMMON.utils.logger.FileLogger;
-import gusto.COMMON.utils.logger.interfaces.Logger;
-import gusto.DAL.database.factories.DbContextFactoryImpl;
-import gusto.DAL.database.factories.interfaces.DbContextFactory;
-import gusto.DAL.database.interfaces.DbContext;
-import gusto.DAL.unit_of_work.factories.UnitOfWorkFactoryImpl;
-import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CategoryFacadeTest {
+public class CategoryFacadeTest extends BLTestsBase {
 
-    private CategoryFacade categoryFacade;
-    private Logger logger;
+    private final ICategoryFacade categoryFacade;
 
-    @BeforeEach
-    public void setUp() {
-        DbContextFactory<DbContext> dbContextFactory = new DbContextFactoryImpl(new ConfigLoader());
-        UnitOfWorkFactory unitOfWorkFactory = new UnitOfWorkFactoryImpl(dbContextFactory);
-        logger = new FileLogger();
-        logger.init("logs/Test");
-        categoryFacade = new CategoryFacade(unitOfWorkFactory, logger);
+    CategoryFacadeTest() {
+        categoryFacade = AppContext.getContext().getBean(ICategoryFacade.class);
     }
 
     @AfterEach
     public void tearDown() {
         dropDatabase();
-    }
-
-    private void dropDatabase() {
-        try {
-            DbContext dbContext = new DbContextFactoryImpl(new ConfigLoader()).CreateDbContext();
-            dbContext.dropAllTables();
-        } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError("Error dropping database"));
-        }
     }
 
     @Test
@@ -136,7 +112,7 @@ public class CategoryFacadeTest {
         // Act & Assert
         assertDoesNotThrow(() -> {
             var result = categoryFacade.delete(999);
-            assertInstanceOf(Result.Success.class, result);
+            assertInstanceOf(Result.Error.class, result);
         });
     }
 
@@ -202,10 +178,11 @@ public class CategoryFacadeTest {
     @Test
     public void testDeleteMultipleCategories() {
         // Arrange
-        CategoryModel category1 = new CategoryModel("Category 1", "#FFFFFF");
-        CategoryModel category2 = new CategoryModel("Category 2", "#FFFFFF");
-        categoryFacade.save(category1);
-        categoryFacade.save(category2);
+        var saveResult1 = categoryFacade.save(new CategoryModel("Category 1", "#FFFFFF"));
+        var saveResult2 = categoryFacade.save(new CategoryModel("Category 2", "#FFFFFF"));
+        var category1 = ((Result.Success<CategoryModel, List<String>>) saveResult1).result();
+        var category2 = ((Result.Success<CategoryModel, List<String>>) saveResult2).result();
+
 
         // Act
         var deleteResult1 = categoryFacade.delete(category1.id());
