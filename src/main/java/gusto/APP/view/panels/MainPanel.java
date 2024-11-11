@@ -14,6 +14,7 @@ public class MainPanel extends JPanel {
     public final JPopupMenu popupMenu;
     public final JToolBar toolBar;
     public final JLabel footerLabel;
+    public final JFrame frame;
 
     public Action addAction;
     public Action editAction;
@@ -24,7 +25,8 @@ public class MainPanel extends JPanel {
 
     protected int lastSelectedIndex = -1;
 
-    public MainPanel() {
+    public MainPanel(JFrame frame) {
+        this.frame = frame;
         this.addAction = null;
         this.editAction = null;
         this.deleteAction = null;

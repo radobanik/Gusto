@@ -21,8 +21,8 @@ import java.awt.event.MouseEvent;
  */
 public class RecipePanel extends MainPanel {
 
-    public RecipePanel(RecipeTableModel model) {
-        super();
+    public RecipePanel(RecipeTableModel model, JFrame frame) {
+        super(frame);
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
@@ -42,7 +42,7 @@ public class RecipePanel extends MainPanel {
         table.setDefaultRenderer(CategoryModel.class, new RecipeCategoryRenderer());
         this.tableScrollPane = new JScrollPane(table);
 
-        this.addAction = new AddAction(this, model);
+        this.addAction = new AddAction(this, model, frame);
         toolBar.add(this.addAction);
         this.editAction = new EditAction(table);
         this.editAction.setEnabled(false);
@@ -52,6 +52,9 @@ public class RecipePanel extends MainPanel {
         toolBar.add(deleteAction);
 
         table.setComponentPopupMenu(popupMenu);
+
+        table.setAutoCreateRowSorter(true);
+        table.getRowSorter().toggleSortOrder(0);
 
         var filterButton = getFilterButton();
         toolBar.add(filterButton);
@@ -87,7 +90,7 @@ public class RecipePanel extends MainPanel {
             }
 
             var dialogController = new FilterDialogController(fModel);
-            dialogController.showDialog(RecipePanel.this, "Filter");
+            dialogController.showDialog(frame, "Filter");
         });
         return filterButton;
     }

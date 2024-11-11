@@ -24,7 +24,7 @@ public class UnitDialogController extends EntityDialogController<UnitModel, Unit
         String name = dialog.getName();
         BaseUnit baseUnit = (BaseUnit) baseUnitModel.getSelectedItem();
         double baseQuantity = Double.parseDouble(dialog.getBaseQuantity());
-        return new UnitModel(unit.id(), name, baseUnit, baseQuantity);
+        return new UnitModel(unit.id(), name, baseUnit, baseQuantity, false);
     }
 
     @Override

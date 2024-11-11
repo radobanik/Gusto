@@ -5,15 +5,11 @@ import gusto.APP.model.RecipeIngredientsTableModel;
 import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.RecipeDialog;
 import gusto.BL.models.*;
-import gusto.COMMON.enums.BaseUnit;
 
 import javax.swing.*;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 import java.util.ArrayList;
-import java.util.List;
 
 public class RecipeDialogController extends EntityDialogController<RecipeDetailModel, RecipeDialog> {
     private final RecipeDetailModel recipe;
@@ -93,7 +89,7 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
                 ingredientsListModel,
                 unitsListModel
         );
-        ridc.showDialog(dialog.getMainPanel(), "Add ingredient");
+        ridc.showDialog(null, "Add ingredient");
     }
 
     private void editAction() {
@@ -105,13 +101,13 @@ public class RecipeDialogController extends EntityDialogController<RecipeDetailM
                 ingredientsListModel,
                 unitsListModel
         );
-        ridc.showDialog(dialog.getMainPanel(), "Edit ingredient");
+        ridc.showDialog(null, "Edit ingredient");
     }
 
     private void deleteAction() {
         RecipeIngredientDialogController ridc = new RecipeIngredientDialogController(
                 null, ingredientsListModel, unitsListModel
         );
-        ridc.showDialog(dialog.getMainPanel(), "Add ingredient");
+        ridc.showDialog(null, "Add ingredient");
     }
 }

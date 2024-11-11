@@ -19,4 +19,8 @@ public class AppContext {
 
         return context;
     }
+
+    public static <T> T getClass(Class<T> tclass) {
+        return getContext().getBean(tclass);
+    }
 }

@@ -49,15 +49,15 @@ public class MainWindow {
         tabModels.put(2, new CategoryTableModel(modelGenerator.getCategories()));
         tabModels.put(3, new UnitTableModel(modelGenerator.getUnits()));
 
-        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0)));
-        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1)));
-        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2)));
-        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3)));
+        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0), frame));
+        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame));
+        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame));
+        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame));
         panels.add(new StatisticsPanel());
 
         tabbedPane.add("Recipes", panels.get(0));
         tabbedPane.add("Ingredients", panels.get(1));
-        tabbedPane.add("Category", panels.get(2));
+        tabbedPane.add("Categories", panels.get(2));
         tabbedPane.add("Units", panels.get(3));
         tabbedPane.add("Statistics", panels.get(4));
         frame.add(tabbedPane);
@@ -77,33 +77,42 @@ public class MainWindow {
 
         menuBar.add(fileMenu);
 
-        var editMenu = new JMenu("Edit");
-        editMenu.setMnemonic('E');
-        var addMenuItem = new JMenuItem("Add");
-        addMenuItem.setIcon(Icons.ADD_ICON);
+        var addMenu = new JMenu("Add");
+        addMenu.setMnemonic('A');
+        var addCategory = createAddMenuItem("Add Category", new CategoryTableModel(modelGenerator.getCategories()));
+        addCategory.setIcon(Icons.ADD_CATEGORY);
+        var addIngredient = createAddMenuItem("Add Ingredient", new IngredientTableModel(modelGenerator.getIngredients()));
+        addIngredient.setIcon(Icons.ADD_INGREDIENT);
+        var addRecipe = createAddMenuItem("Add Recipe", new RecipeTableModel(modelGenerator.getRecipes()));
+        addRecipe.setIcon(Icons.ADD_RECIPE);
+        var addUnit = createAddMenuItem("Add Unit", new UnitTableModel(modelGenerator.getUnits()));
+        addUnit.setIcon(Icons.ADD_UNIT);
 
-        // Listener for Statistics tab (disables 'Edit' MenuBar entry)
-        tabbedPane.addChangeListener(e -> MainWindow.this.menuBar.getMenu(1).setEnabled(tabbedPane.getSelectedIndex() != 4));
+        addMenu.add(addCategory);
+        addMenu.add(addIngredient);
+        addMenu.add(addRecipe);
+        addMenu.add(addUnit);
+        menuBar.add(addMenu);
+        return menuBar;
+    }
 
-        // Listener for invocation of MenuBar's 'Add'
-        addMenuItem.addActionListener(e -> {
-            var selectedIndex = this.tabbedPane.getSelectedIndex();
-            MainTableModel model = tabModels.get(selectedIndex);
+    private JMenuItem createAddMenuItem(String name, MainTableModel model) {
+        var addItem = new JMenuItem(name);
+        addItem.addActionListener(e -> {
             var dialog = model.getDialog(MainWindow.this.modelGenerator, null);
             dialog.showDialog(null, "Add");
 
-            var panel = MainWindow.this.panels.get(selectedIndex);
+            var panel = MainWindow.this.panels.get(tabbedPane.getSelectedIndex());
             if (panel instanceof MainPanel) {
                 ((MainPanel) panel).updateFooter();
             }
         });
-        editMenu.add(addMenuItem);
-        menuBar.add(editMenu);
-        return menuBar;
+        return addItem;
     }
 
     public void show() {
         frame.setSize(1280, 720);
+        frame.setLocationRelativeTo(null);
         frame.setResizable(false);
         frame.setVisible(true);
     }

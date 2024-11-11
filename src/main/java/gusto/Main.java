@@ -3,15 +3,15 @@ package gusto;
 import com.formdev.flatlaf.FlatLightLaf;
 import gusto.APP.config.ConfigLoader;
 import gusto.APP.view.MainWindow;
-import gusto.BL.facades.CategoryFacade;
-import gusto.BL.facades.factories.FacadeFactoryImpl;
+import gusto.BL.facades.UnitFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.models.CategoryModel;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import gusto.BL.loaders.RecipeLoader;
+import gusto.BL.models.RecipeDataModel;
+import gusto.DAL.database.H2DbContext;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -20,7 +20,30 @@ import java.util.logging.Logger;
  */
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
+
+        var dbContext = new H2DbContext(new ConfigLoader());
+        dbContext.dropAllTables();
+        dbContext.initializeDatabase();
+
+        var loader = AppContext.getClass(RecipeLoader.class);
+        var facade = AppContext.getClass(FacadeFactory.class).createFacade(UnitFacade.class);
+
+        RecipeDataModel recipes;
+
+        // use debug to see result (new units from json saved into the db)
+
+        var units = facade.getAll(); // see before
+
+        try {
+            recipes = loader.importRecipes("data/import_file.json");
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+
+        units = facade.getAll(); // see after
+
+
 
         initFlatLafLookAndFeel();
 

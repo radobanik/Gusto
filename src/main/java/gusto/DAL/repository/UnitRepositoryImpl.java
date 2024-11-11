@@ -40,7 +40,7 @@ public class UnitRepositoryImpl extends BaseRepository implements UnitRepository
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
                 if (generatedKeys.next()) {
                     var generatedId = generatedKeys.getInt(1);
-                    return Result.success(new UnitEntity(generatedId, unit.name(), unit.baseUnit(), unit.quantityBaseUnit()));
+                    return Result.success(new UnitEntity(generatedId, unit.name(), unit.baseUnit(), unit.quantityBaseUnit(), unit.isBaseUnit()));
                 } else {
                     return Result.error(ErrorMessageFormatter.formatError("Insert succeeded, but no ID was obtained."));
                 }
@@ -65,7 +65,7 @@ public class UnitRepositoryImpl extends BaseRepository implements UnitRepository
                 return Result.error(ErrorMessageFormatter.formatError("Update failed, no unit found with the given ID."));
             }
 
-            return Result.success(new UnitEntity(unit.id(), unit.name(), unit.baseUnit(), unit.quantityBaseUnit()));
+            return Result.success(new UnitEntity(unit.id(), unit.name(), unit.baseUnit(), unit.quantityBaseUnit(), unit.isBaseUnit()));
         } catch (SQLException e) {
             return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
@@ -104,7 +104,8 @@ public class UnitRepositoryImpl extends BaseRepository implements UnitRepository
                         rs.getInt("id"),
                         rs.getString("name"),
                         BaseUnit.valueOf(rs.getString("base_unit")),
-                        rs.getDouble("quantity_base_unit")
+                        rs.getDouble("quantity_base_unit"),
+                        rs.getBoolean("is_base")
                 ));
             } else {
                 return Result.error(ErrorMessageFormatter.formatError(String.format("Unit with id %d not found.", id)));
@@ -130,7 +131,8 @@ public class UnitRepositoryImpl extends BaseRepository implements UnitRepository
                         rs.getInt("id"),
                         rs.getString("name"),
                         BaseUnit.valueOf(rs.getString("base_unit")),
-                        rs.getDouble("quantity_base_unit")
+                        rs.getDouble("quantity_base_unit"),
+                        rs.getBoolean("is_base")
                 );
                 units.add(unit);
             }
@@ -192,7 +194,8 @@ public class UnitRepositoryImpl extends BaseRepository implements UnitRepository
                         rs.getInt("id"),
                         rs.getString("name"),
                         BaseUnit.valueOf(rs.getString("base_unit")),
-                        rs.getDouble("quantity_base_unit")
+                        rs.getDouble("quantity_base_unit"),
+                        rs.getBoolean("is_base")
                 );
                 units.add(unit);
             }
