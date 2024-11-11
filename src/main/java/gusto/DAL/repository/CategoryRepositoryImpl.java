@@ -114,6 +114,30 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
     }
 
     @Override
+    public Result<CategoryEntity, String> getByName(String name) {
+        final String selectSql = "SELECT * FROM categories WHERE name = ?";
+
+        try (Connection conn = dbContext.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(selectSql)) {
+            stmt.setString(1, name);
+
+            ResultSet rs = stmt.executeQuery();
+
+            if (!rs.next()) {
+                return Result.error(ErrorMessageFormatter.formatError(String.format("Category with name '%s' not found.", name)));
+            }
+
+            return Result.success(new CategoryEntity(
+                    rs.getInt("id"),
+                    rs.getString("name"),
+                    rs.getString("color")
+            ));
+        } catch (SQLException e) {
+            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+        }
+    }
+
+    @Override
     public Result<List<CategoryEntity>, String> getAll() {
         final String query = "SELECT * FROM categories";
 
