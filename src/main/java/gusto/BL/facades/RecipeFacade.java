@@ -146,6 +146,13 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
+
+            var guardIfRecipeNameAlreadyUsedResult = guardIfRecipeNameAlreadyUsed(recipeRepository, model.name());
+
+            if (!(guardIfRecipeNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfRecipeNameAlreadyUsedResult).error()));
+            }
+
             var recipeEntity = recipeMapper.toEntity(model);
             var saveResult = recipeRepository.add(recipeEntity);
 
@@ -191,6 +198,13 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
 
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
+
+            var guardIfRecipeNameAlreadyUsedResult = guardIfRecipeNameAlreadyUsed(recipeRepository, model.name());
+
+            if (!(guardIfRecipeNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
+                return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfRecipeNameAlreadyUsedResult).error()));
+            }
+
             var getByIdResult = recipeRepository.getById(model.id());
 
             if (!(getByIdResult instanceof Result.Success<RecipeEntity, String>)) {
@@ -308,5 +322,18 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
             );
         }
         return recipeIngredientSuccessResult;
+    }
+
+    private Result<Void, String> guardIfRecipeNameAlreadyUsed(RecipeRepository recipeRepository, String recipeName) {
+        var recipeFetchByNameResult = recipeRepository.getByName(recipeName);
+
+        if (recipeFetchByNameResult instanceof Result.Success<RecipeEntity, String>) {
+            final var userErrorMessage = String.format("Recipe with name %s exists", recipeName);
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(String.format("Recipe with name %s exists", recipeName)),
+                    userErrorMessage);
+        }
+
+        return Result.success(null);
     }
 }
