@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface RecipeRepository extends Repository<RecipeEntity> {
     Result<RecipeEntity, String> getByName(String name);
-    
+
     Result<List<RecipeEntity>, String> getAllByCategoryId(int categoryId);
 }
