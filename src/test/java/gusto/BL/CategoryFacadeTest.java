@@ -27,14 +27,14 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testAddCategory() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("Test Category", "#FFFFFF");
+        var newCategory = new CategoryModel("Test Category", "#FFFFFF");
 
         // Act
         var savedResult = categoryFacade.save(newCategory);
 
         // Assert
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
         assertNotNull(savedCategory);
         assertEquals("Test Category", savedCategory.name());
         assertEquals("#FFFFFF", savedCategory.color());
@@ -44,17 +44,17 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testGetCategory() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("Another Category", "#FFFFFF");
+        var newCategory = new CategoryModel("Another Category", "#FFFFFF");
         var savedResult = categoryFacade.save(newCategory);
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
         var retrievedResult = categoryFacade.get(savedCategory.id());
 
         // Assert
         assertInstanceOf(Result.Success.class, retrievedResult);
-        CategoryModel retrievedCategory = ((Result.Success<CategoryModel, String>) retrievedResult).result();
+        var retrievedCategory = ((Result.Success<CategoryModel, String>) retrievedResult).result();
         assertNotNull(retrievedCategory);
         assertEquals(savedCategory.id(), retrievedCategory.id());
         assertEquals("Another Category", retrievedCategory.name());
@@ -73,8 +73,8 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testGetAllCategories() {
         // Arrange
-        CategoryModel category1 = new CategoryModel("Category One", "#FFFFFF");
-        CategoryModel category2 = new CategoryModel("Category Two", "#FFFFFF");
+        var category1 = new CategoryModel("Category One", "#FFFFFF");
+        var category2 = new CategoryModel("Category Two", "#FFFFFF");
         categoryFacade.save(category1);
         categoryFacade.save(category2);
 
@@ -91,10 +91,10 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testDeleteCategory() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("To Be Deleted", "#FFFFFF");
+        var newCategory = new CategoryModel("To Be Deleted", "#FFFFFF");
         var savedResult = categoryFacade.save(newCategory);
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
         var deleteResult = categoryFacade.delete(savedCategory.id());
@@ -119,7 +119,7 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testAddCategoryWithEmptyName() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("", "#FFFFFF");
+        var newCategory = new CategoryModel("", "#FFFFFF");
 
         // Act
         var savedResult = categoryFacade.save(newCategory);
@@ -132,7 +132,7 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testAddCategoryWithNullName() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel(null, "#FFFFFF");
+        var newCategory = new CategoryModel(null, "#FFFFFF");
 
         // Act
         var savedResult = categoryFacade.save(newCategory);
@@ -145,7 +145,7 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testAddCategoryWithNullColor() {
         // Arrange
-        CategoryModel newCategory = new CategoryModel("Test Category", null);
+        var newCategory = new CategoryModel("Test Category", null);
 
         // Act
         var savedResult = categoryFacade.save(newCategory);
@@ -158,18 +158,18 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testUpdateCategory() {
         // Arrange
-        CategoryModel originalCategory = new CategoryModel("Original Category", "#FFFFFF");
+        var originalCategory = new CategoryModel("Original Category", "#FFFFFF");
         var savedResult = categoryFacade.save(originalCategory);
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
 
         // Act
-        CategoryModel updatedCategory = new CategoryModel(savedCategory.id(), "Updated Category", "#FFFFFA");
+        var updatedCategory = new CategoryModel(savedCategory.id(), "Updated Category", "#FFFFFA");
         var updateResult = categoryFacade.update(updatedCategory);
 
         // Assert
         assertInstanceOf(Result.Success.class, updateResult);
-        CategoryModel result = ((Result.Success<CategoryModel, List<String>>) updateResult).result();
+        var result = ((Result.Success<CategoryModel, List<String>>) updateResult).result();
         assertNotNull(result);
         assertEquals("Updated Category", result.name());
         assertEquals("#FFFFFA", result.color());
@@ -211,14 +211,14 @@ public class CategoryFacadeTest extends BLTestsBase {
     @Test
     public void testAddCategoryWithSpecialCharactersInName() {
         // Arrange
-        CategoryModel specialCategory = new CategoryModel("Special@#Category!", "#FFFFFF");
+        var specialCategory = new CategoryModel("Special@#Category!", "#FFFFFF");
 
         // Act
         var savedResult = categoryFacade.save(specialCategory);
 
         // Assert
         assertInstanceOf(Result.Success.class, savedResult);
-        CategoryModel savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
+        var savedCategory = ((Result.Success<CategoryModel, List<String>>) savedResult).result();
         assertNotNull(savedCategory);
         assertEquals("Special@#Category!", savedCategory.name());
         assertEquals("#FFFFFF", savedCategory.color());
