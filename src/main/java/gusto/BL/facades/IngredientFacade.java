@@ -127,7 +127,7 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var ingredientEntity = ingredientMapper.toEntity(model);
 
-            var guardIfIngredientNameAlreadyUsedResult = guardIfIngredientNameAlreadyUsed(ingredientRepository, model.name());
+            var guardIfIngredientNameAlreadyUsedResult = guardIfIngredientNameAlreadyUsed(ingredientRepository, model.name(), model.id());
 
             if (!(guardIfIngredientNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
                 return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfIngredientNameAlreadyUsedResult).error()));
@@ -169,7 +169,7 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
 
-            var guardIfIngredientNameAlreadyUsedResult = guardIfIngredientNameAlreadyUsed(ingredientRepository, model.name());
+            var guardIfIngredientNameAlreadyUsedResult = guardIfIngredientNameAlreadyUsed(ingredientRepository, model.name(), model.id());
 
             if (!(guardIfIngredientNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
                 return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfIngredientNameAlreadyUsedResult).error()));
@@ -231,14 +231,17 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
         return Result.success(null);
     }
 
-    private Result<Void, String> guardIfIngredientNameAlreadyUsed(IngredientRepository ingredientRepository, String ingredientName) {
+    private Result<Void, String> guardIfIngredientNameAlreadyUsed(IngredientRepository ingredientRepository, String ingredientName, int ingredientId) {
         var ingredientFetchByNameResult = ingredientRepository.getByName(ingredientName);
 
-        if (ingredientFetchByNameResult instanceof Result.Success<IngredientEntity, String>) {
+        if (ingredientFetchByNameResult instanceof Result.Success<IngredientEntity, String> ingredientWithIdenticalNameExists) {
             final var userErrorMessage = String.format("Ingredient with name %s exists", ingredientName);
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Ingredient with name %s exists", ingredientName)),
-                    userErrorMessage);
+
+            if (ingredientWithIdenticalNameExists.result().id() != ingredientId) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Ingredient with name %s exists", ingredientName)),
+                        userErrorMessage);
+            }
         }
 
         return Result.success(null);

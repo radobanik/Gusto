@@ -126,7 +126,7 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
 
-            var guardIfUnitNameAlreadyUsedResult = guardIfUnitNameAlreadyUsed(unitRepository, model.name());
+            var guardIfUnitNameAlreadyUsedResult = guardIfUnitNameAlreadyUsed(unitRepository, model.name(), model.id());
 
             if (!(guardIfUnitNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
                 return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfUnitNameAlreadyUsedResult).error()));
@@ -169,7 +169,7 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
 
-            var guardIfUnitNameAlreadyUsedResult = guardIfUnitNameAlreadyUsed(unitRepository, model.name());
+            var guardIfUnitNameAlreadyUsedResult = guardIfUnitNameAlreadyUsed(unitRepository, model.name(), model.id());
 
             if (!(guardIfUnitNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
                 return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfUnitNameAlreadyUsedResult).error()));
@@ -231,14 +231,17 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
         return Result.success(null);
     }
 
-    private Result<Void, String> guardIfUnitNameAlreadyUsed(UnitRepository unitRepository, String unitName) {
+    private Result<Void, String> guardIfUnitNameAlreadyUsed(UnitRepository unitRepository, String unitName, int unitId) {
         var unitFetchByNameResult = unitRepository.getByName(unitName);
 
-        if (unitFetchByNameResult instanceof Result.Success<UnitEntity, String>) {
+        if (unitFetchByNameResult instanceof Result.Success<UnitEntity, String> unitWithIdenticalNameExists) {
             final var userErrorMessage = String.format("Unit with name %s exists", unitName);
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Unit with name %s exists", unitName)),
-                    userErrorMessage);
+
+            if (unitWithIdenticalNameExists.result().id() != unitId) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Unit with name %s exists", unitName)),
+                        userErrorMessage);
+            }
         }
 
         return Result.success(null);
