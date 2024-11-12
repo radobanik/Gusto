@@ -12,7 +12,7 @@ public class RecipeDetailDialogController extends ModelDialogController<RecipeDe
         super(new RecipeDetailDialog());
         this.recipe = recipe;
 
-        this.ingredientsTableModel = new RecipeIngredientsTableModel(recipe.recipeIngredients(), false);
+        this.ingredientsTableModel = new RecipeIngredientsTableModel(recipe.recipeIngredients(), false, false);
         setValues();
     }
 

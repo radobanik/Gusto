@@ -81,6 +81,7 @@ public class RecipeDialog extends EntityDialog {
         toolBar.add(delete);
         delete.setEnabled(false);
         toolBar.add(calculateToBaseUnits);
+
         panel.add(toolBar, "wrap, grow, w 400!");
 
         scrollPane = new JScrollPane(ingredientsTable);
@@ -88,7 +89,6 @@ public class RecipeDialog extends EntityDialog {
             @Override
             public void mouseClicked(MouseEvent e) {
                 int clickedRow = ingredientsTable.rowAtPoint(e.getPoint());
-                System.out.println(String.format("scroll pane clicked row: %d", clickedRow));
                 if (clickedRow == -1 || clickedRow >= ingredientsTable.getRowCount()) {
                     ingredientsTable.clearSelection();
                 }
@@ -96,37 +96,15 @@ public class RecipeDialog extends EntityDialog {
         });
 
         panel.add(scrollPane, "grow, wrap, w 400!, h 150!");
-        ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer());
+        ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer(false));
         ingredientsTable.setDefaultRenderer(Double.class, new BaseRenderer<>(Double.class));
         ingredientsTable.setDefaultRenderer(String.class, new BaseRenderer<>(String.class));
         ingredientsTable.setDefaultEditor(Double.class, new DefaultCellEditor(new JTextField()));
-
-        panel.add(new JLabel("Instructions:"), "grow, wrap");
-
-        panel.add(new JScrollPane(recipeInstructions), "w 400lp!, h 150!");
-        recipeInstructions.setLineWrap(true);
-        recipeInstructions.setWrapStyleWord(true);
-
-        add(panel);
-    }
-
-    public void setUnitInlineEditor(ListModel<UnitModel> unitListModel) {
-        var editorComboBox = new JComboBox<UnitModel>(new ComboBoxModelAdapter<>(unitListModel));
-        editorComboBox.setRenderer(new UnitRenderer());
-        ingredientsTable.setDefaultEditor(UnitModel.class, new DefaultCellEditor(editorComboBox));
-    }
-
-    public void setIngredientsTableModel(RecipeIngredientsTableModel ingredientsTableModel) {
-        ingredientsTable.setModel(ingredientsTableModel);
-        ingredientsTable.setAutoCreateRowSorter(true);
-        ingredientsTable.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         ingredientsTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 // When is CTRL selection or more rows are selected, continue with default behaviour
                 int clickedRow = ingredientsTable.rowAtPoint(e.getPoint());
-                System.out.println(String.format("clicked row: %d", clickedRow));
-                System.out.println(String.format("last selected row: %d", lastSelectedRowIndex));
                 boolean isCtrlOrShift = (e.getModifiersEx() & (InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK)) != 0;
                 if (isCtrlOrShift || ingredientsTable.getSelectedRows().length != 1) {
                     if (ingredientsTable.getSelectedRows().length == 1) {
@@ -146,6 +124,26 @@ public class RecipeDialog extends EntityDialog {
 
             }
         });
+
+        panel.add(new JLabel("Instructions:"), "grow, wrap");
+
+        panel.add(new JScrollPane(recipeInstructions), "w 400lp!, h 150!");
+        recipeInstructions.setLineWrap(true);
+        recipeInstructions.setWrapStyleWord(true);
+
+        add(panel);
+    }
+
+    public void setUnitInlineEditor(ListModel<UnitModel> unitListModel) {
+        var editorComboBox = new JComboBox<UnitModel>(new ComboBoxModelAdapter<>(unitListModel));
+        editorComboBox.setRenderer(new UnitRenderer(false));
+        ingredientsTable.setDefaultEditor(UnitModel.class, new DefaultCellEditor(editorComboBox));
+    }
+
+    public void setIngredientsTableModel(RecipeIngredientsTableModel ingredientsTableModel) {
+        ingredientsTable.setModel(ingredientsTableModel);
+        ingredientsTable.setAutoCreateRowSorter(true);
+        ingredientsTable.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
     }
 
     public String getName() {
@@ -215,11 +213,14 @@ public class RecipeDialog extends EntityDialog {
     public void setDeleteAction(Action action) {
         delete.setAction(action);
     }
-    public boolean calculateToBaseUnits() {
+    public boolean getCalculateToBaseUnits() {
         return calculateToBaseUnits.isSelected();
     }
     public void setCalculateToBaseUnitsAction(Action action) {
         calculateToBaseUnits.setAction(action);
+    }
+    public void setUnitRenderer(boolean convertToBase) {
+        ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer(convertToBase));
     }
 
     public JTable getIngredientsTable() {

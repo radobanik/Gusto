@@ -20,10 +20,12 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Portions", Integer.class, RecipeListModel::portions),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
-    private final List<RecipeListModel> recipes;
+    private List<RecipeListModel> recipes;
+    private final RecipeFacade facade;
 
     public RecipeTableModel(FacadeFactory facadeFactory) {
-        var recipes = facadeFactory.createFacade(RecipeFacade.class).getAll();
+        this.facade = facadeFactory.createFacade(RecipeFacade.class);
+        var recipes = facade.getAll();
         if (recipes.discardError().isPresent()) {
             this.recipes = recipes.discardError().get();
         }
@@ -64,7 +66,7 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
-        var instance = (RecipeDetailModel) baseInstance;
+        var instance = (RecipeListModel) baseInstance;
         var controller = RecipeDialogController.build();
         if (instance != null) {
             controller.setModel(instance.id());
@@ -81,12 +83,12 @@ public class RecipeTableModel extends MainTableModel {
     @Override
     public void addRow(Object instance) {
         recipes.add((RecipeListModel) instance);
-        fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
+        fireTableRowsInserted(recipes.size() - 1, recipes.size() - 1);
     }
 
     @Override
     public void updateRow(int row, Object instance) {
-        recipes.set(row, (RecipeListModel) instance);
+        recipes = facade.getAll().discardError().get();
         fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
     }
 }
