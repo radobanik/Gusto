@@ -5,15 +5,14 @@ import gusto.APP.actions.ImportAction;
 import gusto.APP.actions.QuitAction;
 import gusto.APP.model.tableModels.*;
 import gusto.APP.utils.Icons;
-import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.panels.*;
-import gusto.BL.facades.IngredientFacade;
 import gusto.BL.facades.RecipeFacade;
-import gusto.BL.facades.UnitFacade;
 import gusto.BL.facades.factories.FacadeFactoryImpl;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 
 import javax.swing.*;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -60,13 +59,22 @@ public class MainWindow {
         panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame, facadeFactory));
         panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame, facadeFactory));
         panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame, facadeFactory));
-        panels.add(new StatisticsPanel());
+        panels.add(new StatisticsPanel(facadeFactory));
 
         tabbedPane.add("Recipes", panels.get(0));
         tabbedPane.add("Ingredients", panels.get(1));
         tabbedPane.add("Categories", panels.get(2));
         tabbedPane.add("Units", panels.get(3));
         tabbedPane.add("Statistics", panels.get(4));
+        tabbedPane.addChangeListener(new ChangeListener() {
+
+            @Override
+            public void stateChanged(ChangeEvent e) {
+                for (var tableModel : tabModels.values()) {
+                    tableModel.refresh();
+                }
+            }
+        });
         frame.add(tabbedPane);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

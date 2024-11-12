@@ -1,6 +1,7 @@
 package gusto.APP.model.tableModels;
 
 import gusto.APP.model.Column;
+import gusto.BL.facades.StatisticsFacade;
 import gusto.BL.models.StatisticsListModel;
 
 import javax.swing.table.AbstractTableModel;
@@ -14,10 +15,10 @@ public class StatisticsTableModel extends AbstractTableModel {
             Column.readonly("No. recipes", Integer.class, StatisticsListModel::recipeCount),
             Column.readonly("Percentage", Double.class, StatisticsListModel::percentage)
     );
-    private final List<StatisticsListModel> statistics;
+    private List<StatisticsListModel> statistics;
 
-    public StatisticsTableModel(List<StatisticsListModel> statistics) {
-        this.statistics = statistics;
+    public StatisticsTableModel(StatisticsFacade facade) {
+        this.statistics = facade.getRecipeCountByCategory();
     }
 
     @Override
@@ -45,5 +46,9 @@ public class StatisticsTableModel extends AbstractTableModel {
     public Object getValueAt(int rowIndex, int columnIndex) {
         StatisticsListModel entry = statistics.get(rowIndex);
         return columns.get(columnIndex).getValue(entry);
+    }
+
+    public void refresh() {
+
     }
 }

@@ -35,7 +35,7 @@ public class UnitPanel extends MainPanel {
 
         this.addAction = new AddAction(this, model, frame);
         toolBar.add(this.addAction);
-        this.editAction = new EditAction(table);
+        this.editAction = new EditAction(table, this);
         this.editAction.setEnabled(false);
         toolBar.add(this.editAction);
         this.deleteAction = new DeleteAction(this, table);
