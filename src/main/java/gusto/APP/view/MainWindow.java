@@ -7,6 +7,11 @@ import gusto.APP.model.tableModels.*;
 import gusto.APP.utils.Icons;
 import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.panels.*;
+import gusto.BL.facades.IngredientFacade;
+import gusto.BL.facades.RecipeFacade;
+import gusto.BL.facades.UnitFacade;
+import gusto.BL.facades.factories.FacadeFactoryImpl;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 
 import javax.swing.*;
 import java.util.ArrayList;
@@ -28,9 +33,10 @@ public class MainWindow {
     public final Action exportAction;
 
     private final Map<Integer, MainTableModel> tabModels = new HashMap<>();
-    private final ModelGenerator modelGenerator = new ModelGenerator();
+    private final FacadeFactory facadeFactory;
 
     public MainWindow() {
+        facadeFactory = new FacadeFactoryImpl();
         frame = createMainFrame();
 
         quitAction = new QuitAction();
@@ -44,15 +50,16 @@ public class MainWindow {
     private MainJFrame createMainFrame() {
         var frame = new MainJFrame("CookBook");
 
-        tabModels.put(0, new RecipeTableModel(modelGenerator.getRecipes()));
-        tabModels.put(1, new IngredientTableModel(modelGenerator.getIngredients()));
-        tabModels.put(2, new CategoryTableModel(modelGenerator.getCategories()));
-        tabModels.put(3, new UnitTableModel(modelGenerator.getUnits()));
+        tabModels.put(0, new RecipeTableModel(facadeFactory));
+        tabModels.put(1, new IngredientTableModel(facadeFactory));
+        tabModels.put(2, new CategoryTableModel(facadeFactory));
+        tabModels.put(3, new UnitTableModel(facadeFactory));
 
-        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0), frame));
-        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame));
-        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame));
-        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame));
+        var recipeFacade = facadeFactory.createFacade(RecipeFacade.class);
+        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0), frame, facadeFactory));
+        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame, facadeFactory));
+        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame, facadeFactory));
+        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame, facadeFactory));
         panels.add(new StatisticsPanel());
 
         tabbedPane.add("Recipes", panels.get(0));
@@ -79,13 +86,13 @@ public class MainWindow {
 
         var addMenu = new JMenu("Add");
         addMenu.setMnemonic('A');
-        var addCategory = createAddMenuItem("Add Category", new CategoryTableModel(modelGenerator.getCategories()));
-        addCategory.setIcon(Icons.ADD_CATEGORY);
-        var addIngredient = createAddMenuItem("Add Ingredient", new IngredientTableModel(modelGenerator.getIngredients()));
-        addIngredient.setIcon(Icons.ADD_INGREDIENT);
-        var addRecipe = createAddMenuItem("Add Recipe", new RecipeTableModel(modelGenerator.getRecipes()));
+        var addRecipe = createAddMenuItem("Add Recipe", tabModels.get(0));
         addRecipe.setIcon(Icons.ADD_RECIPE);
-        var addUnit = createAddMenuItem("Add Unit", new UnitTableModel(modelGenerator.getUnits()));
+        var addIngredient = createAddMenuItem("Add Ingredient", tabModels.get(1));
+        addIngredient.setIcon(Icons.ADD_INGREDIENT);
+        var addCategory = createAddMenuItem("Add Category", tabModels.get(2));
+        addCategory.setIcon(Icons.ADD_CATEGORY);
+        var addUnit = createAddMenuItem("Add Unit", tabModels.get(3));
         addUnit.setIcon(Icons.ADD_UNIT);
 
         addMenu.add(addCategory);
@@ -99,8 +106,9 @@ public class MainWindow {
     private JMenuItem createAddMenuItem(String name, MainTableModel model) {
         var addItem = new JMenuItem(name);
         addItem.addActionListener(e -> {
-            var dialog = model.getDialog(MainWindow.this.modelGenerator, null);
-            dialog.showDialog(null, "Add");
+            var dialog = model.getDialog(null, null);
+            var instance = dialog.showDialog(null, "Add");
+            instance.ifPresent(model::addRow);
 
             var panel = MainWindow.this.panels.get(tabbedPane.getSelectedIndex());
             if (panel instanceof MainPanel) {

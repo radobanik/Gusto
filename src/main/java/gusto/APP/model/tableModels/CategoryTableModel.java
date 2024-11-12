@@ -1,14 +1,14 @@
 package gusto.APP.model.tableModels;
 
 import gusto.APP.controller.CategoryDialogController;
-import gusto.APP.controller.IngredientDialogController;
 import gusto.APP.controller.ModelDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.AppContext;
+import gusto.BL.facades.CategoryFacade;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CategoryTableModel extends MainTableModel {
@@ -17,10 +17,18 @@ public class CategoryTableModel extends MainTableModel {
             Column.readonly("Name", String.class, CategoryModel::name),
             Column.readonly("Color", String.class, CategoryModel::color)
     );
-    private final List<CategoryModel> categories;
+    private List<CategoryModel> categories;
+    private final CategoryFacade facade;
 
-    public CategoryTableModel(List<CategoryModel> categories) {
-        this.categories = categories;
+    public CategoryTableModel(FacadeFactory facadeFactory) {
+        this.facade = facadeFactory.createFacade(CategoryFacade.class);
+        var categories = facade.getAll();
+        if (categories.discardError().isPresent()) {
+            this.categories = categories.discardError().get();
+        }
+        else {
+            this.categories = new ArrayList<>();
+        }
     }
 
     @Override
@@ -67,5 +75,17 @@ public class CategoryTableModel extends MainTableModel {
     @Override
     public Object getEntity(int row) {
         return categories.get(row);
+    }
+
+    @Override
+    public void addRow(Object instance) {
+        categories.add((CategoryModel) instance);
+        fireTableRowsInserted(categories.size() - 1, categories.size() - 1);
+    }
+
+    @Override
+    public void updateRow(int row, Object instance) {
+        categories = facade.getAll().discardError().get();
+        fireTableRowsUpdated(categories.size() - 1, categories.size() - 1);
     }
 }

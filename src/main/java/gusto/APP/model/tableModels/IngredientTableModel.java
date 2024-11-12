@@ -1,12 +1,14 @@
 package gusto.APP.model.tableModels;
 
-import gusto.APP.controller.ModelDialogController;
 import gusto.APP.controller.IngredientDialogController;
+import gusto.APP.controller.ModelDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.AppContext;
+import gusto.BL.facades.IngredientFacade;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.IngredientModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class IngredientTableModel extends MainTableModel {
@@ -15,10 +17,18 @@ public class IngredientTableModel extends MainTableModel {
             Column.readonly("Name", String.class, IngredientModel::name),
             Column.readonly("Nutrition value", Integer.class, IngredientModel::kcal)
     );
-    private final List<IngredientModel> ingredients;
+    private List<IngredientModel> ingredients;
+    private final IngredientFacade facade;
 
-    public IngredientTableModel(List<IngredientModel> ingredients) {
-        this.ingredients = ingredients;
+    public IngredientTableModel(FacadeFactory facadeFactory) {
+        this.facade = facadeFactory.createFacade(IngredientFacade.class);
+        var ingredients = facade.getAll();
+        if (ingredients.discardError().isPresent()) {
+            this.ingredients = ingredients.discardError().get();
+        }
+        else {
+            this.ingredients = new ArrayList<>();
+        }
     }
 
     @Override
@@ -61,5 +71,16 @@ public class IngredientTableModel extends MainTableModel {
     @Override
     public Object getEntity(int row) {
         return ingredients.get(row);
+    }
+
+    public void addRow(Object instance) {
+        ingredients.add((IngredientModel) instance);
+        fireTableRowsInserted(ingredients.size() - 1, ingredients.size() - 1);
+    }
+
+    @Override
+    public void updateRow(int row, Object instance) {
+        ingredients = facade.getAll().discardError().get();
+        fireTableRowsUpdated(row, row);
     }
 }
