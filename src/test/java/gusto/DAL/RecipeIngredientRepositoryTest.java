@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 public class RecipeIngredientRepositoryTest extends DALTestsBase {
 
-    private final RecipeIngredientRepository recipeIngredientRepository;
+
 
     private final IngredientEntity ingredient = new IngredientEntity(1, "Tomato", 1);
 
