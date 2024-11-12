@@ -5,6 +5,7 @@ import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.IngredientTableModel;
 import gusto.APP.renderers.IngredientNutritionValueRenderer;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 
 import javax.swing.*;
 import java.awt.event.MouseAdapter;
@@ -14,8 +15,8 @@ import java.awt.event.MouseEvent;
  * Panel for Ingredients tab
  */
 public class IngredientPanel extends MainPanel {
-    public IngredientPanel(IngredientTableModel model, JFrame frame) {
-        super(frame);
+    public IngredientPanel(IngredientTableModel model, JFrame frame, FacadeFactory facade) {
+        super(frame, facade);
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);

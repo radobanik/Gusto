@@ -9,6 +9,10 @@ import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
 import gusto.APP.renderers.RecipeCategoryRenderer;
 import gusto.AppContext;
+import gusto.BL.facades.CategoryFacade;
+import gusto.BL.facades.IngredientFacade;
+import gusto.BL.facades.RecipeFacade;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeFilterModel;
@@ -23,8 +27,8 @@ import java.awt.event.MouseEvent;
  */
 public class RecipePanel extends MainPanel {
 
-    public RecipePanel(RecipeTableModel model, JFrame frame) {
-        super(frame);
+    public RecipePanel(RecipeTableModel model, JFrame frame, FacadeFactory facade) {
+        super(frame, facade);
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
@@ -74,22 +78,12 @@ public class RecipePanel extends MainPanel {
     private JButton getFilterButton() {
         var filterButton = new JButton("Filter recipes");
         filterButton.addActionListener(e -> {
-
             var fModel = new RecipeFilterModel(
-                    modelGenerator.getIngredients(),
-                    modelGenerator.getCategories().get(0),
+                    facade.createFacade(IngredientFacade.class).getAll().discardError().get(),
+                    facade.createFacade(CategoryFacade.class).getAll().discardError().get().get(0),
                     Optional.of(1), Optional.empty(),
                     Optional.of(1), Optional.empty()
             );
-            var categoryLM = new DefaultListModel<CategoryModel>();
-            for (var category : modelGenerator.getCategories()) {
-                categoryLM.addElement(category);
-            }
-
-            var ingredientLM = new DefaultListModel<IngredientModel>();
-            for (var ingredient : modelGenerator.getIngredients()) {
-                ingredientLM.addElement(ingredient);
-            }
 
             var dialogController = AppContext.getContext().getBean(FilterDialogController.class);
             dialogController.setModel(fModel);

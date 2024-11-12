@@ -7,6 +7,9 @@ import gusto.APP.model.tableModels.*;
 import gusto.APP.utils.Icons;
 import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.panels.*;
+import gusto.BL.facades.IngredientFacade;
+import gusto.BL.facades.RecipeFacade;
+import gusto.BL.facades.UnitFacade;
 import gusto.BL.facades.factories.FacadeFactoryImpl;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 
@@ -30,7 +33,6 @@ public class MainWindow {
     public final Action exportAction;
 
     private final Map<Integer, MainTableModel> tabModels = new HashMap<>();
-    private final ModelGenerator modelGenerator = new ModelGenerator();
     private final FacadeFactory facadeFactory;
 
     public MainWindow() {
@@ -53,10 +55,11 @@ public class MainWindow {
         tabModels.put(2, new CategoryTableModel(facadeFactory));
         tabModels.put(3, new UnitTableModel(facadeFactory));
 
-        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0), frame));
-        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame));
-        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame));
-        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame));
+        var recipeFacade = facadeFactory.createFacade(RecipeFacade.class);
+        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0), frame, facadeFactory));
+        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame, facadeFactory));
+        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame, facadeFactory));
+        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame, facadeFactory));
         panels.add(new StatisticsPanel());
 
         tabbedPane.add("Recipes", panels.get(0));
@@ -103,7 +106,7 @@ public class MainWindow {
     private JMenuItem createAddMenuItem(String name, MainTableModel model) {
         var addItem = new JMenuItem(name);
         addItem.addActionListener(e -> {
-            var dialog = model.getDialog(MainWindow.this.modelGenerator, null);
+            var dialog = model.getDialog(null, null);
             var instance = dialog.showDialog(null, "Add");
             instance.ifPresent(model::addRow);
 

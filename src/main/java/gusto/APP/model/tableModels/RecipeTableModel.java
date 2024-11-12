@@ -64,22 +64,6 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
-
-        var lmcategory = new DefaultListModel<CategoryModel>();
-        for (var category : modelGenerator.getCategories()) {
-            lmcategory.addElement(category);
-        }
-
-        var lmIngredients = new DefaultListModel<IngredientModel>();
-        for (var ingredient : modelGenerator.getIngredients()) {
-            lmIngredients.addElement(ingredient);
-        }
-
-        var lmUnits = new DefaultListModel<UnitModel>();
-        for (var unit : modelGenerator.getUnits()) {
-            lmUnits.addElement(unit);
-        }
-
         var instance = (RecipeDetailModel) baseInstance;
         var controller = RecipeDialogController.build();
         if (instance != null) {

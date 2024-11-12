@@ -20,10 +20,12 @@ public class UnitTableModel extends MainTableModel {
             Column.readonly("Unit amount", Double.class, UnitModel::quantityBaseUnit),
             Column.readonly("Base unit", BaseUnit.class, UnitModel::baseUnit)
     );
-    private final List<UnitModel> units;
+    private List<UnitModel> units;
+    private final UnitFacade facade;
 
     public UnitTableModel(FacadeFactory facadeFactory) {
-        var units = facadeFactory.createFacade(UnitFacade.class).getAll();
+        this.facade = facadeFactory.createFacade(UnitFacade.class);
+        var units = facade.getAll();
         if (units.discardError().isPresent()) {
             this.units = units.discardError().get();
         }
@@ -86,7 +88,7 @@ public class UnitTableModel extends MainTableModel {
 
     @Override
     public void updateRow(int row, Object instance) {
-        units.set(row, (UnitModel) instance);
+        units = facade.getAll().discardError().get();
         fireTableRowsUpdated(row, row);
     }
 }

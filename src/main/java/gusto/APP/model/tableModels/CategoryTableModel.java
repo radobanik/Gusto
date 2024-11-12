@@ -17,10 +17,12 @@ public class CategoryTableModel extends MainTableModel {
             Column.readonly("Name", String.class, CategoryModel::name),
             Column.readonly("Color", String.class, CategoryModel::color)
     );
-    private final List<CategoryModel> categories;
+    private List<CategoryModel> categories;
+    private final CategoryFacade facade;
 
     public CategoryTableModel(FacadeFactory facadeFactory) {
-        var categories = facadeFactory.createFacade(CategoryFacade.class).getAll();
+        this.facade = facadeFactory.createFacade(CategoryFacade.class);
+        var categories = facade.getAll();
         if (categories.discardError().isPresent()) {
             this.categories = categories.discardError().get();
         }
@@ -83,7 +85,7 @@ public class CategoryTableModel extends MainTableModel {
 
     @Override
     public void updateRow(int row, Object instance) {
-        categories.set(row, (CategoryModel) instance);
+        categories = facade.getAll().discardError().get();
         fireTableRowsUpdated(categories.size() - 1, categories.size() - 1);
     }
 }

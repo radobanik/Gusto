@@ -17,10 +17,12 @@ public class IngredientTableModel extends MainTableModel {
             Column.readonly("Name", String.class, IngredientModel::name),
             Column.readonly("Nutrition value", Integer.class, IngredientModel::kcal)
     );
-    private final List<IngredientModel> ingredients;
+    private List<IngredientModel> ingredients;
+    private final IngredientFacade facade;
 
     public IngredientTableModel(FacadeFactory facadeFactory) {
-        var ingredients = facadeFactory.createFacade(IngredientFacade.class).getAll();
+        this.facade = facadeFactory.createFacade(IngredientFacade.class);
+        var ingredients = facade.getAll();
         if (ingredients.discardError().isPresent()) {
             this.ingredients = ingredients.discardError().get();
         }
@@ -78,7 +80,7 @@ public class IngredientTableModel extends MainTableModel {
 
     @Override
     public void updateRow(int row, Object instance) {
-        ingredients.set(row, (IngredientModel) instance);
+        ingredients = facade.getAll().discardError().get();
         fireTableRowsUpdated(row, row);
     }
 }

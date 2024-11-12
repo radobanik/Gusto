@@ -6,6 +6,7 @@ import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.UnitTableModel;
 import gusto.APP.renderers.BaseUnitRenderer;
 import gusto.APP.renderers.DoubleRenderer;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.COMMON.enums.BaseUnit;
 
 import javax.swing.*;
@@ -17,8 +18,8 @@ import java.awt.event.MouseEvent;
  * Panel for Units tab
  */
 public class UnitPanel extends MainPanel {
-    public UnitPanel(UnitTableModel model, JFrame frame) {
-        super(frame);
+    public UnitPanel(UnitTableModel model, JFrame frame, FacadeFactory facade) {
+        super(frame, facade);
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
