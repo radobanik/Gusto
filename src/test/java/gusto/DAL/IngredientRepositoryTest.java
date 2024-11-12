@@ -15,12 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 public class IngredientRepositoryTest extends DALTestsBase {
 
-    private final IngredientRepository ingredientRepository;
-
-    IngredientRepositoryTest() {
-        ingredientRepository = AppContext.getContext().getBean(IngredientRepository.class);
-    }
-
     @BeforeEach
     public void setUp() {
         dbContext.cleanDatabase();
