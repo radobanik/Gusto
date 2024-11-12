@@ -3,7 +3,9 @@ package gusto.BL.facades;
 import com.github.sviperll.result4j.Result;
 import gusto.BL.facades.interfaces.IRecipeFacade;
 import gusto.BL.mappers.RecipeMapper;
+import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeDetailModel;
+import gusto.BL.models.RecipeFilterModel;
 import gusto.BL.models.RecipeListModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 public class RecipeFacade extends FacadeBase implements IRecipeFacade {
@@ -250,6 +253,60 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                     userErrorMessage
             );
         }
+    }
+
+    public  Result<List<RecipeDetailModel>, String> getFiltered(RecipeFilterModel filter) {
+        List<RecipeDetailModel> recipes = getAll() instanceof Result.Success<List<RecipeListModel>, String> success
+                ? success.result().stream()
+                .map(x -> get(x.id()) instanceof Result.Success<RecipeDetailModel, String> detailSuccess
+                        ? detailSuccess.result()
+                        : null)
+                .toList()
+                : List.of();
+
+
+        if (filter.recipe_category() != null) {
+            recipes = recipes.stream()
+                    .filter(r -> r.category().id() == filter.recipe_category().id())
+                    .toList();
+        }
+
+        if (filter.portionsFrom().isPresent()) {
+            recipes = recipes.stream()
+                    .filter(r -> r.portions() >= filter.portionsFrom().get())
+                    .collect(Collectors.toList());
+        }
+
+        if (filter.portionsTo().isPresent()) {
+            recipes = recipes.stream()
+                    .filter(r -> r.portions() <= filter.portionsTo().get())
+                    .collect(Collectors.toList());
+        }
+
+        if (filter.preparationTimeFrom().isPresent()) {
+            recipes = recipes.stream()
+                    .filter(r -> r.preparationTime() >= filter.preparationTimeFrom().get())
+                    .collect(Collectors.toList());
+        }
+
+        if (filter.preparationTimeTo().isPresent()) {
+            recipes = recipes.stream()
+                    .filter(r -> r.preparationTime() <= filter.preparationTimeTo().get())
+                    .collect(Collectors.toList());
+        }
+
+        recipes = recipes.stream()
+                .filter(r -> r.recipeIngredients().stream()
+                                .map(i -> i.ingredient().name())
+                                .collect(Collectors.toSet())
+                                .containsAll(filter.ingredients().stream()
+                                        .map(IngredientModel::name)
+                                        .collect(Collectors.toSet())
+                        )
+                )
+                .collect(Collectors.toList());
+
+        return new Result.Success<>(recipes);
     }
 
     private Result<RecipeEntity, String> fillRecipeEntityWithAllData(UnitOfWork unitOfWork, RecipeEntity recipeEntity) {
