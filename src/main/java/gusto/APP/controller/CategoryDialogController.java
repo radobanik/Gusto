@@ -9,6 +9,7 @@ import gusto.BL.facades.interfaces.ICategoryFacade;
 import gusto.BL.models.CategoryModel;
 import org.mapstruct.Context;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 
@@ -20,6 +21,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Component
+@Scope("prototype")
 public class CategoryDialogController extends DatabaseModelDialogController<CategoryModel, CategoryDialog> {
     private CategoryModel categoryModel = null;
     private ICategoryFacade categoryFacade;
@@ -110,7 +112,7 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
             return true;
         }
 
-        showWarning("Invalid category");
+        showWarning(((Result.Error<CategoryModel, List<String>>) result).error().get(0));
         return false;
     }
 }

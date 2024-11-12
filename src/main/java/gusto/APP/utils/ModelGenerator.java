@@ -41,8 +41,8 @@ public class ModelGenerator {
 
         RecipeDetailModel r = recipes.get(0);
         RecipeListModel recipe = new RecipeListModel(r.id(), r.name(), r.category(), r.description(), r.portions(), r.preparationTime());
-        var ri1 = new RecipeIngredientModel(ingredients.get(0), ingredients.get(0).id(), recipe, recipe.id(), 50, units.get(0), units.get(0).id());
-        var ri2 = new RecipeIngredientModel(ingredients.get(1), ingredients.get(1).id(), recipe, recipe.id(), 0.5, units.get(1), units.get(1).id());
+        var ri1 = new RecipeIngredientModel(1, ingredients.get(0), ingredients.get(0).id(), recipe, recipe.id(), 50, units.get(0), units.get(0).id());
+        var ri2 = new RecipeIngredientModel(2, ingredients.get(1), ingredients.get(1).id(), recipe, recipe.id(), 0.5, units.get(1), units.get(1).id());
         r.recipeIngredients().addAll(List.of(ri1, ri2));
     }
 

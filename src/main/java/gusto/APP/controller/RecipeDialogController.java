@@ -8,27 +8,25 @@ import gusto.APP.view.dialogs.RecipeDialog;
 import gusto.AppContext;
 import gusto.BL.facades.factories.FacadeFactoryImpl;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.facades.interfaces.ICategoryFacade;
-import gusto.BL.facades.interfaces.IIngredientFacade;
-import gusto.BL.facades.interfaces.IRecipeFacade;
-import gusto.BL.facades.interfaces.IUnitFacade;
+import gusto.BL.facades.interfaces.*;
 import gusto.BL.models.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
+@Scope("prototype")
 public class RecipeDialogController extends DatabaseModelDialogController<RecipeDetailModel, RecipeDialog> {
     private RecipeDetailModel recipeModel = null;
     private IRecipeFacade recipeFacade;
     private IIngredientFacade ingredientFacade;
+    private IRecipeIngredientFacade recipeIngredientFacade;
     private FacadeFactory factory;
     private ComboBoxModel<CategoryModel> categoryListModel;
     private final DefaultListModel<UnitModel> units = new DefaultListModel<>();
@@ -55,11 +53,18 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
                 editAction();
             }
         });
+        dialog.setDeleteAction(new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                deleteAction();
+            }
+        });
     }
 
     private void init() {
         recipeFacade = factory.createFacade(IRecipeFacade.class);
         ingredientFacade = factory.createFacade(IIngredientFacade.class);
+        recipeIngredientFacade = factory.createFacade(IRecipeIngredientFacade.class);
 
         setCategories(factory.createFacade(ICategoryFacade.class));
         setUnits(factory.createFacade(IUnitFacade.class));
@@ -136,7 +141,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         dialog.setColor(utils.hexToColorConvertor(category.color()));
     }
 
-    private ListModel<IngredientModel> getAvailableIngredients() {
+    private List<IngredientModel> getAvailableIngredients() {
         var result = ingredientFacade.getAll();
         List<IngredientModel> availableIngredients = new ArrayList<>();
         if (result instanceof Result.Success<List<IngredientModel>, String> success) {
@@ -144,9 +149,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         }
 
         availableIngredients.removeAll(ingredientsTableModel.getList().stream().map(RecipeIngredientModel::ingredient).toList());
-        DefaultListModel<IngredientModel> ingredientListModel = new DefaultListModel<>();
-        ingredientListModel.addAll(availableIngredients);
-        return ingredientListModel;
+        return availableIngredients;
     }
 
     private void addAction() {
@@ -164,13 +167,36 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     private void editAction() {
         JTable table = dialog.getIngredientsTable();
         RecipeIngredientModel recipeIngredientModel = ingredientsTableModel.getEntity(table.convertRowIndexToModel(table.getSelectedRow()));
-        var ridc = RecipeIngredientDialogController.build(getAvailableIngredients(), units);
-        ridc.setModel(recipeIngredientModel.id());
+        var availableIngredients = getAvailableIngredients();
+        availableIngredients.add(recipeIngredientModel.ingredient());
+        var ridc = RecipeIngredientDialogController.build(availableIngredients, units);
+        if (Objects.isNull(recipeModel)) {
+            ridc.setModel(recipeIngredientModel);
+        } else {
+            ridc.setModel(recipeIngredientModel.id());
+        }
         ridc.setRecipe(recipeModel);
-        ridc.showDialog(null, "Edit ingredient");
+        Optional<RecipeIngredientModel> result = ridc.showDialog(null, "Edit ingredient");
+        if (result.isEmpty()) {
+            return;
+        }
+
+        ingredientsTableModel.updateRow(result.get(), ingredientsTableModel.getRowIndex(recipeIngredientModel));
     }
 
     private void deleteAction() {
-        // TODO: delete row
+        JTable table = dialog.getIngredientsTable();
+        var rowIndecies = Arrays.stream(table.getSelectedRows())
+                .mapToObj(i -> table.convertRowIndexToModel(i))
+                .sorted((a, b) -> Integer.compare(b, a))
+                .toList();
+
+        for (var rowIdx : rowIndecies) {
+            if (!Objects.isNull(recipeModel)) {
+                recipeIngredientFacade.delete(ingredientsTableModel.getEntity(rowIdx).id());
+            }
+
+            ingredientsTableModel.deleteRow(rowIdx);
+        }
     }
 }

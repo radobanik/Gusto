@@ -5,10 +5,12 @@ import gusto.APP.view.dialogs.UnitDialog;
 import gusto.AppContext;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.IUnitFacade;
+import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Controller
+@Scope("prototype")
 public class UnitDialogController extends DatabaseModelDialogController<UnitModel, UnitDialog> {
     private UnitModel unitModel = null;
     private IUnitFacade unitFacade;
@@ -93,7 +96,7 @@ public class UnitDialogController extends DatabaseModelDialogController<UnitMode
             return true;
         }
 
-        showWarning("Invalid unit");
+        showWarning(((Result.Error<UnitModel, List<String>>) result).error().get(0));
         return false;
     }
 }

@@ -4,10 +4,7 @@ import com.formdev.flatlaf.FlatLightLaf;
 import gusto.APP.config.ConfigLoader;
 import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.MainWindow;
-import gusto.BL.facades.CategoryFacade;
-import gusto.BL.facades.IngredientFacade;
-import gusto.BL.facades.RecipeFacade;
-import gusto.BL.facades.UnitFacade;
+import gusto.BL.facades.*;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.loaders.RecipeLoader;
 import gusto.DAL.database.H2DbContext;
@@ -61,7 +58,11 @@ public class Main {
         }
         for (var recipe : mg.getRecipes()) {
             var f = AppContext.getClass(FacadeFactory.class).createFacade(RecipeFacade.class);
+            var fri = AppContext.getClass(FacadeFactory.class).createFacade(RecipeIngredientFacade.class);
             f.save(recipe);
+            for (var recipeIngredient : recipe.recipeIngredients()) {
+                fri.save(recipeIngredient);
+            }
         }
 
         initFlatLafLookAndFeel();

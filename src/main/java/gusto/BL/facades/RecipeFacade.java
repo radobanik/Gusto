@@ -285,7 +285,7 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                             recipe.name(),
                             recipe.description(),
                             recipe.recipeIngredients(),
-                            recipe.category(),
+                            category,
                             recipe.categoryId(),
                             recipe.instructions(),
                             recipe.portions(),

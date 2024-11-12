@@ -9,6 +9,7 @@ import gusto.BL.facades.interfaces.*;
 import gusto.BL.models.*;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
@@ -18,12 +19,13 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Controller
+@Scope("prototype")
 public class RecipeIngredientDialogController extends DatabaseModelDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
     private RecipeIngredientModel recipeIngredientModel = null;
     private RecipeListModel recipe = null;
     private IRecipeIngredientFacade recipeIngredientFacade;
     private FacadeFactory factory;
-    private ComboBoxModel<IngredientModel> ingredientListModel;
+    private DefaultComboBoxModel<IngredientModel> ingredientListModel;
     private ComboBoxModel<UnitModel> unitListModel;
 
     @Autowired
@@ -42,8 +44,9 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
         recipeIngredientFacade = factory.createFacade(IRecipeIngredientFacade.class);
     }
 
-    private void setListModels(ListModel<IngredientModel> ingredientListModel, ListModel<UnitModel> unitListModel) {
-        this.ingredientListModel = new ComboBoxModelAdapter<>(ingredientListModel);
+    private void setListModels(List<IngredientModel> availableIngredients, ListModel<UnitModel> unitListModel) {
+        this.ingredientListModel = new DefaultComboBoxModel<>();
+        this.ingredientListModel.addAll(availableIngredients);
         this.unitListModel = new ComboBoxModelAdapter<>(unitListModel);
         this.ingredientListModel.setSelectedItem(null);
         this.unitListModel.setSelectedItem(null);
@@ -51,10 +54,10 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
         dialog.setUnitModel(this.unitListModel);
     }
 
-    public static RecipeIngredientDialogController build(ListModel<IngredientModel> ingredientListModel, ListModel<UnitModel> unitListModel) {
+    public static RecipeIngredientDialogController build(List<IngredientModel> availableIngredients, ListModel<UnitModel> unitListModel) {
         RecipeIngredientDialogController recipeIngredientController = AppContext.getClass(RecipeIngredientDialogController.class);
         recipeIngredientController.init();
-        recipeIngredientController.setListModels(ingredientListModel, unitListModel);
+        recipeIngredientController.setListModels(availableIngredients, unitListModel);
         return recipeIngredientController;
     }
 
@@ -75,6 +78,13 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
         ingredientListModel.setSelectedItem(recipeIngredientModel.ingredient());
         unitListModel.setSelectedItem(recipeIngredientModel.unit());
         return true;
+    }
+
+    public void setModel(RecipeIngredientModel recipeIngredientModel) {
+        this.recipeIngredientModel = recipeIngredientModel;
+        dialog.setQuantity(recipeIngredientModel.quantity());
+        ingredientListModel.setSelectedItem(recipeIngredientModel.ingredient());
+        unitListModel.setSelectedItem(recipeIngredientModel.unit());
     }
 
     public void setRecipe(RecipeDetailModel recipe) {
@@ -118,7 +128,7 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
                 return true;
             }
 
-            showWarning("Invalid recipe ingredient");
+            showWarning(((Result.Error<RecipeIngredientModel, List<String>>) result).error().get(0));
             return false;
         }
 
@@ -142,6 +152,11 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
 
     private void addAction() {
         IngredientDialogController idc = IngredientDialogController.build();
-        idc.showDialog(null, "New ingredient");
+        var result = idc.showDialog(null, "New ingredient");
+        if (result.isEmpty()) {
+            return;
+        }
+
+        ingredientListModel.addElement(result.get());
     }
 }

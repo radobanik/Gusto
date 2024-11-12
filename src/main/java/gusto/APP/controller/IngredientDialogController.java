@@ -9,6 +9,7 @@ import gusto.BL.facades.interfaces.IIngredientFacade;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.IngredientModel;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
@@ -16,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Controller
+@Scope("prototype")
 public class IngredientDialogController extends DatabaseModelDialogController<IngredientModel, IngredientDialog> {
     private IngredientModel ingredientModel = null;
     private IIngredientFacade ingredientFacade;
@@ -80,7 +82,7 @@ public class IngredientDialogController extends DatabaseModelDialogController<In
             return true;
         }
 
-        showWarning("Invalid ingredient");
+        showWarning(((Result.Error<IngredientModel, List<String>>) result).error().get(0));
         return false;
 
     }
