@@ -7,12 +7,8 @@ import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.RecipeListModel;
 import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.COMMON.utils.logger.interfaces.Logger;
-import gusto.DAL.entities.CategoryEntity;
-import gusto.DAL.entities.RecipeEntity;
-import gusto.DAL.entities.RecipeIngredientEntity;
-import gusto.DAL.repository.interfaces.CategoryRepository;
-import gusto.DAL.repository.interfaces.RecipeIngredientRepository;
-import gusto.DAL.repository.interfaces.RecipeRepository;
+import gusto.DAL.entities.*;
+import gusto.DAL.repository.interfaces.*;
 import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
 import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
@@ -118,9 +114,18 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                 );
             }
 
-            var filledRecipeEntityResultList = fillRecipeEntityCategoriesList(unitOfWork, result.result());
+            List<RecipeEntity> filled = new ArrayList<>();
 
-            return new Result.Success<>(recipeMapper.toListModelList(filledRecipeEntityResultList));
+            for (var r : result.result()) {
+                var fill = fillRecipeEntityWithAllData(unitOfWork, r) instanceof Result.Success<RecipeEntity, String> success
+                        ? success.result()
+                        : null;
+
+                if (fill != null)
+                    filled.add(fill);
+            }
+
+            return new Result.Success<>(recipeMapper.toListModelList(filled));
         } catch (UnitOfWorkException e) {
             return logAndReturnError(
                     ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
@@ -251,7 +256,7 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
         return new Result.Success<>(new RecipeEntity(recipeEntity.id(),
                 recipeEntity.name(),
                 recipeEntity.description(),
-                (getRecipeIngredientsOfRecipe(unitOfWork, recipeEntity.id()) instanceof Result.Success<List<RecipeIngredientEntity>, String> recipeIngredientResult)
+                (getRecipeIngredientsOfRecipe(unitOfWork, recipeEntity) instanceof Result.Success<List<RecipeIngredientEntity>, String> recipeIngredientResult)
                         ? recipeIngredientResult.result()
                         : new ArrayList<>(),
                 (getCategoryOfRecipe(unitOfWork, recipeEntity.categoryId()) instanceof Result.Success<CategoryEntity, String> categorySuccessResult)
@@ -285,7 +290,7 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
                             recipe.name(),
                             recipe.description(),
                             recipe.recipeIngredients(),
-                            recipe.category(),
+                            category,
                             recipe.categoryId(),
                             recipe.instructions(),
                             recipe.portions(),
@@ -309,19 +314,48 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
         return categorySuccessResult;
     }
 
-    private Result<List<RecipeIngredientEntity>, String> getRecipeIngredientsOfRecipe(UnitOfWork unitOfWork, int recipeEntityId) {
+    private Result<List<RecipeIngredientEntity>, String> getRecipeIngredientsOfRecipe(UnitOfWork unitOfWork, RecipeEntity recipeEntity) {
         final var userErrorMessage = "Error getting Recipe";
 
         var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
-        var recipeIngredientResult = recipeIngredientRepository.getByRecipeId(recipeEntityId);
+        var recipeIngredientResult = recipeIngredientRepository.getByRecipeId(recipeEntity.id());
 
         if (!(recipeIngredientResult instanceof Result.Success<List<RecipeIngredientEntity>, String> recipeIngredientSuccessResult)) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients of Recipe with ID %d: %s", recipeEntityId, ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientResult).error())),
+                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients of Recipe with ID %d: %s", recipeEntity.id(), ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientResult).error())),
                     userErrorMessage
             );
         }
-        return recipeIngredientSuccessResult;
+
+        var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
+        var unitRepository = unitOfWork.getRepository(UnitRepository.class);
+
+        List<RecipeIngredientEntity> filledRecipeIngredients = new ArrayList<>();
+
+        for (var recipeIngredient : ((Result.Success<List<RecipeIngredientEntity>, String>) recipeIngredientResult).result()) {
+            var ingredient = ingredientRepository.getById(recipeIngredient.ingredientId()) instanceof Result.Success<IngredientEntity, String> success
+                    ? success.result()
+                    : null;
+
+            var unit = unitRepository.getById(recipeIngredient.unitId()) instanceof Result.Success<UnitEntity, String> success
+                    ? success.result()
+                    : null;
+
+            filledRecipeIngredients.add(
+                    new RecipeIngredientEntity(
+                            recipeIngredient.id(),
+                            ingredient,
+                            ingredient.id(),
+                            recipeEntity,
+                            recipeEntity.id(),
+                            recipeIngredient.quantity(),
+                            unit,
+                            unit.id()
+                    )
+            );
+        }
+
+        return new Result.Success<>(filledRecipeIngredients);
     }
 
     private Result<Void, String> guardIfRecipeNameAlreadyUsed(RecipeRepository recipeRepository, String recipeName) {

@@ -3,10 +3,11 @@ package gusto;
 import com.formdev.flatlaf.FlatLightLaf;
 import gusto.APP.config.ConfigLoader;
 import gusto.APP.view.MainWindow;
-import gusto.BL.facades.UnitFacade;
+import gusto.BL.facades.*;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.loaders.RecipeLoader;
 import gusto.BL.models.RecipeDataModel;
+import gusto.BL.models.RecipeImportOptionsModel;
 import gusto.DAL.database.H2DbContext;
 
 import javax.swing.*;
@@ -27,23 +28,23 @@ public class Main {
         dbContext.initializeDatabase();
 
         var loader = AppContext.getClass(RecipeLoader.class);
-        var facade = AppContext.getClass(FacadeFactory.class).createFacade(UnitFacade.class);
-
-        RecipeDataModel recipes;
-
-        // use debug to see result (new units from json saved into the db)
-
-        var units = facade.getAll(); // see before
+        var ff = AppContext.getClass(FacadeFactory.class);
 
         try {
-            recipes = loader.importRecipes("data/import_file.json");
+             loader.importRecipes("data/import_file.json", new RecipeImportOptionsModel(true));
+
+             // Check results in debug
+             var units = ff.createFacade(UnitFacade.class).getAll();
+             var categories = ff.createFacade(CategoryFacade.class).getAll();
+             var ingredients = ff.createFacade(IngredientFacade.class).getAll();
+             var recipes = ff.createFacade(RecipeFacade.class).getAll();
+             var recipeIngredients = ff.createFacade(RecipeIngredientFacade.class).getAll();
+
+             loader.exportRecipes("data/export_file.json", null);
+
         } catch (Exception e) {
             System.out.println(e.getMessage());
         }
-
-        units = facade.getAll(); // see after
-
-
 
         initFlatLafLookAndFeel();
 
