@@ -6,9 +6,10 @@ import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
 import gusto.BL.facades.RecipeFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.models.*;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.RecipeDetailModel;
+import gusto.BL.models.RecipeListModel;
 
-import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,10 +21,12 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Portions", Integer.class, RecipeListModel::portions),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
-    private final List<RecipeListModel> recipes;
+    private List<RecipeListModel> recipes;
+    private final RecipeFacade facade;
 
     public RecipeTableModel(FacadeFactory facadeFactory) {
-        var recipes = facadeFactory.createFacade(RecipeFacade.class).getAll();
+        this.facade = facadeFactory.createFacade(RecipeFacade.class);
+        var recipes = facade.getAll();
         if (recipes.discardError().isPresent()) {
             this.recipes = recipes.discardError().get();
         }
@@ -86,7 +89,13 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public void updateRow(int row, Object instance) {
-        recipes.set(row, (RecipeListModel) instance);
+        recipes = facade.getAll().discardError().get();
         fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
+    }
+
+    @Override
+    public void refresh() {
+        recipes = facade.getAll().discardError().get();
+        fireTableDataChanged();
     }
 }

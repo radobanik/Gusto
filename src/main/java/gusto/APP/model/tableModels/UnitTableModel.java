@@ -91,4 +91,10 @@ public class UnitTableModel extends MainTableModel {
         units = facade.getAll().discardError().get();
         fireTableRowsUpdated(row, row);
     }
+
+    @Override
+    public void refresh() {
+        units = facade.getAll().discardError().get();
+        fireTableDataChanged();
+    }
 }

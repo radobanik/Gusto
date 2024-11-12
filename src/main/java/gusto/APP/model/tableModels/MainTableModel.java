@@ -14,4 +14,6 @@ public abstract class MainTableModel extends AbstractTableModel {
     public abstract void addRow(Object instance);
 
     public abstract void updateRow(int row, Object instance);
+
+    public abstract void refresh();
 }

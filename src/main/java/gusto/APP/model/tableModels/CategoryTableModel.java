@@ -88,4 +88,10 @@ public class CategoryTableModel extends MainTableModel {
         categories = facade.getAll().discardError().get();
         fireTableRowsUpdated(categories.size() - 1, categories.size() - 1);
     }
+
+    @Override
+    public void refresh() {
+        categories = facade.getAll().discardError().get();
+        fireTableDataChanged();
+    }
 }

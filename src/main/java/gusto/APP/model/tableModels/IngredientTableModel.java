@@ -83,4 +83,10 @@ public class IngredientTableModel extends MainTableModel {
         ingredients = facade.getAll().discardError().get();
         fireTableRowsUpdated(row, row);
     }
+
+    @Override
+    public void refresh() {
+        ingredients = facade.getAll().discardError().get();
+        fireTableDataChanged();
+    }
 }
