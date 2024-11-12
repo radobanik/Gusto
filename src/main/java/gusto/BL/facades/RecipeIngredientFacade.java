@@ -20,6 +20,7 @@ import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -100,7 +101,11 @@ public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredi
                         userErrorMessage
                 );
             }
-            return new Result.Success<>(recipeIngredientMapper.toModelList(result.result()));
+
+            List<RecipeIngredientEntity> filled = new ArrayList<>();
+            result.result().forEach(x -> filled.add(fillRecipeIngredientEntityWithAllData(unitOfWork, x)));
+
+            return new Result.Success<>(recipeIngredientMapper.toModelList(filled));
         } catch (UnitOfWorkException e) {
             return logAndReturnError(
                     ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
