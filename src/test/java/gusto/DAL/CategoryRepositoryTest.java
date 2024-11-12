@@ -14,12 +14,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class CategoryRepositoryTest extends DALTestsBase {
 
-    private final CategoryRepository categoryRepository;
-
-    CategoryRepositoryTest() {
-        categoryRepository = AppContext.getContext().getBean(CategoryRepository.class);
-    }
-
     @BeforeEach
     public void setUp() {
         dbContext.cleanDatabase();
