@@ -50,7 +50,6 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
     private void setReadonlyColumns() {
         columns.addAll(List.of(
                 Column.readonly("Name", String.class, recipeIngredient -> recipeIngredient.ingredient().name()),
-                // We use record, quite hard to easily edit properties
                 Column.readonly("Quantity", Double.class, RecipeIngredientModel::quantity),
                 Column.readonly("Unit", UnitModel.class, RecipeIngredientModel::unit)
         ));

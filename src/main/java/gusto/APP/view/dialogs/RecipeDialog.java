@@ -38,6 +38,7 @@ public class RecipeDialog extends EntityDialog {
     private final ActionContainer add = new ActionContainer("Add", Icons.ADD_ICON);
     private final ActionContainer edit = new ActionContainer("Edit", Icons.EDIT_ICON);
     private final ActionContainer delete = new ActionContainer("Delete", Icons.DELETE_ICON);
+    private final JCheckBox calculateToBaseUnits = new JCheckBox("Calculate to base units");
 
 
     public RecipeDialog() {
@@ -79,6 +80,7 @@ public class RecipeDialog extends EntityDialog {
         edit.setEnabled(false);
         toolBar.add(delete);
         delete.setEnabled(false);
+        toolBar.add(calculateToBaseUnits);
         panel.add(toolBar, "wrap, grow, w 400!");
 
         scrollPane = new JScrollPane(ingredientsTable);
@@ -192,6 +194,13 @@ public class RecipeDialog extends EntityDialog {
     public void setTimeToPrepare(int time) {
         timeToPrepare.getModel().setValue(time);
     }
+    public int getPortions() {
+        return (Integer) portions.getModel().getValue();
+    }
+
+    public int getTimeToPrepare() {
+        return (Integer) timeToPrepare.getModel().getValue();
+    }
 
     public void setAddAction(Action action) {
         add.setAction(action);
@@ -203,6 +212,12 @@ public class RecipeDialog extends EntityDialog {
 
     public void setDeleteAction(Action action) {
         delete.setAction(action);
+    }
+    public boolean calculateToBaseUnits() {
+        return calculateToBaseUnits.isSelected();
+    }
+    public void setCalculateToBaseUnitsAction(Action action) {
+        calculateToBaseUnits.setAction(action);
     }
 
     public JTable getIngredientsTable() {

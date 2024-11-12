@@ -9,6 +9,7 @@ import gusto.AppContext;
 import gusto.BL.facades.factories.FacadeFactoryImpl;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.*;
+import gusto.BL.mappers.RecipeMapperImpl;
 import gusto.BL.models.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Controller;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -108,6 +110,47 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
 
     @Override
     public boolean validateAndSave() {
+        String name = dialog.getName();
+        String description = dialog.getDescription();
+        CategoryModel category = (CategoryModel) categoryListModel.getSelectedItem();
+        int portions = dialog.getPortions();
+        int timeToPrepare = dialog.getTimeToPrepare();
+        String instructions = dialog.getInstructions();
+
+        RecipeDetailModel model;
+        Result<RecipeDetailModel, List<String>> result;
+        if (Objects.isNull(recipeModel)) {
+            model = new RecipeDetailModel(name, description, null, category, category.id(), instructions, portions, timeToPrepare, LocalDateTime.now());
+            result = recipeFacade.save(model);
+        } else {
+            model = new RecipeDetailModel(recipeModel.id(), name, description, null, category, category.id(), instructions, portions, timeToPrepare, LocalDateTime.now());
+            result = recipeFacade.update(model);
+        }
+
+        if (result instanceof Result.Error<RecipeDetailModel, List<String>> error) {
+            showWarning(error.error().get(0));
+            return false;
+        }
+
+        model = ((Result.Success<RecipeDetailModel, List<String>>) result).result();
+        if (!Objects.isNull(recipeModel)) {
+            this.recipeModel = model;
+            return true;
+        }
+
+        this.recipeModel = model;
+        RecipeListModel rlm = new RecipeListModel(model.id(), model.name(), model.category(), model.description(), model.portions(), model.preparationTime());
+        boolean wasSaveError = false;
+        for (var ri : ingredientsTableModel.getList()) {
+            var ingredientResult = recipeIngredientFacade.save(new RecipeIngredientModel(
+                    ri.ingredient(), ri.ingredientId(), rlm, rlm.id(), ri.quantity(), ri.unit(), ri.unitId()));
+            wasSaveError = wasSaveError || (ingredientResult instanceof Result.Error<RecipeIngredientModel, List<String>>);
+        }
+
+        if (wasSaveError) {
+            showWarning("Some ingredient was not able to save. Recipe is created");
+        }
+
         return true;
     }
 
