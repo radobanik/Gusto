@@ -3,11 +3,9 @@ package gusto.APP.view.panels;
 import gusto.APP.model.tableModels.StatisticsTableModel;
 import gusto.APP.renderers.CategoryBaseRenderer;
 import gusto.APP.renderers.PercentageRenderer;
-import gusto.APP.utils.ModelGenerator;
 import gusto.AppContext;
 import gusto.BL.facades.StatisticsFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.facades.interfaces.IStatisticsFacade;
 import gusto.BL.models.StatisticsDetailModel;
 
 import javax.swing.*;

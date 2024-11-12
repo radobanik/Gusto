@@ -2,7 +2,6 @@ package gusto.APP.actions;
 
 import gusto.APP.model.tableModels.MainTableModel;
 import gusto.APP.utils.Icons;
-import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.panels.MainPanel;
 
 import javax.swing.*;

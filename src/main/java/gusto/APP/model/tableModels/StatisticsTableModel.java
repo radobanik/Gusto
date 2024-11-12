@@ -16,8 +16,10 @@ public class StatisticsTableModel extends AbstractTableModel {
             Column.readonly("Percentage", Double.class, StatisticsListModel::percentage)
     );
     private List<StatisticsListModel> statistics;
+    private final StatisticsFacade facade;
 
     public StatisticsTableModel(StatisticsFacade facade) {
+        this.facade = facade;
         this.statistics = facade.getRecipeCountByCategory();
     }
 
@@ -49,6 +51,7 @@ public class StatisticsTableModel extends AbstractTableModel {
     }
 
     public void refresh() {
-
+        statistics = facade.getRecipeCountByCategory();
+        fireTableDataChanged();
     }
 }

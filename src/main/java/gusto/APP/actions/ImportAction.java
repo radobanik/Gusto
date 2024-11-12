@@ -1,8 +1,6 @@
 package gusto.APP.actions;
 
 import gusto.APP.utils.Icons;
-import gusto.AppContext;
-import gusto.BL.loaders.RecipeLoader;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;

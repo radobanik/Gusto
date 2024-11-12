@@ -4,23 +4,19 @@ import gusto.APP.actions.AddAction;
 import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.controller.FilterDialogController;
-import gusto.APP.controller.RecipeDetailDialogController;
-import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
 import gusto.APP.renderers.RecipeCategoryRenderer;
 import gusto.AppContext;
 import gusto.BL.facades.CategoryFacade;
 import gusto.BL.facades.IngredientFacade;
-import gusto.BL.facades.RecipeFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
 import gusto.BL.models.RecipeFilterModel;
 
 import javax.swing.*;
-import java.util.Optional;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.Optional;
 
 /**
  * Panel for Recipe tab
