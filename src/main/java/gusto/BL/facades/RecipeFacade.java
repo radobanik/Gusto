@@ -147,7 +147,7 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
 
-            var guardIfRecipeNameAlreadyUsedResult = guardIfRecipeNameAlreadyUsed(recipeRepository, model.name());
+            var guardIfRecipeNameAlreadyUsedResult = guardIfRecipeNameAlreadyUsed(recipeRepository, model.name(), model.id());
 
             if (!(guardIfRecipeNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
                 return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfRecipeNameAlreadyUsedResult).error()));
@@ -199,7 +199,7 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
 
-            var guardIfRecipeNameAlreadyUsedResult = guardIfRecipeNameAlreadyUsed(recipeRepository, model.name());
+            var guardIfRecipeNameAlreadyUsedResult = guardIfRecipeNameAlreadyUsed(recipeRepository, model.name(), model.id());
 
             if (!(guardIfRecipeNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
                 return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfRecipeNameAlreadyUsedResult).error()));
@@ -324,14 +324,17 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
         return recipeIngredientSuccessResult;
     }
 
-    private Result<Void, String> guardIfRecipeNameAlreadyUsed(RecipeRepository recipeRepository, String recipeName) {
+    private Result<Void, String> guardIfRecipeNameAlreadyUsed(RecipeRepository recipeRepository, String recipeName, int recipeId) {
         var recipeFetchByNameResult = recipeRepository.getByName(recipeName);
 
-        if (recipeFetchByNameResult instanceof Result.Success<RecipeEntity, String>) {
+        if (recipeFetchByNameResult instanceof Result.Success<RecipeEntity, String> recipeWithIdenticalNameExists) {
             final var userErrorMessage = String.format("Recipe with name %s exists", recipeName);
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Recipe with name %s exists", recipeName)),
-                    userErrorMessage);
+
+            if (recipeWithIdenticalNameExists.result().id() != recipeId) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Recipe with name %s exists", recipeName)),
+                        userErrorMessage);
+            }
         }
 
         return Result.success(null);

@@ -126,7 +126,7 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
 
-            var guardIfCategoryNameAlreadyUsedResult = guardIfCategoryNameAlreadyUsed(categoryRepository, model.name());
+            var guardIfCategoryNameAlreadyUsedResult = guardIfCategoryNameAlreadyUsed(categoryRepository, model.name(), model.id());
 
             if (!(guardIfCategoryNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
                 return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfCategoryNameAlreadyUsedResult).error()));
@@ -168,7 +168,7 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
 
-            var guardIfCategoryNameAlreadyUsedResult = guardIfCategoryNameAlreadyUsed(categoryRepository, model.name());
+            var guardIfCategoryNameAlreadyUsedResult = guardIfCategoryNameAlreadyUsed(categoryRepository, model.name(), model.id());
 
             if (!(guardIfCategoryNameAlreadyUsedResult instanceof Result.Success<Void, String>)) {
                 return new Result.Error<>(List.of(((Result.Error<Void, String>) guardIfCategoryNameAlreadyUsedResult).error()));
@@ -231,14 +231,17 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
         return Result.success(null);
     }
 
-    private Result<Void, String> guardIfCategoryNameAlreadyUsed(CategoryRepository categoryRepository, String categoryName) {
+    private Result<Void, String> guardIfCategoryNameAlreadyUsed(CategoryRepository categoryRepository, String categoryName, int categoryId) {
         var categoryFetchByNameResult = categoryRepository.getByName(categoryName);
 
-        if (categoryFetchByNameResult instanceof Result.Success<CategoryEntity, String>) {
+        if (categoryFetchByNameResult instanceof Result.Success<CategoryEntity, String> categoryWithIdenticalNameExists) {
             final var userErrorMessage = String.format("Category with name %s exists", categoryName);
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Category with name %s exists", categoryName)),
-                    userErrorMessage);
+
+            if (categoryWithIdenticalNameExists.result().id() != categoryId) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(String.format("Category with name %s exists", categoryName)),
+                        userErrorMessage);
+            }
         }
 
         return Result.success(null);
