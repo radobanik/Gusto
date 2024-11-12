@@ -11,6 +11,7 @@ import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.*;
 import gusto.BL.mappers.RecipeMapperImpl;
 import gusto.BL.models.*;
+import gusto.BL.models.interfaces.IModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
@@ -120,10 +121,10 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         RecipeDetailModel model;
         Result<RecipeDetailModel, List<String>> result;
         if (Objects.isNull(recipeModel)) {
-            model = new RecipeDetailModel(name, description, null, category, category.id(), instructions, portions, timeToPrepare, LocalDateTime.now());
+            model = new RecipeDetailModel(name, description, null, category, category != null ? category.id() : IModel.EMPTY_ID, instructions, portions, timeToPrepare, LocalDateTime.now());
             result = recipeFacade.save(model);
         } else {
-            model = new RecipeDetailModel(recipeModel.id(), name, description, null, category, category.id(), instructions, portions, timeToPrepare, LocalDateTime.now());
+            model = new RecipeDetailModel(recipeModel.id(), name, description, null, category, category != null ? category.id() : IModel.EMPTY_ID, instructions, portions, timeToPrepare, LocalDateTime.now());
             result = recipeFacade.update(model);
         }
 

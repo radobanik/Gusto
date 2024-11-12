@@ -88,6 +88,7 @@ public class RecipeDialog extends EntityDialog {
             @Override
             public void mouseClicked(MouseEvent e) {
                 int clickedRow = ingredientsTable.rowAtPoint(e.getPoint());
+                System.out.println(String.format("scroll pane clicked row: %d", clickedRow));
                 if (clickedRow == -1 || clickedRow >= ingredientsTable.getRowCount()) {
                     ingredientsTable.clearSelection();
                 }
@@ -124,7 +125,8 @@ public class RecipeDialog extends EntityDialog {
             public void mouseClicked(MouseEvent e) {
                 // When is CTRL selection or more rows are selected, continue with default behaviour
                 int clickedRow = ingredientsTable.rowAtPoint(e.getPoint());
-
+                System.out.println(String.format("clicked row: %d", clickedRow));
+                System.out.println(String.format("last selected row: %d", lastSelectedRowIndex));
                 boolean isCtrlOrShift = (e.getModifiersEx() & (InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK)) != 0;
                 if (isCtrlOrShift || ingredientsTable.getSelectedRows().length != 1) {
                     if (ingredientsTable.getSelectedRows().length == 1) {
