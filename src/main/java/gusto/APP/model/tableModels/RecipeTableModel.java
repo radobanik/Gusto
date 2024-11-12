@@ -4,11 +4,9 @@ import gusto.APP.controller.ModelDialogController;
 import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.BL.facades.RecipeFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
-import gusto.BL.models.RecipeDetailModel;
-import gusto.BL.models.UnitModel;
+import gusto.BL.models.*;
 
 import javax.swing.*;
 import java.util.ArrayList;
@@ -16,21 +14,22 @@ import java.util.List;
 
 public class RecipeTableModel extends MainTableModel {
 
-    private final List<Column<RecipeDetailModel, ?>> columns = List.of(
-            Column.readonly("Name", String.class, RecipeDetailModel::name),
-            Column.readonly("Preparation time", Integer.class, RecipeDetailModel::preparationTime),
-            Column.readonly("Portions", Integer.class, RecipeDetailModel::portions),
-            Column.readonly("Category", CategoryModel.class, RecipeDetailModel::category)
+    private final List<Column<RecipeListModel, ?>> columns = List.of(
+            Column.readonly("Name", String.class, RecipeListModel::name),
+            Column.readonly("Preparation time", Integer.class, RecipeListModel::preparationTime),
+            Column.readonly("Portions", Integer.class, RecipeListModel::portions),
+            Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
-    private final List<RecipeDetailModel> recipes;
+    private final List<RecipeListModel> recipes;
 
     public RecipeTableModel(FacadeFactory facadeFactory) {
-//        var recipes = facadeFactory.createFacade(RecipeFacade.class).getAll();
-//        if (recipes.discardError().isPresent()) {
-//            this.recipes = recipes.discardError();
-//        }
-//        this.recipes = recipes;
-        this.recipes = new ArrayList<>();
+        var recipes = facadeFactory.createFacade(RecipeFacade.class).getAll();
+        if (recipes.discardError().isPresent()) {
+            this.recipes = recipes.discardError().get();
+        }
+        else {
+            this.recipes = new ArrayList<>();
+        }
     }
 
     @Override
@@ -45,7 +44,7 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-        RecipeDetailModel recipe = recipes.get(rowIndex);
+        RecipeListModel recipe = recipes.get(rowIndex);
         return columns.get(columnIndex).getValue(recipe);
     }
 
@@ -59,7 +58,7 @@ public class RecipeTableModel extends MainTableModel {
         return columns.get(column).getColumnType();
     }
 
-    public RecipeDetailModel getRecipe(int row) {
+    public RecipeListModel getRecipe(int row) {
         return recipes.get(row);
     }
 
@@ -97,13 +96,13 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public void addRow(Object instance) {
-        recipes.add((RecipeDetailModel) instance);
+        recipes.add((RecipeListModel) instance);
         fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
     }
 
     @Override
     public void updateRow(int row, Object instance) {
-        recipes.set(row, (RecipeDetailModel) instance);
+        recipes.set(row, (RecipeListModel) instance);
         fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
     }
 }

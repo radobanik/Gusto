@@ -35,7 +35,7 @@ public final class EditAction extends AbstractAction {
         var instance = tableModel.getEntity(modelRow);
 
         var dialog = tableModel.getDialog(new ModelGenerator(), instance);
-        dialog.showDialog(null, "Edit");
-
+        var updatedInstance = dialog.showDialog(null, "Edit");
+        updatedInstance.ifPresent(o -> tableModel.updateRow(selectedRows[0] - 1, o));  // Rows indexed 1-n
     }
 }
