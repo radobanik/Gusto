@@ -1,15 +1,16 @@
 package gusto.APP.model.tableModels;
 
-import gusto.APP.controller.IngredientDialogController;
 import gusto.APP.controller.ModelDialogController;
 import gusto.APP.controller.UnitDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.AppContext;
+import gusto.BL.facades.UnitFacade;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class UnitTableModel extends MainTableModel {
@@ -21,8 +22,14 @@ public class UnitTableModel extends MainTableModel {
     );
     private final List<UnitModel> units;
 
-    public UnitTableModel(List<UnitModel> units) {
-        this.units = units;
+    public UnitTableModel(FacadeFactory facadeFactory) {
+        var units = facadeFactory.createFacade(UnitFacade.class).getAll();
+        if (units.discardError().isPresent()) {
+            this.units = units.discardError().get();
+        }
+        else {
+            this.units = new ArrayList<>();
+        }
     }
 
     @Override
@@ -69,5 +76,17 @@ public class UnitTableModel extends MainTableModel {
     @Override
     public Object getEntity(int row) {
         return units.get(row);
+    }
+
+    @Override
+    public void addRow(Object instance) {
+        units.add((UnitModel) instance);
+        fireTableRowsInserted(units.size() - 1, units.size() - 1);
+    }
+
+    @Override
+    public void updateRow(int row, Object instance) {
+        units.set(row, (UnitModel) instance);
+        fireTableRowsUpdated(row, row);
     }
 }

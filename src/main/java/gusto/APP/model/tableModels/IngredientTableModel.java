@@ -1,12 +1,14 @@
 package gusto.APP.model.tableModels;
 
-import gusto.APP.controller.ModelDialogController;
 import gusto.APP.controller.IngredientDialogController;
+import gusto.APP.controller.ModelDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.AppContext;
+import gusto.BL.facades.IngredientFacade;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.IngredientModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class IngredientTableModel extends MainTableModel {
@@ -17,8 +19,14 @@ public class IngredientTableModel extends MainTableModel {
     );
     private final List<IngredientModel> ingredients;
 
-    public IngredientTableModel(List<IngredientModel> ingredients) {
-        this.ingredients = ingredients;
+    public IngredientTableModel(FacadeFactory facadeFactory) {
+        var ingredients = facadeFactory.createFacade(IngredientFacade.class).getAll();
+        if (ingredients.discardError().isPresent()) {
+            this.ingredients = ingredients.discardError().get();
+        }
+        else {
+            this.ingredients = new ArrayList<>();
+        }
     }
 
     @Override
@@ -61,5 +69,16 @@ public class IngredientTableModel extends MainTableModel {
     @Override
     public Object getEntity(int row) {
         return ingredients.get(row);
+    }
+
+    public void addRow(Object instance) {
+        ingredients.add((IngredientModel) instance);
+        fireTableRowsInserted(ingredients.size() - 1, ingredients.size() - 1);
+    }
+
+    @Override
+    public void updateRow(int row, Object instance) {
+        ingredients.set(row, (IngredientModel) instance);
+        fireTableRowsUpdated(row, row);
     }
 }

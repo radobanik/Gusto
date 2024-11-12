@@ -1,15 +1,17 @@
 package gusto.APP.model.tableModels;
 
 import gusto.APP.controller.ModelDialogController;
-import gusto.APP.controller.RecipeDetailDialogController;
 import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.AppContext;
-import gusto.BL.models.*;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.IngredientModel;
+import gusto.BL.models.RecipeDetailModel;
+import gusto.BL.models.UnitModel;
 
 import javax.swing.*;
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class RecipeTableModel extends MainTableModel {
@@ -22,8 +24,13 @@ public class RecipeTableModel extends MainTableModel {
     );
     private final List<RecipeDetailModel> recipes;
 
-    public RecipeTableModel(List<RecipeDetailModel> recipes) {
-        this.recipes = recipes;
+    public RecipeTableModel(FacadeFactory facadeFactory) {
+//        var recipes = facadeFactory.createFacade(RecipeFacade.class).getAll();
+//        if (recipes.discardError().isPresent()) {
+//            this.recipes = recipes.discardError();
+//        }
+//        this.recipes = recipes;
+        this.recipes = new ArrayList<>();
     }
 
     @Override
@@ -86,5 +93,17 @@ public class RecipeTableModel extends MainTableModel {
     @Override
     public Object getEntity(int row) {
         return recipes.get(row);
+    }
+
+    @Override
+    public void addRow(Object instance) {
+        recipes.add((RecipeDetailModel) instance);
+        fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
+    }
+
+    @Override
+    public void updateRow(int row, Object instance) {
+        recipes.set(row, (RecipeDetailModel) instance);
+        fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
     }
 }

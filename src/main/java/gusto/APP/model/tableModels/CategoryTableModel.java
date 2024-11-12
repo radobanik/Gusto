@@ -1,14 +1,14 @@
 package gusto.APP.model.tableModels;
 
 import gusto.APP.controller.CategoryDialogController;
-import gusto.APP.controller.IngredientDialogController;
 import gusto.APP.controller.ModelDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.AppContext;
+import gusto.BL.facades.CategoryFacade;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CategoryTableModel extends MainTableModel {
@@ -19,8 +19,14 @@ public class CategoryTableModel extends MainTableModel {
     );
     private final List<CategoryModel> categories;
 
-    public CategoryTableModel(List<CategoryModel> categories) {
-        this.categories = categories;
+    public CategoryTableModel(FacadeFactory facadeFactory) {
+        var categories = facadeFactory.createFacade(CategoryFacade.class).getAll();
+        if (categories.discardError().isPresent()) {
+            this.categories = categories.discardError().get();
+        }
+        else {
+            this.categories = new ArrayList<>();
+        }
     }
 
     @Override
@@ -67,5 +73,17 @@ public class CategoryTableModel extends MainTableModel {
     @Override
     public Object getEntity(int row) {
         return categories.get(row);
+    }
+
+    @Override
+    public void addRow(Object instance) {
+        categories.add((CategoryModel) instance);
+        fireTableRowsInserted(categories.size() - 1, categories.size() - 1);
+    }
+
+    @Override
+    public void updateRow(int row, Object instance) {
+        categories.set(row, (CategoryModel) instance);
+        fireTableRowsUpdated(categories.size() - 1, categories.size() - 1);
     }
 }
