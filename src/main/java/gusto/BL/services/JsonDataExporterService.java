@@ -25,7 +25,8 @@ public class JsonDataExporterService implements DataExporterService {
     public <T> void exportData(String filePath, Class<T> type, T data) throws Exception {
         logger.logInfo("Exporting data to " + filePath);
 
-        String jsonData = mapper.writeValueAsString(data);
+        String jsonData = mapper.writerWithDefaultPrettyPrinter()
+                .writeValueAsString(data);
         Files.write(Paths.get(filePath), jsonData.getBytes());
 
         logger.logInfo("Data exported successfully to " + filePath);
