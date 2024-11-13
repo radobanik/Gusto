@@ -6,11 +6,11 @@ import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.MainWindow;
 import gusto.BL.facades.*;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
+
 import gusto.DAL.database.H2DbContext;
 
 import javax.swing.*;
 import java.awt.*;
-import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -19,33 +19,17 @@ import java.util.logging.Logger;
  */
 public class Main {
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
 
         var dbContext = new H2DbContext(new ConfigLoader());
-        dbContext.dropAllTables();
+        dbContext.dropAllTables(); // TODO: comment for db persistence
         dbContext.initializeDatabase();
 
-//        var loader = AppContext.getClass(RecipeLoader.class);
-        var facade = AppContext.getClass(FacadeFactory.class).createFacade(UnitFacade.class);
-
-//        RecipeDataModel recipes;
-
-        // use debug to see result (new units from json saved into the db)
-
-//        var units = facade.getAll(); // see before
-//
-//        try {
-//            recipes = loader.importRecipes("data/import_file.json");
-//        } catch (Exception e) {
-//            System.out.println(e.getMessage());
-//        }
-//
-//        units = facade.getAll(); // see after
-
-        // Lading of values from ModelGenerator into Database
+        // Loading of values from ModelGenerator into Database
         ModelGenerator mg = new ModelGenerator();
         for (var unit : mg.getUnits()) {
-            facade.save(unit);
+            var f = AppContext.getClass(FacadeFactory.class).createFacade(UnitFacade.class);
+            f.save(unit);
         }
         for (var ingredient : mg.getIngredients()) {
             var f = AppContext.getClass(FacadeFactory.class).createFacade(IngredientFacade.class);

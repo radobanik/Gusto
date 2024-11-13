@@ -87,6 +87,43 @@ public class IngredientFacade extends FacadeBase implements IIngredientFacade {
     }
 
     @Override
+    public Result<IngredientModel, String> getByName(String name) {
+        final var userErrorMessage = "Error getting Ingredient by name";
+
+        try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
+            var ingredientEntityResult = ingredientRepository.getByName(name);
+
+            if (!(ingredientEntityResult instanceof Result.Success<IngredientEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(
+                                String.format("Error retrieving Ingredient with name '%s': %s",
+                                        name, ((Result.Error<IngredientEntity, String>) ingredientEntityResult).error())
+                        ),
+                        userErrorMessage
+                );
+            }
+
+            return new Result.Success<>(ingredientMapper.toModel(success.result()));
+        } catch (UnitOfWorkException e) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(
+                            String.format("Error creating UnitOfWork: %s", e.getMessage())
+                    ),
+                    userErrorMessage
+            );
+        } catch (Exception e) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(
+                            String.format("Error getting Ingredient with name '%s': %s",
+                                    name, e.getMessage())
+                    ),
+                    userErrorMessage
+            );
+        }
+    }
+
+    @Override
     public Result<List<IngredientModel>, String> getAll() {
         final var userErrorMessage = "Error getting Ingredients";
 

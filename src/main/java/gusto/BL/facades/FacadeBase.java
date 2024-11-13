@@ -43,12 +43,13 @@ public abstract class FacadeBase {
     }
 
     protected <T> Result<T, String> logAndReturnError(String logMessage, String userMessage) {
-        logger.logError(ErrorMessageFormatter.formatError(logMessage));
+        // TODO methods get by name are used for checking existence in db =>> logging error but it is not error, need to be solved
+        //logger.logError(ErrorMessageFormatter.formatError(logMessage));
         return new Result.Error<>(userMessage);
     }
 
     protected <T> Result<T, List<String>> logAndReturnErrors(String logMessage, String userMessage) {
-        logger.logError(ErrorMessageFormatter.formatError(logMessage));
+        //logger.logError(ErrorMessageFormatter.formatError(logMessage));
         return new Result.Error<>(List.of(userMessage));
     }
 }

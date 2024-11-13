@@ -131,7 +131,7 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
     public void setModel(RecipeFilterModel filterModel) {
         this.filterModel = filterModel;
 
-        for (IngredientModel ingredient : filterModel.recipe_ingredients()) {
+        for (IngredientModel ingredient : filterModel.ingredients()) {
             selectIngredient(ingredient);
         }
 
