@@ -104,6 +104,55 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
     }
 
     @Override
+    public Result<RecipeDetailModel, String> getByName(String name) {
+        final var userErrorMessage = "Error getting Recipe by name";
+
+        try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
+            var recipeEntityResult = recipeRepository.getByName(name);
+
+            if (!(recipeEntityResult instanceof Result.Success<RecipeEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(
+                                String.format("Error retrieving Recipe with name '%s': %s",
+                                        name, ((Result.Error<RecipeEntity, String>) recipeEntityResult).error())
+                        ),
+                        userErrorMessage
+                );
+            }
+
+            var filledRecipeEntityResult = fillRecipeEntityWithAllData(unitOfWork, success.result());
+
+            if (!(filledRecipeEntityResult instanceof Result.Success<RecipeEntity, String> filledRecipeEntity)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(
+                                String.format("Error retrieving filled Recipe with name '%s': %s",
+                                        name, ((Result.Error<RecipeEntity, String>) filledRecipeEntityResult).error())
+                        ),
+                        userErrorMessage
+                );
+            }
+
+            return new Result.Success<>(recipeMapper.toDetailModel(filledRecipeEntity.result()));
+        } catch (UnitOfWorkException e) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(
+                            String.format("Error creating UnitOfWork: %s", e.getMessage())
+                    ),
+                    userErrorMessage
+            );
+        } catch (Exception e) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(
+                            String.format("Error getting Recipe with name '%s': %s",
+                                    name, e.getMessage())
+                    ),
+                    userErrorMessage
+            );
+        }
+    }
+
+    @Override
     public Result<List<RecipeListModel>, String> getAll() {
         final var userErrorMessage = "Error getting Recipes";
 
