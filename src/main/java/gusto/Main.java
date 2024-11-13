@@ -7,12 +7,15 @@ import gusto.BL.facades.*;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.loaders.RecipeLoader;
 import gusto.BL.models.RecipeDataModel;
+import gusto.BL.models.RecipeFilterModel;
 import gusto.BL.models.RecipeImportOptionsModel;
 import gusto.DAL.database.H2DbContext;
 
 import javax.swing.*;
 import java.awt.*;
 import java.io.IOException;
+import java.util.Optional;
+import java.util.logging.Filter;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -24,7 +27,7 @@ public class Main {
     public static void main(String[] args) throws IOException {
 
         var dbContext = new H2DbContext(new ConfigLoader());
-        dbContext.dropAllTables();
+        dbContext.dropAllTables(); // TODO: comment for db persistence
         dbContext.initializeDatabase();
 
         var loader = AppContext.getClass(RecipeLoader.class);
@@ -40,6 +43,9 @@ public class Main {
              var recipes = ff.createFacade(RecipeFacade.class).getAll();
              var recipeIngredients = ff.createFacade(RecipeIngredientFacade.class).getAll();
 
+             Integer value1 = 5;
+             Integer value2 = 7;
+             //loader.exportRecipes("data/export_file.json", new RecipeFilterModel(null, null, Optional.of(value1), Optional.of(value2), Optional.empty(), Optional.empty()));
              loader.exportRecipes("data/export_file.json", null);
 
         } catch (Exception e) {
