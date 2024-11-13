@@ -19,12 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 public class RecipeRepositoryTest extends DALTestsBase {
 
-    private final RecipeRepository recipeRepository;
     private final CategoryEntity category = new CategoryEntity(1, "Main Course", "Black");
-
-    RecipeRepositoryTest() {
-        recipeRepository = AppContext.getContext().getBean(RecipeRepository.class);
-    }
 
     @BeforeEach
     public void setUp() {

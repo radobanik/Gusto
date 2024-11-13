@@ -35,6 +35,7 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
 
     private void init() {
         categoryFacade = factory.createFacade(ICategoryFacade.class);
+        setColorPicker();
     }
 
     public static CategoryDialogController build() {
@@ -51,7 +52,6 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
 
         categoryModel = success.result();
         setViewValues();
-        setColorPicker();
         return true;
     }
 

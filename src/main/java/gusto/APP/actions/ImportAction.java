@@ -1,5 +1,6 @@
 package gusto.APP.actions;
 
+import gusto.APP.controller.ImportController;
 import gusto.APP.utils.Icons;
 
 import javax.swing.*;
@@ -16,7 +17,7 @@ public class ImportAction extends AbstractAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-//        var loader = AppContext.getClass(RecipeLoader.class);
-//        loader.importRecipes()//file, prepisat/pridat)
+        var importController = new ImportController();
+        importController.showDialog(null, "Import");
     }
 }

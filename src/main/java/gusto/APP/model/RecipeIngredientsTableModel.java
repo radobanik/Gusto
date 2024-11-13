@@ -5,21 +5,21 @@ import gusto.BL.models.UnitModel;
 
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class RecipeIngredientsTableModel extends AbstractTableModel implements TableModel {
     private final List<RecipeIngredientModel> recipeIngredients = new ArrayList<>();
     private final List<Column<RecipeIngredientModel, ?>> columns = new ArrayList<>();
+    private Function<RecipeIngredientModel, Boolean> inlineEditListener = null;
 
-    public RecipeIngredientsTableModel(Collection<RecipeIngredientModel> ingredients, boolean editable) {
+    public RecipeIngredientsTableModel(Collection<RecipeIngredientModel> ingredients, boolean editable, boolean computeInBaseUnits) {
         this.recipeIngredients.addAll(ingredients);
         if (editable) {
             setEditableColumns();
         } else {
-            setReadonlyColumns();
+            setReadonlyColumns(computeInBaseUnits);
         }
     }
 
@@ -35,26 +35,34 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
                         return;
                     }
                     int idx = recipeIngredients.indexOf(e);
-                    RecipeIngredientModel rim = new RecipeIngredientModel(e.ingredient(), e.ingredientId(), e.recipe(), e.recipeId(), newValue, e.unit(), e.unitId());
-                    updateRow(rim, idx);
+                    RecipeIngredientModel rim = new RecipeIngredientModel(e.id(), e.ingredient(), e.ingredientId(), e.recipe(), e.recipeId(), newValue, e.unit(), e.unitId());
+                    if (Objects.isNull(inlineEditListener) || inlineEditListener.apply(rim)) {
+                        updateRow(rim, idx);
+                    }
                 }),
                 Column.editable("Unit", UnitModel.class, RecipeIngredientModel::unit, (e, t) -> {
                     int idx = recipeIngredients.indexOf(e);
                     UnitModel um = (UnitModel) t;
-                    RecipeIngredientModel rim = new RecipeIngredientModel(e.ingredient(), e.ingredientId(), e.recipe(), e.recipeId(), e.quantity(), um, um.id());
-                    updateRow(rim, idx);
+                    RecipeIngredientModel rim = new RecipeIngredientModel(e.id(), e.ingredient(), e.ingredientId(), e.recipe(), e.recipeId(), e.quantity(), um, um.id());
+                    if (Objects.isNull(inlineEditListener) || inlineEditListener.apply(rim)) {
+                        updateRow(rim, idx);
+                    }
                 })
         ));
     }
 
-    private void setReadonlyColumns() {
+    private void setReadonlyColumns(boolean computeInBaseUnits) {
         columns.addAll(List.of(
                 Column.readonly("Name", String.class, recipeIngredient -> recipeIngredient.ingredient().name()),
-                // We use record, quite hard to easily edit properties
-                Column.readonly("Quantity", Double.class, RecipeIngredientModel::quantity),
+                Column.readonly("Quantity", Double.class, computeInBaseUnits ? i -> i.quantity() * i.unit().quantityBaseUnit() : RecipeIngredientModel::quantity),
                 Column.readonly("Unit", UnitModel.class, RecipeIngredientModel::unit)
         ));
     }
+
+    public void setInlineEditListener(Function<RecipeIngredientModel, Boolean> function) {
+        this.inlineEditListener = function;
+    }
+
     @Override
     public int getRowCount() {
         return recipeIngredients.size();

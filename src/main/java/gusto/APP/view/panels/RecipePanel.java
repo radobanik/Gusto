@@ -81,7 +81,7 @@ public class RecipePanel extends MainPanel {
                     Optional.of(1), Optional.empty()
             );
 
-            var dialogController = AppContext.getContext().getBean(FilterDialogController.class);
+            var dialogController = FilterDialogController.build();
             dialogController.setModel(fModel);
             dialogController.showDialog(frame, "Filter");
         });

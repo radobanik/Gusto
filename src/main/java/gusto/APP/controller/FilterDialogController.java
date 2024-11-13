@@ -17,6 +17,7 @@ import gusto.BL.models.RecipeFilterModel;
 import net.miginfocom.swing.MigLayout;
 import org.mapstruct.ap.internal.model.source.Method;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
@@ -29,7 +30,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 @Controller
-
+@Scope("prototype")
 public class FilterDialogController extends ModelDialogController<RecipeFilterModel, FilterDialog> {
     private RecipeFilterModel filterModel = null;
     private ComboBoxModelAdapter<CategoryModel> categoryAdapter;
@@ -143,7 +144,8 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
 
     @Override
     public boolean validateAndSave() {
-        List<Optional<Integer>> values = new ArrayList(List.of(null, null, null, null));
+        List<Optional<Integer>> values = new ArrayList();
+        values.add(null); values.add(null); values.add(null); values.add(null);
         String names[] = {"Portion from", "Portion to", "Preparation time from", "Preparation time to"};
         List<Supplier<String>> calls = List.of(dialog::getPortionsFrom, dialog::getPortionsTo, dialog::getPreparationTimeFrom, dialog::getPreparationTimeTo);
 
@@ -155,16 +157,15 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
                 } else {
                     values.set(i, Optional.of(Integer.parseInt(stringValue)));
                     if (values.get(i).get() < 0) {
-                        showWarning(String.format("\"%s\" must be non negative integer"));
+                        showWarning(String.format("\"%s\" must be non negative integer", names[i]));
                         return false;
                     }
                 }
             } catch (NumberFormatException e) {
-                showWarning(String.format("\"%s\" must be non negative integer"));
+                showWarning(String.format("\"%s\" must be non negative integer", names[i]));
                 return false;
             }
         }
-
 
         filterModel = new RecipeFilterModel(
                 selectedIngredients,

@@ -15,12 +15,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class UnitRepositoryTest extends DALTestsBase {
 
-    private final UnitRepository unitRepository;
-
-    UnitRepositoryTest() {
-        unitRepository = new UnitRepositoryImpl(dbContext);
-    }
-
     @BeforeEach
     public void setUp() {
         dbContext.cleanDatabase();

@@ -67,7 +67,7 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
-        var instance = (RecipeDetailModel) baseInstance;
+        var instance = (RecipeListModel) baseInstance;
         var controller = RecipeDialogController.build();
         if (instance != null) {
             controller.setModel(instance.id());
@@ -84,7 +84,7 @@ public class RecipeTableModel extends MainTableModel {
     @Override
     public void addRow(Object instance) {
         recipes.add((RecipeListModel) instance);
-        fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
+        fireTableRowsInserted(recipes.size() - 1, recipes.size() - 1);
     }
 
     @Override

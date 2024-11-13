@@ -6,10 +6,10 @@ import gusto.APP.model.RecipeIngredientsTableModel;
 import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.RecipeDialog;
 import gusto.AppContext;
-import gusto.BL.facades.factories.FacadeFactoryImpl;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.facades.interfaces.*;
 import gusto.BL.models.*;
+import gusto.BL.models.interfaces.IModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
@@ -17,17 +17,17 @@ import org.springframework.stereotype.Controller;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
+import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Controller
 @Scope("prototype")
-public class RecipeDialogController extends DatabaseModelDialogController<RecipeDetailModel, RecipeDialog> {
+public class RecipeDialogController extends DatabaseModelDialogController<RecipeListModel, RecipeDialog> {
     private RecipeDetailModel recipeModel = null;
     private IRecipeFacade recipeFacade;
     private IIngredientFacade ingredientFacade;
     private IRecipeIngredientFacade recipeIngredientFacade;
-    private FacadeFactory factory;
+    private final FacadeFactory factory;
     private ComboBoxModel<CategoryModel> categoryListModel;
     private final DefaultListModel<UnitModel> units = new DefaultListModel<>();
     private RecipeIngredientsTableModel ingredientsTableModel;
@@ -38,8 +38,13 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         super(new RecipeDialog());
         this.factory = factory;
 
-        ingredientsTableModel = new RecipeIngredientsTableModel(new ArrayList<>(), true);
-        dialog.setIngredientsTableModel(ingredientsTableModel);
+        setTableModel(new ArrayList<>(), true, false);
+        dialog.setCalculateToBaseUnitsAction(new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                calculateToBaseUnitsUpdate(dialog.getCalculateToBaseUnits());
+            }
+        });
 
         dialog.setAddAction(new AbstractAction() {
             @Override
@@ -102,12 +107,53 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     }
 
     @Override
-    protected RecipeDetailModel getEntity() {
-        return recipeModel;
+    protected RecipeListModel getEntity() {
+        return new RecipeListModel(recipeModel.id(), recipeModel.name(), recipeModel.category(), recipeModel.description(), recipeModel.portions(), recipeModel.preparationTime());
     }
 
     @Override
     public boolean validateAndSave() {
+        String name = dialog.getName();
+        String description = dialog.getDescription();
+        CategoryModel category = (CategoryModel) categoryListModel.getSelectedItem();
+        int portions = dialog.getPortions();
+        int timeToPrepare = dialog.getTimeToPrepare();
+        String instructions = dialog.getInstructions();
+
+        RecipeDetailModel model;
+        Result<RecipeDetailModel, List<String>> result;
+        if (Objects.isNull(recipeModel)) {
+            model = new RecipeDetailModel(name, description, null, category, category != null ? category.id() : IModel.EMPTY_ID, instructions, portions, timeToPrepare, LocalDateTime.now());
+            result = recipeFacade.save(model);
+        } else {
+            model = new RecipeDetailModel(recipeModel.id(), name, description, null, category, category != null ? category.id() : IModel.EMPTY_ID, instructions, portions, timeToPrepare, LocalDateTime.now());
+            result = recipeFacade.update(model);
+        }
+
+        if (result instanceof Result.Error<RecipeDetailModel, List<String>> error) {
+            showWarning(error.error().get(0));
+            return false;
+        }
+
+        model = ((Result.Success<RecipeDetailModel, List<String>>) result).result();
+        if (!Objects.isNull(recipeModel)) {
+            this.recipeModel = model;
+            return true;
+        }
+
+        this.recipeModel = model;
+        RecipeListModel rlm = new RecipeListModel(model.id(), model.name(), model.category(), model.description(), model.portions(), model.preparationTime());
+        boolean wasSaveError = false;
+        for (var ri : ingredientsTableModel.getList()) {
+            var ingredientResult = recipeIngredientFacade.save(new RecipeIngredientModel(
+                    ri.ingredient(), ri.ingredientId(), rlm, rlm.id(), ri.quantity(), ri.unit(), ri.unitId()));
+            wasSaveError = wasSaveError || (ingredientResult instanceof Result.Error<RecipeIngredientModel, List<String>>);
+        }
+
+        if (wasSaveError) {
+            showWarning("Some ingredient was not able to save. Recipe is created");
+        }
+
         return true;
     }
 
@@ -129,8 +175,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         dialog.setPortions(recipeModel.portions());
         dialog.setTimeToPrepare(recipeModel.preparationTime());
 
-        ingredientsTableModel = new RecipeIngredientsTableModel(recipeModel.recipeIngredients(), true);
-        dialog.setIngredientsTableModel(ingredientsTableModel);
+        setTableModel(recipeModel.recipeIngredients(), true, false);
 
         dialog.setInstructions(recipeModel.instructions());
         return true;
@@ -164,6 +209,15 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         ingredientsTableModel.addRow(recipeIngredient);
     }
 
+    public boolean updateInlineEdit(RecipeIngredientModel recipeIngredient) {
+        if (!Objects.isNull(recipeModel)) {
+            var result = recipeIngredientFacade.update(recipeIngredient);
+            return result instanceof Result.Success<RecipeIngredientModel, List<String>>;
+        }
+
+        return true;
+    }
+
     private void editAction() {
         JTable table = dialog.getIngredientsTable();
         RecipeIngredientModel recipeIngredientModel = ingredientsTableModel.getEntity(table.convertRowIndexToModel(table.getSelectedRow()));
@@ -187,7 +241,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     private void deleteAction() {
         JTable table = dialog.getIngredientsTable();
         var rowIndecies = Arrays.stream(table.getSelectedRows())
-                .mapToObj(i -> table.convertRowIndexToModel(i))
+                .mapToObj(table::convertRowIndexToModel)
                 .sorted((a, b) -> Integer.compare(b, a))
                 .toList();
 
@@ -197,6 +251,24 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
             }
 
             ingredientsTableModel.deleteRow(rowIdx);
+        }
+    }
+
+    private void setTableModel(List<RecipeIngredientModel> recipeIngredients, boolean editable, boolean computeToBaseUnits) {
+        ingredientsTableModel = new RecipeIngredientsTableModel(recipeIngredients, editable, computeToBaseUnits);
+        if (editable) {
+            ingredientsTableModel.setInlineEditListener(this::updateInlineEdit);
+        }
+        dialog.setIngredientsTableModel(ingredientsTableModel);
+    }
+
+    private void calculateToBaseUnitsUpdate(boolean calculateToBaseUnits) {
+        if (calculateToBaseUnits) {
+            setTableModel(ingredientsTableModel.getList(), false, true);
+            dialog.setUnitRenderer(true);
+        } else {
+            setTableModel(ingredientsTableModel.getList(), true, false);
+            dialog.setUnitRenderer(false);
         }
     }
 }

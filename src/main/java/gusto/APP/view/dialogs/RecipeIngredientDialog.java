@@ -26,7 +26,7 @@ public class RecipeIngredientDialog extends EntityDialog {
         panel.add(new JLabel("Quantity: *"), "grow");
         panel.add(ingredientQuantity, "grow, wmin 150lp");
         panel.add(unit, "grow, wmin 200lp");
-        unit.setRenderer(new UnitRenderer());
+        unit.setRenderer(new UnitRenderer(false));
 
         add(panel);
     }
