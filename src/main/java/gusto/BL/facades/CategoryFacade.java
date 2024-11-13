@@ -114,6 +114,43 @@ public class CategoryFacade extends FacadeBase implements ICategoryFacade {
     }
 
     @Override
+    public Result<CategoryModel, String> getByName(String name) {
+        final var userErrorMessage = "Error getting Category by name";
+
+        try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
+            var categoryEntityResult = categoryRepository.getByName(name);
+
+            if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(
+                                String.format("Error retrieving Category with name '%s': %s",
+                                        name, ((Result.Error<CategoryEntity, String>) categoryEntityResult).error())
+                        ),
+                        userErrorMessage
+                );
+            }
+
+            return new Result.Success<>(categoryMapper.toModel(success.result()));
+        } catch (UnitOfWorkException e) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(
+                            String.format("Error creating UnitOfWork: %s", e.getMessage())
+                    ),
+                    userErrorMessage
+            );
+        } catch (Exception e) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(
+                            String.format("Error getting Category with name '%s': %s",
+                                    name, e.getMessage())
+                    ),
+                    userErrorMessage
+            );
+        }
+    }
+
+    @Override
     public Result<CategoryModel, List<String>> save(CategoryModel model) {
         var validationResult = validate(model);
 

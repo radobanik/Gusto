@@ -87,6 +87,43 @@ public class UnitFacade extends FacadeBase implements IUnitFacade {
     }
 
     @Override
+    public Result<UnitModel, String> getByName(String name) {
+        final var userErrorMessage = "Error getting Unit by name";
+
+        try (var unitOfWork = unitOfWorkFactory.Create()) {
+            var unitRepository = unitOfWork.getRepository(UnitRepository.class);
+            var unitEntityResult = unitRepository.getByName(name);
+
+            if (!(unitEntityResult instanceof Result.Success<UnitEntity, String> success)) {
+                return logAndReturnError(
+                        ErrorMessageFormatter.formatError(
+                                String.format("Error retrieving Unit with name '%s': %s",
+                                        name, ((Result.Error<UnitEntity, String>) unitEntityResult).error())
+                        ),
+                        userErrorMessage
+                );
+            }
+
+            return new Result.Success<>(unitMapper.toModel(success.result()));
+        } catch (UnitOfWorkException e) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(
+                            String.format("Error creating UnitOfWork: %s", e.getMessage())
+                    ),
+                    userErrorMessage
+            );
+        } catch (Exception e) {
+            return logAndReturnError(
+                    ErrorMessageFormatter.formatError(
+                            String.format("Error getting Unit with name '%s': %s",
+                                    name, e.getMessage())
+                    ),
+                    userErrorMessage
+            );
+        }
+    }
+
+    @Override
     public Result<List<UnitModel>, String> getAll() {
         final var userErrorMessage = "Error getting Units";
 
