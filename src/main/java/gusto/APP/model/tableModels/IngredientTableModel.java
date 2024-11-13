@@ -9,6 +9,7 @@ import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.IngredientModel;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class IngredientTableModel extends MainTableModel {
@@ -82,6 +83,13 @@ public class IngredientTableModel extends MainTableModel {
     public void updateRow(int row, Object instance) {
         ingredients = facade.getAll().discardError().get();
         fireTableRowsUpdated(row, row);
+    }
+
+    @Override
+    public void deleteRow(List<Object> instances) {
+        Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((IngredientModel) instance).id()));
+        ingredients = facade.getAll().discardError().get();
+        fireTableDataChanged();
     }
 
     @Override

@@ -7,10 +7,10 @@ import gusto.APP.utils.ModelGenerator;
 import gusto.BL.facades.RecipeFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
-import gusto.BL.models.RecipeDetailModel;
 import gusto.BL.models.RecipeListModel;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class RecipeTableModel extends MainTableModel {
@@ -91,6 +91,13 @@ public class RecipeTableModel extends MainTableModel {
     public void updateRow(int row, Object instance) {
         recipes = facade.getAll().discardError().get();
         fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
+    }
+
+    @Override
+    public void deleteRow(List<Object> instances) {
+        Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((RecipeListModel) instance).id()));
+        recipes = facade.getAll().discardError().get();
+        fireTableDataChanged();
     }
 
     @Override

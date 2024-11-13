@@ -11,8 +11,6 @@ import gusto.BL.facades.factories.FacadeFactoryImpl;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 
 import javax.swing.*;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -66,13 +64,12 @@ public class MainWindow {
         tabbedPane.add("Categories", panels.get(2));
         tabbedPane.add("Units", panels.get(3));
         tabbedPane.add("Statistics", panels.get(4));
-        tabbedPane.addChangeListener(new ChangeListener() {
-
-            @Override
-            public void stateChanged(ChangeEvent e) {
-                for (var tableModel : tabModels.values()) {
-                    tableModel.refresh();
-                }
+        tabbedPane.addChangeListener(e -> {
+            if (tabbedPane.getSelectedIndex() == 4) {
+                ((StatisticsPanel) panels.get(4)).refresh();
+            }
+            else {
+                tabModels.get(tabbedPane.getSelectedIndex()).refresh();
             }
         });
         frame.add(tabbedPane);

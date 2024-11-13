@@ -11,6 +11,7 @@ import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class UnitTableModel extends MainTableModel {
@@ -90,6 +91,13 @@ public class UnitTableModel extends MainTableModel {
     public void updateRow(int row, Object instance) {
         units = facade.getAll().discardError().get();
         fireTableRowsUpdated(row, row);
+    }
+
+    @Override
+    public void deleteRow(List<Object> instances) {
+        Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((UnitModel) instance).id()));
+        units = facade.getAll().discardError().get();
+        fireTableDataChanged();
     }
 
     @Override
