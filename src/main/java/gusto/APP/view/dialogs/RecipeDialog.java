@@ -96,6 +96,7 @@ public class RecipeDialog extends EntityDialog {
         });
 
         panel.add(scrollPane, "grow, wrap, w 400!, h 150!");
+        ingredientsTable.setAutoCreateRowSorter(true);
         ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer(false));
         ingredientsTable.setDefaultRenderer(Double.class, new BaseRenderer<>(Double.class));
         ingredientsTable.setDefaultRenderer(String.class, new BaseRenderer<>(String.class));
