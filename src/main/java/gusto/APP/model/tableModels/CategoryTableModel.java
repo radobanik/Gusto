@@ -8,8 +8,8 @@ import gusto.BL.facades.CategoryFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
 
+import javax.swing.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class CategoryTableModel extends MainTableModel {
@@ -91,8 +91,16 @@ public class CategoryTableModel extends MainTableModel {
     }
 
     @Override
-    public void deleteRow(List<Object> instances) {
-        Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((CategoryModel) instance).id()));
+    public void deleteRows(List<Object> instances) {
+        for (Object o : instances) {
+            CategoryModel instance = (CategoryModel) o;
+            var response = facade.delete(instance.id());
+            if (response.isError()) {
+                var message = String.format("Error deleting category %s: %s", instance.name(), response);
+                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
         categories = facade.getAll().discardError().get();
         fireTableDataChanged();
     }
