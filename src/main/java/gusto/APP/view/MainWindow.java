@@ -6,7 +6,6 @@ import gusto.APP.actions.QuitAction;
 import gusto.APP.model.tableModels.*;
 import gusto.APP.utils.Icons;
 import gusto.APP.view.panels.*;
-import gusto.BL.facades.RecipeFacade;
 import gusto.BL.facades.factories.FacadeFactoryImpl;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 
@@ -52,21 +51,18 @@ public class MainWindow {
         tabModels.put(2, new CategoryTableModel(facadeFactory));
         tabModels.put(3, new UnitTableModel(facadeFactory));
 
-        var recipeFacade = facadeFactory.createFacade(RecipeFacade.class);
-        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0), frame, facadeFactory));
-        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame, facadeFactory));
-        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame, facadeFactory));
-        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame, facadeFactory));
-        panels.add(new StatisticsPanel(facadeFactory));
+        panels.add(new RecipePanel((RecipeTableModel) tabModels.get(0), frame));
+        panels.add(new IngredientPanel((IngredientTableModel) tabModels.get(1), frame));
+        panels.add(new CategoryPanel((CategoryTableModel) tabModels.get(2), frame));
+        panels.add(new UnitPanel((UnitTableModel) tabModels.get(3), frame));
+        panels.add(new StatisticsPanel());
 
         tabbedPane.add("Recipes", panels.get(0));
         tabbedPane.add("Ingredients", panels.get(1));
         tabbedPane.add("Categories", panels.get(2));
         tabbedPane.add("Units", panels.get(3));
         tabbedPane.add("Statistics", panels.get(4));
-        tabbedPane.addChangeListener(e -> {
-            refresh();
-        });
+        tabbedPane.addChangeListener(e -> refresh());
         frame.add(tabbedPane);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);

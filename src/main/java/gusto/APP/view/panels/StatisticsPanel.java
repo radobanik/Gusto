@@ -5,8 +5,6 @@ import gusto.APP.renderers.CategoryBaseRenderer;
 import gusto.APP.renderers.PercentageRenderer;
 import gusto.AppContext;
 import gusto.BL.facades.StatisticsFacade;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.models.StatisticsDetailModel;
 
 import javax.swing.*;
 
@@ -18,12 +16,12 @@ public class StatisticsPanel extends JPanel {
     private final StatisticsFacade facade;
     private StatisticsTableModel model;
 
-    public StatisticsPanel(FacadeFactory facadeFactory) {
+    public StatisticsPanel() {
 
         this.facade = AppContext.getClass(StatisticsFacade.class);
         this.setLayout(new SpringLayout());
 
-        var tableScrollPane = createCategoryStatisticsScrollPanel(facade.getStatisticsDetail());
+        var tableScrollPane = createCategoryStatisticsScrollPanel();
         this.add(tableScrollPane);
 
         var tableWidth = ((JTable) tableScrollPane.getViewport().getView()).getColumnCount() * 200;
@@ -36,7 +34,7 @@ public class StatisticsPanel extends JPanel {
 
     }
 
-    private JScrollPane createCategoryStatisticsScrollPanel(StatisticsDetailModel statistics) {
+    private JScrollPane createCategoryStatisticsScrollPanel() {
         this.model = new StatisticsTableModel(facade);
         var table = new BasePanelTable(model);
 

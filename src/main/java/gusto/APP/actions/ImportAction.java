@@ -23,6 +23,5 @@ public class ImportAction extends AbstractAction {
         var importController = new ImportController();
         importController.showDialog(null, "Import");
         mainWindow.refresh();
-
     }
 }

@@ -11,9 +11,9 @@ import java.awt.*;
  */
 public class BasePanelTable extends JTable {
 
-    public BasePanelTable(TableModel dm) {
+    public BasePanelTable(TableModel tableModel) {
         super();
-        this.setModel(dm);
+        this.setModel(tableModel);
         this.setDefaultRenderer(String.class, new BaseRenderer<>(String.class));
         this.setDefaultRenderer(Integer.class, new BaseRenderer<>(Integer.class));
         this.setAutoCreateRowSorter(true);

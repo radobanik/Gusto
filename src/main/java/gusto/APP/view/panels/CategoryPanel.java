@@ -5,7 +5,6 @@ import gusto.APP.actions.DeleteAction;
 import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.CategoryTableModel;
 import gusto.APP.renderers.CategoryColorRenderer;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
 
 import javax.swing.*;
 import java.awt.event.MouseAdapter;
@@ -15,8 +14,8 @@ import java.awt.event.MouseEvent;
  * Panel for Category tab
  */
 public class CategoryPanel extends MainPanel {
-    public CategoryPanel(CategoryTableModel model, JFrame frame, FacadeFactory facade) {
-        super(frame, facade);
+    public CategoryPanel(CategoryTableModel model, JFrame frame) {
+        super(frame);
 
         var table = new BasePanelTable(model);
         table.getColumnModel().getColumn(1).setCellRenderer(new CategoryColorRenderer());

@@ -2,7 +2,6 @@ package gusto.APP.actions;
 
 import gusto.APP.model.tableModels.MainTableModel;
 import gusto.APP.utils.Icons;
-import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.panels.MainPanel;
 
 import javax.swing.*;
@@ -24,8 +23,6 @@ public final class AddAction extends AbstractAction {
         this.panel = panel;
         this.tableModel = tableModel;
         this.frame = frame;
-
-//        this.table = table;
 
         putValue(SHORT_DESCRIPTION, "Add");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);
