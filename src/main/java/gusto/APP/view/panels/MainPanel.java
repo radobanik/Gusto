@@ -1,6 +1,6 @@
 package gusto.APP.view.panels;
 
-import gusto.APP.utils.ModelGenerator;
+import gusto.AppContext;
 import gusto.BL.facades.RecipeFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 
@@ -23,13 +23,13 @@ public class MainPanel extends JPanel {
     public Action deleteAction;
 
     public JScrollPane tableScrollPane;
-    protected FacadeFactory facade;
+    protected final FacadeFactory facadeFactory;
 
     protected int lastSelectedIndex = -1;
 
-    public MainPanel(JFrame frame, FacadeFactory facade) {
+    public MainPanel(JFrame frame) {
         this.frame = frame;
-        this.facade = facade;
+        this.facadeFactory = AppContext.getClass(FacadeFactory.class);
         this.addAction = null;
         this.editAction = null;
         this.deleteAction = null;
@@ -48,7 +48,7 @@ public class MainPanel extends JPanel {
      * Update number of Recipes present (called after execution of Add and Delete actions)
      */
     public void updateFooter() {
-        this.footerLabel.setText("Number of Recipes: " + facade.createFacade(RecipeFacade.class).getAll().discardError().get().size());
+        this.footerLabel.setText("Number of Recipes: " + facadeFactory.createFacade(RecipeFacade.class).getAll().discardError().get().size());
     }
 
     /**

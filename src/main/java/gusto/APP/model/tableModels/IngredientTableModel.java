@@ -8,6 +8,7 @@ import gusto.BL.facades.IngredientFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.IngredientModel;
 
+import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -86,7 +87,16 @@ public class IngredientTableModel extends MainTableModel {
     }
 
     @Override
-    public void deleteRow(List<Object> instances) {
+    public void deleteRows(List<Object> instances) {
+        for (Object o : instances) {
+            IngredientModel instance = (IngredientModel) o;
+            var response = facade.delete(instance.id());
+            if (response.isError()) {
+                var message = String.format("Error deleting ingredient %s: %s", instance.name(), response);
+                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
         Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((IngredientModel) instance).id()));
         ingredients = facade.getAll().discardError().get();
         fireTableDataChanged();

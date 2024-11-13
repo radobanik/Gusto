@@ -10,8 +10,8 @@ import gusto.BL.models.IngredientModel;
 import gusto.BL.models.UnitModel;
 import gusto.COMMON.enums.BaseUnit;
 
+import javax.swing.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class UnitTableModel extends MainTableModel {
@@ -94,8 +94,16 @@ public class UnitTableModel extends MainTableModel {
     }
 
     @Override
-    public void deleteRow(List<Object> instances) {
-        Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((UnitModel) instance).id()));
+    public void deleteRows(List<Object> instances) {
+        for (Object o : instances) {
+            UnitModel instance = (UnitModel) o;
+            var response = facade.delete(instance.id());
+            if (response.isError()) {
+                var message = String.format("Error deleting unit %s: %s", instance.name(), response);
+                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
         units = facade.getAll().discardError().get();
         fireTableDataChanged();
     }

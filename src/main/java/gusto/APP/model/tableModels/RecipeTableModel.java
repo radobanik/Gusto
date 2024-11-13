@@ -9,8 +9,8 @@ import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.RecipeListModel;
 
+import javax.swing.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class RecipeTableModel extends MainTableModel {
@@ -94,8 +94,16 @@ public class RecipeTableModel extends MainTableModel {
     }
 
     @Override
-    public void deleteRow(List<Object> instances) {
-        Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((RecipeListModel) instance).id()));
+    public void deleteRows(List<Object> instances) {
+        for (Object o : instances) {
+            RecipeListModel instance = (RecipeListModel) o;
+            var response = facade.delete(instance.id());
+            if (response.isError()) {
+                var message = String.format("Error deleting recipe %s: %s", instance.name(), response);
+                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
         recipes = facade.getAll().discardError().get();
         fireTableDataChanged();
     }

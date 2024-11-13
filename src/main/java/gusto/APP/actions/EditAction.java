@@ -21,8 +21,6 @@ public final class EditAction extends AbstractAction {
         this.table = table;
         this.mainPanel = mainPanel;
 
-//        this.table = table;
-
         putValue(SHORT_DESCRIPTION, "Add");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke("ctrl N"));

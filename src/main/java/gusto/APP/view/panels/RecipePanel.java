@@ -6,10 +6,8 @@ import gusto.APP.actions.EditAction;
 import gusto.APP.controller.FilterDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
 import gusto.APP.renderers.RecipeCategoryRenderer;
-import gusto.AppContext;
 import gusto.BL.facades.CategoryFacade;
 import gusto.BL.facades.IngredientFacade;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
 import gusto.BL.models.RecipeFilterModel;
 
@@ -23,8 +21,8 @@ import java.util.Optional;
  */
 public class RecipePanel extends MainPanel {
 
-    public RecipePanel(RecipeTableModel model, JFrame frame, FacadeFactory facade) {
-        super(frame, facade);
+    public RecipePanel(RecipeTableModel model, JFrame frame) {
+        super(frame);
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
@@ -75,8 +73,8 @@ public class RecipePanel extends MainPanel {
         var filterButton = new JButton("Filter recipes");
         filterButton.addActionListener(e -> {
             var fModel = new RecipeFilterModel(
-                    facade.createFacade(IngredientFacade.class).getAll().discardError().get(),
-                    facade.createFacade(CategoryFacade.class).getAll().discardError().get().get(0),
+                    facadeFactory.createFacade(IngredientFacade.class).getAll().discardError().get(),
+                    facadeFactory.createFacade(CategoryFacade.class).getAll().discardError().get().get(0),
                     Optional.of(1), Optional.empty(),
                     Optional.of(1), Optional.empty()
             );
