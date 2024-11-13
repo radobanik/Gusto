@@ -1,11 +1,15 @@
 package gusto.APP.model.tableModels;
 
 import gusto.APP.controller.CategoryDialogController;
-import gusto.APP.controller.EntityDialogController;
+import gusto.APP.controller.ModelDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
+import gusto.BL.facades.CategoryFacade;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.CategoryModel;
 
+import javax.swing.*;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CategoryTableModel extends MainTableModel {
@@ -14,10 +18,18 @@ public class CategoryTableModel extends MainTableModel {
             Column.readonly("Name", String.class, CategoryModel::name),
             Column.readonly("Color", String.class, CategoryModel::color)
     );
-    private final List<CategoryModel> categories;
+    private List<CategoryModel> categories;
+    private final CategoryFacade facade;
 
-    public CategoryTableModel(List<CategoryModel> categories) {
-        this.categories = categories;
+    public CategoryTableModel(FacadeFactory facadeFactory) {
+        this.facade = facadeFactory.createFacade(CategoryFacade.class);
+        var categories = facade.getAll();
+        if (categories.discardError().isPresent()) {
+            this.categories = categories.discardError().get();
+        }
+        else {
+            this.categories = new ArrayList<>();
+        }
     }
 
     @Override
@@ -51,17 +63,51 @@ public class CategoryTableModel extends MainTableModel {
     }
 
     @Override
-    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
-        var newId = modelGenerator.getCategories().size();
+    public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
         var instance = (CategoryModel) baseInstance;
-        if (instance == null) {
-            instance = new CategoryModel(newId, "", "#FFFFFF");
+        var controller = CategoryDialogController.build();
+        if (instance != null) {
+            controller.setModel(instance.id());
         }
-        return new CategoryDialogController(instance);
+
+        return controller;
     }
 
     @Override
     public Object getEntity(int row) {
         return categories.get(row);
+    }
+
+    @Override
+    public void addRow(Object instance) {
+        categories.add((CategoryModel) instance);
+        fireTableRowsInserted(categories.size() - 1, categories.size() - 1);
+    }
+
+    @Override
+    public void updateRow(int row, Object instance) {
+        categories = facade.getAll().discardError().get();
+        fireTableRowsUpdated(categories.size() - 1, categories.size() - 1);
+    }
+
+    @Override
+    public void deleteRows(List<Object> instances) {
+        for (Object o : instances) {
+            CategoryModel instance = (CategoryModel) o;
+            var response = facade.delete(instance.id());
+            if (response.isError()) {
+                var message = String.format("Error deleting category %s: %s", instance.name(), response);
+                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        categories = facade.getAll().discardError().get();
+        fireTableDataChanged();
+    }
+
+    @Override
+    public void refresh() {
+        categories = facade.getAll().discardError().get();
+        fireTableDataChanged();
     }
 }

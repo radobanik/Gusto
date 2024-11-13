@@ -5,9 +5,10 @@ import gusto.BL.models.UnitModel;
 import javax.swing.*;
 
 public class UnitRenderer extends ModelRenderer<UnitModel> {
-
-    public UnitRenderer() {
+    private boolean convertToBase;
+    public UnitRenderer(boolean convertToBase) {
         super(UnitModel.class);
+        this.convertToBase = convertToBase;
     }
 
     @Override
@@ -15,7 +16,7 @@ public class UnitRenderer extends ModelRenderer<UnitModel> {
         if (unit == null) {
             label.setText("---");
         } else {
-            label.setText(String.format("%s - %.2f %s", unit.name(), unit.quantityBaseUnit(), unit.baseUnit().getAbbreviation()));
+            label.setText(convertToBase ? unit.baseUnit().getAbbreviation() : unit.name());
         }
     }
 }

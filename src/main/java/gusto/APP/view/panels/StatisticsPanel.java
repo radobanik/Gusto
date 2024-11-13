@@ -3,8 +3,8 @@ package gusto.APP.view.panels;
 import gusto.APP.model.tableModels.StatisticsTableModel;
 import gusto.APP.renderers.CategoryBaseRenderer;
 import gusto.APP.renderers.PercentageRenderer;
-import gusto.APP.utils.ModelGenerator;
-import gusto.BL.models.StatisticsDetailModel;
+import gusto.AppContext;
+import gusto.BL.facades.StatisticsFacade;
 
 import javax.swing.*;
 
@@ -13,11 +13,15 @@ import javax.swing.*;
  */
 public class StatisticsPanel extends JPanel {
 
+    private final StatisticsFacade facade;
+    private StatisticsTableModel model;
+
     public StatisticsPanel() {
-        var modelGenerator = new ModelGenerator();
+
+        this.facade = AppContext.getClass(StatisticsFacade.class);
         this.setLayout(new SpringLayout());
 
-        var tableScrollPane = createCategoryStatisticsScrollPanel(modelGenerator.getStatistics());
+        var tableScrollPane = createCategoryStatisticsScrollPanel();
         this.add(tableScrollPane);
 
         var tableWidth = ((JTable) tableScrollPane.getViewport().getView()).getColumnCount() * 200;
@@ -30,13 +34,10 @@ public class StatisticsPanel extends JPanel {
 
     }
 
-    private JScrollPane createCategoryStatisticsScrollPanel(StatisticsDetailModel statistics) {
-        var model = new StatisticsTableModel(statistics.categoryStats());
+    private JScrollPane createCategoryStatisticsScrollPanel() {
+        this.model = new StatisticsTableModel(facade);
         var table = new BasePanelTable(model);
 
-//        table.setDefaultRenderer(String.class, new CategoryBaseRenderer<>(String.class));
-//        table.setDefaultRenderer(Integer.class, new CategoryBaseRenderer<>(Integer.class));
-//        table.setDefaultRenderer(Double.class, new PercentageRenderer());
         table.getColumnModel().getColumn(1).setCellRenderer(new CategoryBaseRenderer<>(String.class));
         table.getColumnModel().getColumn(2).setCellRenderer(new CategoryBaseRenderer<>(Integer.class));
         table.getColumnModel().getColumn(3).setCellRenderer(new PercentageRenderer());
@@ -52,5 +53,9 @@ public class StatisticsPanel extends JPanel {
         table.getRowSorter().toggleSortOrder(1);
 
         return new JScrollPane(table);
+    }
+
+    public void refresh() {
+        model.refresh();
     }
 }

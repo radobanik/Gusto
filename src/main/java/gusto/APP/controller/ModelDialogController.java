@@ -6,12 +6,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.Optional;
 
-public abstract class EntityDialogController<E, D extends EntityDialog> {
+public abstract class ModelDialogController<E, D extends EntityDialog> {
     protected final D dialog;
-    private Optional<E> entity = Optional.empty();
+    private Optional<E> modelToReturn = Optional.empty();
     private final JPanel dialogButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
-    public EntityDialogController(D dialog) {
+    public ModelDialogController(D dialog) {
         this.dialog = dialog;
     }
 
@@ -32,11 +32,9 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
         dialogContainer.add(dialogButtons, BorderLayout.SOUTH);
 
         ok.addActionListener(ea -> {
-            if (validate()) {
-                entity = Optional.of(getEntity());
+            if (validateAndSave()) {
+                modelToReturn = Optional.of(getEntity());
                 dialogContainer.dispose();
-            } else {
-                JOptionPane.showMessageDialog(dialog.getMainPanel(), "Invalid input");
             }
         });
 
@@ -55,13 +53,16 @@ public abstract class EntityDialogController<E, D extends EntityDialog> {
         });
 
         dialogContainer.setVisible(true);
-        return entity;
+        return modelToReturn;
     }
 
 
-    public abstract E getEntity();
+    protected abstract E getEntity();
 
-    public abstract boolean validate();
+    protected void showWarning(String warning) {
+        JOptionPane.showMessageDialog(null, warning, "Warning", JOptionPane.WARNING_MESSAGE);
+    }
+    public abstract boolean validateAndSave();
 
     public void addButton(JButton button) {
         dialogButtons.add(button, dialogButtons.getComponentCount());

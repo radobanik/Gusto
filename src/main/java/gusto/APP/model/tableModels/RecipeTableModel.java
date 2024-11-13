@@ -1,27 +1,38 @@
 package gusto.APP.model.tableModels;
 
-import gusto.APP.controller.EntityDialogController;
+import gusto.APP.controller.ModelDialogController;
 import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.BL.models.*;
+import gusto.BL.facades.RecipeFacade;
+import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.BL.models.CategoryModel;
+import gusto.BL.models.RecipeListModel;
 
 import javax.swing.*;
-import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class RecipeTableModel extends MainTableModel {
 
-    private final List<Column<RecipeDetailModel, ?>> columns = List.of(
-            Column.readonly("Name", String.class, RecipeDetailModel::name),
-            Column.readonly("Preparation time", Integer.class, RecipeDetailModel::preparationTime),
-            Column.readonly("Portions", Integer.class, RecipeDetailModel::portions),
-            Column.readonly("Category", CategoryModel.class, RecipeDetailModel::category)
+    private final List<Column<RecipeListModel, ?>> columns = List.of(
+            Column.readonly("Name", String.class, RecipeListModel::name),
+            Column.readonly("Preparation time", Integer.class, RecipeListModel::preparationTime),
+            Column.readonly("Portions", Integer.class, RecipeListModel::portions),
+            Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
-    private final List<RecipeDetailModel> recipes;
+    private List<RecipeListModel> recipes;
+    private final RecipeFacade facade;
 
-    public RecipeTableModel(List<RecipeDetailModel> recipes) {
-        this.recipes = recipes;
+    public RecipeTableModel(FacadeFactory facadeFactory) {
+        this.facade = facadeFactory.createFacade(RecipeFacade.class);
+        var recipes = facade.getAll();
+        if (recipes.discardError().isPresent()) {
+            this.recipes = recipes.discardError().get();
+        }
+        else {
+            this.recipes = new ArrayList<>();
+        }
     }
 
     @Override
@@ -36,7 +47,7 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
-        RecipeDetailModel recipe = recipes.get(rowIndex);
+        RecipeListModel recipe = recipes.get(rowIndex);
         return columns.get(columnIndex).getValue(recipe);
     }
 
@@ -50,40 +61,56 @@ public class RecipeTableModel extends MainTableModel {
         return columns.get(column).getColumnType();
     }
 
-    public RecipeDetailModel getRecipe(int row) {
+    public RecipeListModel getRecipe(int row) {
         return recipes.get(row);
     }
 
     @Override
-    public EntityDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
-
-        var lmcategory = new DefaultListModel<CategoryModel>();
-        for (var category : modelGenerator.getCategories()) {
-            lmcategory.addElement(category);
+    public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
+        var instance = (RecipeListModel) baseInstance;
+        var controller = RecipeDialogController.build();
+        if (instance != null) {
+            controller.setModel(instance.id());
         }
 
-        var lmIngredients = new DefaultListModel<IngredientModel>();
-        for (var ingredient : modelGenerator.getIngredients()) {
-            lmIngredients.addElement(ingredient);
-        }
-
-        var lmUnits = new DefaultListModel<UnitModel>();
-        for (var unit : modelGenerator.getUnits()) {
-            lmUnits.addElement(unit);
-        }
-
-        var instance = (RecipeDetailModel) baseInstance;
-        if (baseInstance == null) {
-            var newId = modelGenerator.getRecipes().size();
-            instance = new RecipeDetailModel(newId, "", "", new java.util.ArrayList<RecipeIngredientModel>(), new CategoryModel(lmcategory.size(), "", "#ffffffff"), 0, "", 2, 0, LocalDateTime.MIN);
-        }
-
-
-        return new RecipeDialogController(instance, lmcategory, lmIngredients, lmUnits);
+        return controller;
     }
 
     @Override
     public Object getEntity(int row) {
         return recipes.get(row);
+    }
+
+    @Override
+    public void addRow(Object instance) {
+        recipes.add((RecipeListModel) instance);
+        fireTableRowsInserted(recipes.size() - 1, recipes.size() - 1);
+    }
+
+    @Override
+    public void updateRow(int row, Object instance) {
+        recipes = facade.getAll().discardError().get();
+        fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
+    }
+
+    @Override
+    public void deleteRows(List<Object> instances) {
+        for (Object o : instances) {
+            RecipeListModel instance = (RecipeListModel) o;
+            var response = facade.delete(instance.id());
+            if (response.isError()) {
+                var message = String.format("Error deleting recipe %s: %s", instance.name(), response);
+                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        }
+        recipes = facade.getAll().discardError().get();
+        fireTableDataChanged();
+    }
+
+    @Override
+    public void refresh() {
+        recipes = facade.getAll().discardError().get();
+        fireTableDataChanged();
     }
 }

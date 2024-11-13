@@ -56,7 +56,7 @@ public class RecipeDetailDialog extends EntityDialog {
         panel.add(new JLabel("Ingredients:"), "wrap");
 
         panel.add(new JScrollPane(ingredientsTable), "grow, wrap, w 400!, h 150!");
-        ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer());
+        ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer(false));
         ingredientsTable.setDefaultRenderer(Double.class, new BaseRenderer<>(Double.class));
         ingredientsTable.setDefaultRenderer(String.class, new BaseRenderer<>(String.class));
         ingredientsTable.setRowSelectionAllowed(false);

@@ -1,6 +1,7 @@
 package gusto.APP.utils;
 
 import java.awt.*;
+import java.util.Optional;
 
 import static java.lang.Math.pow;
 
@@ -63,5 +64,13 @@ public class utils {
         String hex = String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
 
         return hex;
+    }
+
+    public static <E> String optionalToString(Optional<E> optional) {
+        if (optional.isEmpty()) {
+            return "";
+        }
+
+        return optional.get().toString();
     }
 }

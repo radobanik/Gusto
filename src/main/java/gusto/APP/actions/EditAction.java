@@ -2,7 +2,7 @@ package gusto.APP.actions;
 
 import gusto.APP.model.tableModels.MainTableModel;
 import gusto.APP.utils.Icons;
-import gusto.APP.utils.ModelGenerator;
+import gusto.APP.view.panels.MainPanel;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -14,12 +14,12 @@ import java.awt.event.KeyEvent;
 public final class EditAction extends AbstractAction {
 
     private final JTable table;
+    private final MainPanel mainPanel;
 
-    public EditAction(JTable table) {
+    public EditAction(JTable table, MainPanel mainPanel) {
         super("Edit", Icons.EDIT_ICON);
         this.table = table;
-
-//        this.table = table;
+        this.mainPanel = mainPanel;
 
         putValue(SHORT_DESCRIPTION, "Add");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);
@@ -34,8 +34,9 @@ public final class EditAction extends AbstractAction {
         int modelRow = table.convertRowIndexToModel(selectedRows[0]);
         var instance = tableModel.getEntity(modelRow);
 
-        var dialog = tableModel.getDialog(new ModelGenerator(), instance);
-        dialog.showDialog(null, "Edit");
-
+        var dialog = tableModel.getDialog(null, instance);
+        var updatedInstance = dialog.showDialog(null, "Edit");
+        updatedInstance.ifPresent(o -> tableModel.updateRow(selectedRows[0] , o));
+        this.mainPanel.updateFooter();
     }
 }

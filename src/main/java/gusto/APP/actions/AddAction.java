@@ -2,7 +2,6 @@ package gusto.APP.actions;
 
 import gusto.APP.model.tableModels.MainTableModel;
 import gusto.APP.utils.Icons;
-import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.panels.MainPanel;
 
 import javax.swing.*;
@@ -25,8 +24,6 @@ public final class AddAction extends AbstractAction {
         this.tableModel = tableModel;
         this.frame = frame;
 
-//        this.table = table;
-
         putValue(SHORT_DESCRIPTION, "Add");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);
         putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke("ctrl N"));
@@ -34,8 +31,9 @@ public final class AddAction extends AbstractAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        var dialog = tableModel.getDialog(new ModelGenerator(), null);
-        dialog.showDialog(frame, "Add");
+        var dialog = tableModel.getDialog(null, null);
+        var instance = dialog.showDialog(frame, "Add");
+        instance.ifPresent(tableModel::addRow);
         this.panel.updateFooter();
     }
 }

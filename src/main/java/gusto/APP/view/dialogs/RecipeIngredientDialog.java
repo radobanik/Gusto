@@ -18,15 +18,15 @@ public class RecipeIngredientDialog extends EntityDialog {
     private final ActionContainer add = new ActionContainer("+");
 
     public RecipeIngredientDialog() {
-        panel.add(new JLabel("Ingredient:"), "grow");
+        panel.add(new JLabel("Ingredient: *"), "grow");
         panel.add(ingredient, "grow, wmin 150lp");
         panel.add(new JButton(add), "wrap");
         ingredient.setRenderer(new IngredientRenderer());
 
-        panel.add(new JLabel("Quantity:"), "grow");
+        panel.add(new JLabel("Quantity: *"), "grow");
         panel.add(ingredientQuantity, "grow, wmin 150lp");
         panel.add(unit, "grow, wmin 200lp");
-        unit.setRenderer(new UnitRenderer());
+        unit.setRenderer(new UnitRenderer(false));
 
         add(panel);
     }
