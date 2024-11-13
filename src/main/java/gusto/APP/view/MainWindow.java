@@ -37,7 +37,7 @@ public class MainWindow {
         frame = createMainFrame();
 
         quitAction = new QuitAction();
-        importAction = new ImportAction();
+        importAction = new ImportAction(this);
         exportAction = new ExportAction();
 
         frame.setJMenuBar(createMenuBar());
@@ -65,12 +65,7 @@ public class MainWindow {
         tabbedPane.add("Units", panels.get(3));
         tabbedPane.add("Statistics", panels.get(4));
         tabbedPane.addChangeListener(e -> {
-            if (tabbedPane.getSelectedIndex() == 4) {
-                ((StatisticsPanel) panels.get(4)).refresh();
-            }
-            else {
-                tabModels.get(tabbedPane.getSelectedIndex()).refresh();
-            }
+            refresh();
         });
         frame.add(tabbedPane);
 
@@ -121,6 +116,15 @@ public class MainWindow {
             }
         });
         return addItem;
+    }
+
+    public void refresh() {
+        for (var tableModel : tabModels.values()) {
+            tableModel.refresh();
+        }
+        for (int i = 0; i < panels.size() - 1; i++) {
+            ((MainPanel) panels.get(i)).updateFooter();
+        }
     }
 
     public void show() {

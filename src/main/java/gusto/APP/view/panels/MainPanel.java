@@ -48,7 +48,7 @@ public class MainPanel extends JPanel {
      * Update number of Recipes present (called after execution of Add and Delete actions)
      */
     public void updateFooter() {
-        this.footerLabel.setText("Number of Recipes: " + facade.createFacade(RecipeFacade.class).getAll().discardError().stream().count());
+        this.footerLabel.setText("Number of Recipes: " + facade.createFacade(RecipeFacade.class).getAll().discardError().get().size());
     }
 
     /**
