@@ -20,6 +20,7 @@ public class ExportDialog extends EntityDialog {
     }
 
     public File getFile() {
+        System.out.println(fileChooser.getSelectedFile() != null ? fileChooser.getSelectedFile().getAbsolutePath() : null);
         return fileChooser.getSelectedFile();
     }
 

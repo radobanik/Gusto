@@ -236,14 +236,16 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
     public Result<Void, String> deleteByRecipeId(int recipeId) {
         final String sql = "DELETE FROM recipe_ingredients WHERE recipe_id = ?";
 
-        try (Connection conn = dbContext.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
+        try  {
+            Connection conn = dbContext.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(sql);
             stmt.setInt(1, recipeId);
+            stmt.executeUpdate();
 
-            return Result.success(null);
         } catch (SQLException e) {
             return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
         }
+
+        return Result.success(null);
     }
 }
