@@ -29,8 +29,8 @@ public class ImportController extends ModelDialogController<Boolean, ImportDialo
             return false;
         }
 
-        if (!file.exists() || !file.canWrite()) {
-            showWarning("File does not exists or can not be written to");
+        if (!file.exists() || !file.canRead()) {
+            showWarning("File does not exist or could not be read");
             return false;
         }
 

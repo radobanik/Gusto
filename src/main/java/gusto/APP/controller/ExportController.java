@@ -27,7 +27,7 @@ public class ExportController extends ModelDialogController<Boolean, ExportDialo
         File file = dialog.getFile();
         boolean exportAssociatedOnly = dialog.getExportAssociatedOnly();
         if (Objects.isNull(file)) {
-            showWarning("Specify file name");
+            showWarning("Select some file");
             return false;
         }
 

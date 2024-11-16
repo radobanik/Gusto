@@ -115,10 +115,12 @@ public class MainWindow {
     }
 
     public void refresh() {
-        for (var tableModel : tabModels.values()) {
-            tableModel.refresh();
-        }
-        for (int i = 0; i < panels.size() - 1; i++) {
+        for (int i = 0; i < panels.size(); i++) {
+            if (panels.get(i) instanceof StatisticsPanel) {
+                ((StatisticsPanel) panels.get(i)).refresh();
+                continue;
+            }
+            tabModels.get(i).refresh();
             ((MainPanel) panels.get(i)).updateFooter();
         }
     }
