@@ -122,7 +122,6 @@ public class RecipeDialog extends EntityDialog {
                 } else {
                     lastSelectedRowIndex = clickedRow;
                 }
-
             }
         });
 

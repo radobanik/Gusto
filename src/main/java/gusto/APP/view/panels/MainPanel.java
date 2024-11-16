@@ -7,6 +7,7 @@ import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
+import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 
 /**
@@ -87,17 +88,24 @@ public class MainPanel extends JPanel {
      * @param table Current Table
      */
     protected void rowClicked(MouseEvent e, JTable table) {
-        var selectedRow = table.getSelectedRow();
-        var row = table.rowAtPoint(e.getPoint());
-        var col = table.columnAtPoint(e.getPoint());
+        int clickedRow = table.rowAtPoint(e.getPoint());
 
-        // Clicked on same row second time || Clicked in table, but selected no entity
-        if ((selectedRow == this.lastSelectedIndex) || (row == -1 && col == -1)) {
-            table.clearSelection();
-            this.lastSelectedIndex = -1;
+        boolean isCtrlOrShift = (e.getModifiersEx() & (InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK)) != 0;
+        if (isCtrlOrShift || table.getSelectedRows().length != 1) {
+            if (table.getSelectedRows().length == 1) {
+                lastSelectedIndex = table.getSelectedRow();
+            } else {
+                lastSelectedIndex = -1;
+            }
             return;
         }
-        this.lastSelectedIndex = selectedRow;
+
+        if (clickedRow == lastSelectedIndex) {
+            table.clearSelection();
+            lastSelectedIndex = -1;
+        } else {
+            lastSelectedIndex = clickedRow;
+        }
     }
 
     protected void rowSelectionChanged(ListSelectionEvent e) {
