@@ -25,13 +25,14 @@ public class UnitRepositoryImpl extends BaseRepository implements UnitRepository
 
     @Override
     public Result<UnitEntity, String> add(UnitEntity unit) {
-        final String insertSql = "INSERT INTO units (name, base_unit, quantity_base_unit) VALUES (?, ?, ?)";
+        final String insertSql = "INSERT INTO units (name, base_unit, quantity_base_unit, is_base) VALUES (?, ?, ?, ?)";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, unit.name());
             stmt.setString(2, unit.baseUnit().toString());
             stmt.setDouble(3, unit.quantityBaseUnit());
+            stmt.setBoolean(4, unit.isBaseUnit());
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
                 return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));

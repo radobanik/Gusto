@@ -97,6 +97,9 @@ public class UnitTableModel extends MainTableModel {
     public void deleteRows(List<Object> instances) {
         for (Object o : instances) {
             UnitModel instance = (UnitModel) o;
+            if (instance.isBaseUnit()) {
+                continue;
+            }
             var response = facade.delete(instance.id());
             if (response.isError()) {
                 var message = String.format("Error deleting unit %s: %s", instance.name(), response);
