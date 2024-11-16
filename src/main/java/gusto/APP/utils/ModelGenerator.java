@@ -28,8 +28,11 @@ public class ModelGenerator {
         );
 
         this.units = List.of(
-                new UnitModel(1, "Litre", BaseUnit.MILLILITER, 1000, false),
-                new UnitModel(2, "Teaspoon", BaseUnit.GRAM, 5, false)
+                new UnitModel(1, "Milliliter", BaseUnit.MILLILITER, 1, true),
+                new UnitModel(2, "Gram", BaseUnit.GRAM, 1, true),
+                new UnitModel(3, "Pieces", BaseUnit.PIECES, 1, true),
+                new UnitModel(4, "Litre", BaseUnit.MILLILITER, 1000, false),
+                new UnitModel(5, "Teaspoon", BaseUnit.GRAM, 5, false)
         );
 
         this.recipes = List.of(
@@ -41,8 +44,8 @@ public class ModelGenerator {
 
         RecipeDetailModel r = recipes.get(0);
         RecipeListModel recipe = new RecipeListModel(r.id(), r.name(), r.category(), r.description(), r.portions(), r.preparationTime());
-        var ri1 = new RecipeIngredientModel(1, ingredients.get(0), ingredients.get(0).id(), recipe, recipe.id(), 50, units.get(0), units.get(0).id());
-        var ri2 = new RecipeIngredientModel(2, ingredients.get(1), ingredients.get(1).id(), recipe, recipe.id(), 0.5, units.get(1), units.get(1).id());
+        var ri1 = new RecipeIngredientModel(1, ingredients.get(0), ingredients.get(0).id(), recipe, recipe.id(), 50, units.get(3), units.get(3).id());
+        var ri2 = new RecipeIngredientModel(2, ingredients.get(1), ingredients.get(1).id(), recipe, recipe.id(), 10, units.get(0), units.get(0).id());
         r.recipeIngredients().addAll(List.of(ri1, ri2));
     }
 
