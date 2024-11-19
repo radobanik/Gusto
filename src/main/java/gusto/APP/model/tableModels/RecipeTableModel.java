@@ -4,10 +4,10 @@ import gusto.APP.controller.ModelDialogController;
 import gusto.APP.controller.RecipeDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.BL.facades.RecipeFacade;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.RecipeListModel;
+import gusto.business.facades.RecipeFacade;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
+import gusto.business.models.CategoryModel;
+import gusto.business.models.RecipeListModel;
 
 import javax.swing.*;
 import java.util.ArrayList;

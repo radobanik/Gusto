@@ -2,7 +2,7 @@ package gusto.APP.controller;
 
 import gusto.APP.model.RecipeIngredientsTableModel;
 import gusto.APP.view.dialogs.RecipeDetailDialog;
-import gusto.BL.models.RecipeDetailModel;
+import gusto.business.models.RecipeDetailModel;
 
 public class RecipeDetailDialogController extends ModelDialogController<RecipeDetailModel, RecipeDetailDialog> {
     private final RecipeDetailModel recipe;

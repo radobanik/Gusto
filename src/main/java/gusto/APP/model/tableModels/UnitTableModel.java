@@ -4,10 +4,10 @@ import gusto.APP.controller.ModelDialogController;
 import gusto.APP.controller.UnitDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.BL.facades.UnitFacade;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.models.IngredientModel;
-import gusto.BL.models.UnitModel;
+import gusto.business.facades.UnitFacade;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
+import gusto.business.models.IngredientModel;
+import gusto.business.models.UnitModel;
 import gusto.common.enums.BaseUnit;
 
 import javax.swing.*;

@@ -3,12 +3,11 @@ package gusto.APP.view.dialogs;
 import gusto.APP.controller.ActionContainer;
 import gusto.APP.renderers.IngredientRenderer;
 import gusto.APP.renderers.UnitRenderer;
-import gusto.BL.models.IngredientModel;
-import gusto.BL.models.UnitModel;
+import gusto.business.models.IngredientModel;
+import gusto.business.models.UnitModel;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
-import java.awt.*;
 
 public class RecipeIngredientDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());

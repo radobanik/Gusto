@@ -1,7 +1,7 @@
 package gusto.APP.renderers;
 
 import gusto.APP.utils.utils;
-import gusto.BL.models.CategoryModel;
+import gusto.business.models.CategoryModel;
 
 import javax.swing.*;
 

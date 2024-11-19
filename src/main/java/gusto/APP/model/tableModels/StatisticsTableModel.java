@@ -1,8 +1,8 @@
 package gusto.APP.model.tableModels;
 
 import gusto.APP.model.Column;
-import gusto.BL.facades.StatisticsFacade;
-import gusto.BL.models.StatisticsListModel;
+import gusto.business.facades.StatisticsFacade;
+import gusto.business.models.StatisticsListModel;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.List;

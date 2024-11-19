@@ -4,7 +4,7 @@ import gusto.APP.model.tableModels.StatisticsTableModel;
 import gusto.APP.renderers.CategoryBaseRenderer;
 import gusto.APP.renderers.PercentageRenderer;
 import gusto.AppContext;
-import gusto.BL.facades.StatisticsFacade;
+import gusto.business.facades.StatisticsFacade;
 
 import javax.swing.*;
 

@@ -4,14 +4,12 @@ import com.github.sviperll.result4j.Result;
 import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.CategoryDialog;
 import gusto.AppContext;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.facades.interfaces.ICategoryFacade;
-import gusto.BL.models.CategoryModel;
-import org.mapstruct.Context;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
+import gusto.business.facades.interfaces.ICategoryFacade;
+import gusto.business.models.CategoryModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Controller;
 
 import java.awt.*;
 import java.awt.event.MouseAdapter;

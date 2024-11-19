@@ -1,20 +1,17 @@
 package gusto.APP.view.dialogs;
 
-import gusto.APP.controller.ActionContainer;
 import gusto.APP.model.BoundedList;
 import gusto.APP.model.ListHover;
 import gusto.APP.renderers.CategoryRenderer;
 import gusto.APP.renderers.IngredientRenderer;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
+import gusto.business.models.CategoryModel;
+import gusto.business.models.IngredientModel;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionListener;
-import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.lang.reflect.Array;
 
 public class FilterDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());

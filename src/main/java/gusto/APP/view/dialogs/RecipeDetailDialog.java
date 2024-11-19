@@ -4,8 +4,8 @@ import gusto.APP.model.RecipeIngredientsTableModel;
 import gusto.APP.renderers.BaseRenderer;
 import gusto.APP.renderers.UnitRenderer;
 import gusto.APP.utils.utils;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.UnitModel;
+import gusto.business.models.CategoryModel;
+import gusto.business.models.UnitModel;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;

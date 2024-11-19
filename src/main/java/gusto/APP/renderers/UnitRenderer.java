@@ -1,6 +1,6 @@
 package gusto.APP.renderers;
 
-import gusto.BL.models.UnitModel;
+import gusto.business.models.UnitModel;
 
 import javax.swing.*;
 

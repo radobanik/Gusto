@@ -1,7 +1,5 @@
 package gusto.APP.model;
 
-import gusto.BL.models.IngredientModel;
-
 import javax.swing.*;
 import java.util.*;
 

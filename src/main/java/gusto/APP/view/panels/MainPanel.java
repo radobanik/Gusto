@@ -1,8 +1,8 @@
 package gusto.APP.view.panels;
 
 import gusto.AppContext;
-import gusto.BL.facades.RecipeFacade;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.business.facades.RecipeFacade;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;

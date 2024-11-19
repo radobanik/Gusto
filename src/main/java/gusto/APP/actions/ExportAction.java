@@ -2,7 +2,7 @@ package gusto.APP.actions;
 
 import gusto.APP.controller.ExportController;
 import gusto.APP.utils.Icons;
-import gusto.BL.models.RecipeFilterModel;
+import gusto.business.models.RecipeFilterModel;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;

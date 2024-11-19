@@ -1,7 +1,7 @@
 package gusto.APP.renderers;
 
 import gusto.APP.model.ListHover;
-import gusto.BL.models.IngredientModel;
+import gusto.business.models.IngredientModel;
 
 import javax.swing.*;
 import java.awt.*;

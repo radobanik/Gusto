@@ -1,8 +1,6 @@
 package gusto.APP.controller;
 
 import gusto.APP.view.dialogs.EntityDialog;
-import gusto.APP.view.dialogs.IngredientDialog;
-import gusto.BL.models.IngredientModel;
 
 public abstract class DatabaseModelDialogController<E, D extends EntityDialog> extends ModelDialogController<E, D> {
     public DatabaseModelDialogController(D dialog) {

@@ -3,16 +3,13 @@ package gusto.APP.controller;
 import com.github.sviperll.result4j.Result;
 import gusto.APP.view.dialogs.IngredientDialog;
 import gusto.AppContext;
-import gusto.BL.facades.factories.FacadeFactoryImpl;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.facades.interfaces.IIngredientFacade;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
+import gusto.business.facades.interfaces.IIngredientFacade;
+import gusto.business.models.IngredientModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
 
-import javax.swing.*;
 import java.util.List;
 import java.util.Objects;
 

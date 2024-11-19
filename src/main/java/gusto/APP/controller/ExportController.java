@@ -1,10 +1,9 @@
 package gusto.APP.controller;
 
-import gusto.APP.view.dialogs.EntityDialog;
 import gusto.APP.view.dialogs.ExportDialog;
 import gusto.AppContext;
-import gusto.BL.loaders.RecipeLoader;
-import gusto.BL.models.RecipeFilterModel;
+import gusto.business.loaders.RecipeLoader;
+import gusto.business.models.RecipeFilterModel;
 
 import java.io.File;
 import java.util.Objects;

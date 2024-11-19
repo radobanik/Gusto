@@ -4,9 +4,9 @@ import gusto.APP.controller.IngredientDialogController;
 import gusto.APP.controller.ModelDialogController;
 import gusto.APP.model.Column;
 import gusto.APP.utils.ModelGenerator;
-import gusto.BL.facades.IngredientFacade;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.models.IngredientModel;
+import gusto.business.facades.IngredientFacade;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
+import gusto.business.models.IngredientModel;
 
 import javax.swing.*;
 import java.util.ArrayList;

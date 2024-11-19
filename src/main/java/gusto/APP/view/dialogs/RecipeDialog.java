@@ -7,22 +7,19 @@ import gusto.APP.renderers.BaseRenderer;
 import gusto.APP.renderers.CategoryRenderer;
 import gusto.APP.renderers.UnitRenderer;
 import gusto.APP.utils.Icons;
-import gusto.APP.utils.ModelGenerator;
 import gusto.APP.utils.utils;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.UnitModel;
+import gusto.business.models.CategoryModel;
+import gusto.business.models.UnitModel;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableModel;
 import java.awt.*;
 import java.awt.event.InputEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.util.Collection;
 
 public class RecipeDialog extends EntityDialog {
     private final JPanel panel = new JPanel();

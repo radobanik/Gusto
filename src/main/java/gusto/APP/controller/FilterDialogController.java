@@ -1,32 +1,25 @@
 package gusto.APP.controller;
 
 import com.github.sviperll.result4j.Result;
-import com.sun.el.lang.FunctionMapperImpl;
 import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.model.SortedListModel;
-import gusto.APP.utils.ModelGenerator;
 import gusto.APP.utils.utils;
 import gusto.APP.view.dialogs.FilterDialog;
 import gusto.AppContext;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.facades.interfaces.ICategoryFacade;
-import gusto.BL.facades.interfaces.IIngredientFacade;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.IngredientModel;
-import gusto.BL.models.RecipeFilterModel;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
+import gusto.business.facades.interfaces.ICategoryFacade;
+import gusto.business.facades.interfaces.IIngredientFacade;
+import gusto.business.models.CategoryModel;
+import gusto.business.models.IngredientModel;
+import gusto.business.models.RecipeFilterModel;
 import net.miginfocom.swing.MigLayout;
-import org.mapstruct.ap.internal.model.source.Method;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
-import javax.swing.event.ListSelectionEvent;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.util.*;
 import java.util.List;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 @Controller

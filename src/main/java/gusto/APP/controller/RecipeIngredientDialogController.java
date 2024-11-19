@@ -4,9 +4,9 @@ import com.github.sviperll.result4j.Result;
 import gusto.APP.model.ComboBoxModelAdapter;
 import gusto.APP.view.dialogs.RecipeIngredientDialog;
 import gusto.AppContext;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
-import gusto.BL.facades.interfaces.*;
-import gusto.BL.models.*;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
+import gusto.business.facades.interfaces.*;
+import gusto.business.models.*;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -16,7 +16,6 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 @Controller
 @Scope("prototype")

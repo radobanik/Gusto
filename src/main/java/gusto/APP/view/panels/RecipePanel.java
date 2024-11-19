@@ -6,10 +6,10 @@ import gusto.APP.actions.EditAction;
 import gusto.APP.controller.FilterDialogController;
 import gusto.APP.model.tableModels.RecipeTableModel;
 import gusto.APP.renderers.RecipeCategoryRenderer;
-import gusto.BL.facades.CategoryFacade;
-import gusto.BL.facades.IngredientFacade;
-import gusto.BL.models.CategoryModel;
-import gusto.BL.models.RecipeFilterModel;
+import gusto.business.facades.CategoryFacade;
+import gusto.business.facades.IngredientFacade;
+import gusto.business.models.CategoryModel;
+import gusto.business.models.RecipeFilterModel;
 
 import javax.swing.*;
 import java.awt.event.MouseAdapter;

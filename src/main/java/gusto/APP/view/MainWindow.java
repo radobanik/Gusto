@@ -6,8 +6,8 @@ import gusto.APP.actions.QuitAction;
 import gusto.APP.model.tableModels.*;
 import gusto.APP.utils.Icons;
 import gusto.APP.view.panels.*;
-import gusto.BL.facades.factories.FacadeFactoryImpl;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.business.facades.factories.FacadeFactoryImpl;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
 
 import javax.swing.*;
 import java.util.ArrayList;

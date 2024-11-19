@@ -1,6 +1,6 @@
 package gusto.APP.utils;
 
-import gusto.BL.models.*;
+import gusto.business.models.*;
 import gusto.common.enums.BaseUnit;
 
 import java.time.LocalDateTime;

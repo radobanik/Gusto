@@ -1,12 +1,11 @@
 package gusto.APP.model;
 
-import gusto.BL.models.RecipeIngredientModel;
-import gusto.BL.models.UnitModel;
+import gusto.business.models.RecipeIngredientModel;
+import gusto.business.models.UnitModel;
 
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class RecipeIngredientsTableModel extends AbstractTableModel implements TableModel {

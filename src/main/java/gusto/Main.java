@@ -4,8 +4,8 @@ import com.formdev.flatlaf.FlatLightLaf;
 import gusto.APP.config.ConfigLoader;
 import gusto.APP.utils.ModelGenerator;
 import gusto.APP.view.MainWindow;
-import gusto.BL.facades.*;
-import gusto.BL.facades.factories.interfaces.FacadeFactory;
+import gusto.business.facades.*;
+import gusto.business.facades.factories.interfaces.FacadeFactory;
 
 import gusto.DAL.database.H2DbContext;
 
