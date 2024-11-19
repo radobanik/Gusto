@@ -6,7 +6,7 @@ import gusto.APP.actions.EditAction;
 import gusto.APP.model.tableModels.UnitTableModel;
 import gusto.APP.renderers.BaseUnitRenderer;
 import gusto.APP.renderers.DoubleRenderer;
-import gusto.COMMON.enums.BaseUnit;
+import gusto.common.enums.BaseUnit;
 
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;

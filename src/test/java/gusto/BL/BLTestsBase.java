@@ -1,8 +1,8 @@
 package gusto.BL;
 
 import gusto.AppContext;
-import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
-import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.logger.interfaces.Logger;
 import gusto.DAL.database.factories.interfaces.DbContextFactory;
 import gusto.DAL.database.interfaces.DbContext;
 

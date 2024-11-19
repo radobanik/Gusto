@@ -1,10 +1,8 @@
 package gusto.DAL;
 
 import com.github.sviperll.result4j.Result;
-import gusto.COMMON.enums.BaseUnit;
+import gusto.common.enums.BaseUnit;
 import gusto.DAL.entities.UnitEntity;
-import gusto.DAL.repository.UnitRepositoryImpl;
-import gusto.DAL.repository.interfaces.UnitRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

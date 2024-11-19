@@ -1,11 +1,10 @@
 package gusto.APP.view.dialogs;
 
 import gusto.APP.renderers.BaseUnitRenderer;
-import gusto.COMMON.enums.BaseUnit;
+import gusto.common.enums.BaseUnit;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
-import java.awt.*;
 
 public class UnitDialog extends EntityDialog {
     private final JPanel panel = new JPanel(new MigLayout());

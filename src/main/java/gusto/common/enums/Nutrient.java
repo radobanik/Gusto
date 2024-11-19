@@ -1,4 +1,4 @@
-package gusto.COMMON.enums;
+package gusto.common.enums;
 
 public enum Nutrient {
     CALORIES("Calories"),

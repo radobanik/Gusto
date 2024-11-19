@@ -1,6 +1,6 @@
 package gusto.DAL.unit_of_work;
 
-import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.repository.factories.interfaces.RepositoryFactory;
 import gusto.DAL.repository.interfaces.Repository;

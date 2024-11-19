@@ -1,8 +1,8 @@
 package gusto.BL.facades;
 
 import com.github.sviperll.result4j.Result;
-import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
-import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.logger.interfaces.Logger;
 import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;

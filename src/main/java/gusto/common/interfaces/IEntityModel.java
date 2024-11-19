@@ -1,4 +1,4 @@
-package gusto.COMMON.interfaces;
+package gusto.common.interfaces;
 
 public interface IEntityModel {
 

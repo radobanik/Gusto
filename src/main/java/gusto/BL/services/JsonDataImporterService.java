@@ -2,7 +2,7 @@ package gusto.BL.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import gusto.BL.services.interfaces.DataImporterService;
-import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.common.utils.logger.interfaces.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 

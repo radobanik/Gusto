@@ -1,4 +1,4 @@
-package gusto.COMMON.utils.error_message_formatter;
+package gusto.common.utils.error_message_formatter;
 
 public final class ErrorMessageFormatter {
 

@@ -1,13 +1,10 @@
 package gusto.BL.converters;
 
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import gusto.BL.dtos.*;
 import gusto.BL.models.*;
 import gusto.BL.utils.IdManager;
-import gusto.COMMON.utils.logger.interfaces.Logger;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class ModelToDtoConverter {

@@ -1,7 +1,7 @@
 package gusto.BL.models;
 
 import gusto.BL.models.interfaces.IModel;
-import gusto.COMMON.enums.BaseUnit;
+import gusto.common.enums.BaseUnit;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

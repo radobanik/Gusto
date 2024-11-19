@@ -4,7 +4,7 @@ import com.github.sviperll.result4j.Result;
 import gusto.AppContext;
 import gusto.BL.facades.interfaces.IUnitFacade;
 import gusto.BL.models.UnitModel;
-import gusto.COMMON.enums.BaseUnit;
+import gusto.common.enums.BaseUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,6 @@
-package gusto.COMMON.utils.logger;
+package gusto.common.utils.logger;
 
-import gusto.COMMON.utils.logger.interfaces.Logger;
+import gusto.common.utils.logger.interfaces.Logger;
 import org.springframework.stereotype.Component;
 
 import java.io.File;

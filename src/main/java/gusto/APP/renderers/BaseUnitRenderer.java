@@ -1,6 +1,6 @@
 package gusto.APP.renderers;
 
-import gusto.COMMON.enums.BaseUnit;
+import gusto.common.enums.BaseUnit;
 
 import javax.swing.*;
 

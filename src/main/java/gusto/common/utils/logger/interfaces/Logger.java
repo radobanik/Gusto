@@ -1,4 +1,4 @@
-package gusto.COMMON.utils.logger.interfaces;
+package gusto.common.utils.logger.interfaces;
 
 public interface Logger {
     void logInfo(String message);

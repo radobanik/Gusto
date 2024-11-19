@@ -8,7 +8,7 @@ import gusto.BL.facades.UnitFacade;
 import gusto.BL.facades.factories.interfaces.FacadeFactory;
 import gusto.BL.models.IngredientModel;
 import gusto.BL.models.UnitModel;
-import gusto.COMMON.enums.BaseUnit;
+import gusto.common.enums.BaseUnit;
 
 import javax.swing.*;
 import java.util.ArrayList;

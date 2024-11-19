@@ -1,7 +1,7 @@
 package gusto.DAL.repository;
 
 import com.github.sviperll.result4j.Result;
-import gusto.COMMON.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.DAL.database.interfaces.DbContext;
 import gusto.DAL.entities.IngredientEntity;
 import gusto.DAL.repository.interfaces.IngredientRepository;

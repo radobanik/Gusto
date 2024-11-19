@@ -1,7 +1,7 @@
 package gusto.DAL.entities;
 
 
-import gusto.COMMON.enums.BaseUnit;
+import gusto.common.enums.BaseUnit;
 import gusto.DAL.entities.interfaces.IEntity;
 
 public record UnitEntity(int id,

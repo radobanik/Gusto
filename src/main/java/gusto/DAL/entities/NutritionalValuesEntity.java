@@ -1,6 +1,6 @@
 package gusto.DAL.entities;
 
-import gusto.COMMON.enums.Nutrient;
+import gusto.common.enums.Nutrient;
 
 import java.util.EnumMap;
 import java.util.Map;
