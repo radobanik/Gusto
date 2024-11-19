@@ -1,4 +1,4 @@
-package gusto.persistence.unit_of_work.exceptions;
+package gusto.persistence.unitofwork.exceptions;
 
 public class UnitOfWorkException extends Exception {
     public UnitOfWorkException(String s, Exception e) {

@@ -1,7 +1,7 @@
-package gusto.persistence.unit_of_work.interfaces;
+package gusto.persistence.unitofwork.interfaces;
 
 import gusto.persistence.repository.interfaces.Repository;
-import gusto.persistence.unit_of_work.exceptions.UnitOfWorkException;
+import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
 
 public interface UnitOfWork extends AutoCloseable {
     void commit() throws UnitOfWorkException;

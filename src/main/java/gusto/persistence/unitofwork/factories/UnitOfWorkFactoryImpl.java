@@ -1,12 +1,12 @@
-package gusto.persistence.unit_of_work.factories;
+package gusto.persistence.unitofwork.factories;
 
 import gusto.persistence.database.factories.interfaces.DbContextFactory;
 import gusto.persistence.database.interfaces.DbContext;
 import gusto.persistence.repository.factories.RepositoryFactoryImpl;
-import gusto.persistence.unit_of_work.UnitOfWorkImpl;
-import gusto.persistence.unit_of_work.exceptions.UnitOfWorkException;
-import gusto.persistence.unit_of_work.factories.interfaces.UnitOfWorkFactory;
-import gusto.persistence.unit_of_work.interfaces.UnitOfWork;
+import gusto.persistence.unitofwork.UnitOfWorkImpl;
+import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
+import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
+import gusto.persistence.unitofwork.interfaces.UnitOfWork;
 import org.springframework.stereotype.Component;
 
 @Component

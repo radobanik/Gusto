@@ -10,9 +10,9 @@ import gusto.persistence.entities.IngredientEntity;
 import gusto.persistence.entities.RecipeIngredientEntity;
 import gusto.persistence.repository.interfaces.IngredientRepository;
 import gusto.persistence.repository.interfaces.RecipeIngredientRepository;
-import gusto.persistence.unit_of_work.exceptions.UnitOfWorkException;
-import gusto.persistence.unit_of_work.factories.interfaces.UnitOfWorkFactory;
-import gusto.persistence.unit_of_work.interfaces.UnitOfWork;
+import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
+import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
+import gusto.persistence.unitofwork.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 

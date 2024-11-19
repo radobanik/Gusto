@@ -1,10 +1,10 @@
-package gusto.persistence.unit_of_work;
+package gusto.persistence.unitofwork;
 
 import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.persistence.database.interfaces.DbContext;
 import gusto.persistence.repository.factories.interfaces.RepositoryFactory;
 import gusto.persistence.repository.interfaces.Repository;
-import gusto.persistence.unit_of_work.exceptions.UnitOfWorkException;
+import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +12,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 @Component
-public class UnitOfWorkImpl implements gusto.persistence.unit_of_work.interfaces.UnitOfWork {
+public class UnitOfWorkImpl implements gusto.persistence.unitofwork.interfaces.UnitOfWork {
 
     private final DbContext dbContext;
     private final RepositoryFactory repositoryFactory;

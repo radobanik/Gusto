@@ -3,7 +3,7 @@ package gusto.business.facades;
 import com.github.sviperll.result4j.Result;
 import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.common.utils.logger.interfaces.Logger;
-import gusto.persistence.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.springframework.stereotype.Component;
