@@ -1,7 +1,6 @@
 package gusto.business.facades;
 
 import com.github.sviperll.result4j.Result;
-import gusto.business.facades.interfaces.IRecipeIngredientFacade;
 import gusto.business.mappers.RecipeIngredientMapper;
 import gusto.business.models.RecipeIngredientModel;
 import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
@@ -24,12 +23,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class RecipeIngredientFacade extends FacadeBase implements IRecipeIngredientFacade {
+public class RecipeIngredientFacadeImpl extends FacadeBaseImpl implements gusto.business.facades.interfaces.RecipeIngredientFacade {
 
     private final RecipeIngredientMapper recipeIngredientMapper;
 
     @Autowired
-    public RecipeIngredientFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
+    public RecipeIngredientFacadeImpl(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
         super(unitOfWorkFactory, logger);
         recipeIngredientMapper = RecipeIngredientMapper.INSTANCE;
     }

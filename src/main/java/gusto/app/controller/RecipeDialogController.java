@@ -27,9 +27,9 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     private final FacadeFactory factory;
     private final DefaultListModel<UnitModel> units = new DefaultListModel<>();
     private RecipeDetailModel recipeModel = null;
-    private IRecipeFacade recipeFacade;
-    private IIngredientFacade ingredientFacade;
-    private IRecipeIngredientFacade recipeIngredientFacade;
+    private RecipeFacade recipeFacade;
+    private IngredientFacade ingredientFacade;
+    private RecipeIngredientFacade recipeIngredientFacade;
     private ComboBoxModel<CategoryModel> categoryListModel;
     private RecipeIngredientsTableModel ingredientsTableModel;
 
@@ -73,15 +73,15 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     }
 
     private void init() {
-        recipeFacade = factory.createFacade(IRecipeFacade.class);
-        ingredientFacade = factory.createFacade(IIngredientFacade.class);
-        recipeIngredientFacade = factory.createFacade(IRecipeIngredientFacade.class);
+        recipeFacade = factory.createFacade(RecipeFacade.class);
+        ingredientFacade = factory.createFacade(IngredientFacade.class);
+        recipeIngredientFacade = factory.createFacade(RecipeIngredientFacade.class);
 
-        setCategories(factory.createFacade(ICategoryFacade.class));
-        setUnits(factory.createFacade(IUnitFacade.class));
+        setCategories(factory.createFacade(CategoryFacade.class));
+        setUnits(factory.createFacade(UnitFacade.class));
     }
 
-    private void setCategories(ICategoryFacade categoryFacade) {
+    private void setCategories(CategoryFacade categoryFacade) {
         var categoryListModel = new DefaultListModel<CategoryModel>();
 
         var result = categoryFacade.getAll();
@@ -96,7 +96,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         dialog.setComboBoxListener(this::changeColor);
     }
 
-    private void setUnits(IUnitFacade unitFacade) {
+    private void setUnits(UnitFacade unitFacade) {
         var result = unitFacade.getAll();
         if (!(result instanceof Result.Success<List<UnitModel>, String> success)) {
             JOptionPane.showMessageDialog(dialog.getMainPanel(), "Not able to load units", "Warning", JOptionPane.WARNING_MESSAGE);

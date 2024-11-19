@@ -5,7 +5,7 @@ import gusto.AppContext;
 import gusto.app.model.ComboBoxModelAdapter;
 import gusto.app.view.dialogs.RecipeIngredientDialog;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
-import gusto.business.facades.interfaces.IRecipeIngredientFacade;
+import gusto.business.facades.interfaces.RecipeIngredientFacade;
 import gusto.business.models.*;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +22,7 @@ import java.util.Objects;
 public class RecipeIngredientDialogController extends DatabaseModelDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
     private RecipeIngredientModel recipeIngredientModel = null;
     private RecipeListModel recipe = null;
-    private IRecipeIngredientFacade recipeIngredientFacade;
+    private RecipeIngredientFacade recipeIngredientFacade;
     private FacadeFactory factory;
     private DefaultComboBoxModel<IngredientModel> ingredientListModel;
     private ComboBoxModel<UnitModel> unitListModel;
@@ -47,7 +47,7 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
     }
 
     private void init() {
-        recipeIngredientFacade = factory.createFacade(IRecipeIngredientFacade.class);
+        recipeIngredientFacade = factory.createFacade(RecipeIngredientFacade.class);
     }
 
     private void setListModels(List<IngredientModel> availableIngredients, ListModel<UnitModel> unitListModel) {

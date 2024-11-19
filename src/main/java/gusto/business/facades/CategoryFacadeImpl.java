@@ -1,7 +1,6 @@
 package gusto.business.facades;
 
 import com.github.sviperll.result4j.Result;
-import gusto.business.facades.interfaces.ICategoryFacade;
 import gusto.business.mappers.CategoryMapper;
 import gusto.business.models.CategoryModel;
 import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
@@ -19,12 +18,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-public class CategoryFacade extends FacadeBase implements ICategoryFacade {
+public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business.facades.interfaces.CategoryFacade {
 
     private final CategoryMapper categoryMapper;
 
     @Autowired
-    public CategoryFacade(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
+    public CategoryFacadeImpl(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
         super(unitOfWorkFactory, logger);
         categoryMapper = CategoryMapper.INSTANCE;
     }

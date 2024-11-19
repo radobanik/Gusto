@@ -5,7 +5,7 @@ import gusto.business.models.interfaces.IModel;
 
 import java.util.List;
 
-public interface IFacadeBase<TListModel extends IModel, TDetailModel extends IModel> {
+public interface FacadeBase<TListModel extends IModel, TDetailModel extends IModel> {
 
     Result<Void, String> delete(int id);
 

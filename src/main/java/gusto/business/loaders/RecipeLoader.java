@@ -23,11 +23,11 @@ public class RecipeLoader {
     private final DataImporterService importer;
     private final DataExporterService exporter;
 
-    private UnitFacade unitFacade;
-    private CategoryFacade categoryFacade;
-    private IngredientFacade ingredientFacade;
-    private RecipeFacade recipeFacade;
-    private RecipeIngredientFacade recipeIngredientFacade;
+    private UnitFacadeImpl unitFacadeImpl;
+    private CategoryFacadeImpl categoryFacadeImpl;
+    private IngredientFacadeImpl ingredientFacadeImpl;
+    private RecipeFacadeImpl recipeFacadeImpl;
+    private RecipeIngredientFacadeImpl recipeIngredientFacadeImpl;
 
     private FacadeFactory facadeFactory;
 
@@ -75,12 +75,13 @@ public class RecipeLoader {
     }
 
     private void Init() {
-        if (unitFacade == null) unitFacade = facadeFactory.createFacade(UnitFacade.class);
-        if (categoryFacade == null) categoryFacade = facadeFactory.createFacade(CategoryFacade.class);
-        if (ingredientFacade == null) ingredientFacade = facadeFactory.createFacade(IngredientFacade.class);
-        if (recipeFacade == null) recipeFacade = facadeFactory.createFacade(RecipeFacade.class);
-        if (recipeIngredientFacade == null)
-            recipeIngredientFacade = facadeFactory.createFacade(RecipeIngredientFacade.class);
+        if (unitFacadeImpl == null) unitFacadeImpl = facadeFactory.createFacade(UnitFacadeImpl.class);
+        if (categoryFacadeImpl == null) categoryFacadeImpl = facadeFactory.createFacade(CategoryFacadeImpl.class);
+        if (ingredientFacadeImpl == null)
+            ingredientFacadeImpl = facadeFactory.createFacade(IngredientFacadeImpl.class);
+        if (recipeFacadeImpl == null) recipeFacadeImpl = facadeFactory.createFacade(RecipeFacadeImpl.class);
+        if (recipeIngredientFacadeImpl == null)
+            recipeIngredientFacadeImpl = facadeFactory.createFacade(RecipeIngredientFacadeImpl.class);
     }
 
     private RecipeDataModel insertIntoDb(RecipeDataModel recipeData, RecipeImportOptionsModel options) {
@@ -104,7 +105,7 @@ public class RecipeLoader {
         Map<Integer, Integer> idMap = new HashMap<>();
 
         for (var category : categories) {
-            var exists = categoryFacade.getByName(category.name());
+            var exists = categoryFacadeImpl.getByName(category.name());
             CategoryModel categoryModel;
 
             if (exists instanceof Result.Success<CategoryModel, String> success) {
@@ -117,14 +118,14 @@ public class RecipeLoader {
                             category.color()
                     );
 
-                    var updated = categoryFacade.update(updatedModel);
+                    var updated = categoryFacadeImpl.update(updatedModel);
                     if (!(updated instanceof Result.Success<CategoryModel, List<String>>))
                         throw new IllegalArgumentException(((Result.Error<CategoryModel, List<String>>) updated).error().get(0));
                 }
 
                 categoryModel = success.result();
             } else {
-                var saved = categoryFacade.save(category);
+                var saved = categoryFacadeImpl.save(category);
 
                 if (!(saved instanceof Result.Success<CategoryModel, List<String>> saveSuccess)) {
                     throw new IllegalArgumentException(((Result.Error<CategoryModel, List<String>>) saved).error().get(0));
@@ -143,7 +144,7 @@ public class RecipeLoader {
         Map<Integer, Integer> idMap = new HashMap<>();
 
         for (var unit : units) {
-            var exists = unitFacade.getByName(unit.name());
+            var exists = unitFacadeImpl.getByName(unit.name());
             UnitModel unitModel;
 
             if (exists instanceof Result.Success<UnitModel, String> success) {
@@ -158,14 +159,14 @@ public class RecipeLoader {
                             unit.isBaseUnit()
                     );
 
-                    var updated = unitFacade.update(updatedModel);
+                    var updated = unitFacadeImpl.update(updatedModel);
                     if (!(updated instanceof Result.Success<UnitModel, List<String>>))
                         throw new IllegalArgumentException(((Result.Error<UnitModel, List<String>>) updated).error().get(0));
                 }
 
                 unitModel = success.result();
             } else {
-                var saved = unitFacade.save(unit);
+                var saved = unitFacadeImpl.save(unit);
 
                 if (!(saved instanceof Result.Success<UnitModel, List<String>> saveSuccess)) {
                     throw new IllegalArgumentException(((Result.Error<UnitModel, List<String>>) saved).error().get(0));
@@ -184,7 +185,7 @@ public class RecipeLoader {
         Map<Integer, Integer> idMap = new HashMap<>();
 
         for (var ingredient : ingredients) {
-            var exists = ingredientFacade.getByName(ingredient.name());
+            var exists = ingredientFacadeImpl.getByName(ingredient.name());
             IngredientModel ingredientModel;
 
             if (exists instanceof Result.Success<IngredientModel, String> success) {
@@ -197,14 +198,14 @@ public class RecipeLoader {
                             ingredient.kcal()
                     );
 
-                    var updated = ingredientFacade.update(updatedModel);
+                    var updated = ingredientFacadeImpl.update(updatedModel);
                     if (!(updated instanceof Result.Success<IngredientModel, List<String>>))
                         throw new IllegalArgumentException(((Result.Error<IngredientModel, List<String>>) updated).error().get(0));
                 }
 
                 ingredientModel = success.result();
             } else {
-                var saved = ingredientFacade.save(ingredient);
+                var saved = ingredientFacadeImpl.save(ingredient);
 
                 if (!(saved instanceof Result.Success<IngredientModel, List<String>> saveSuccess)) {
                     throw new IllegalArgumentException(((Result.Error<IngredientModel, List<String>>) saved).error().get(0));
@@ -224,7 +225,7 @@ public class RecipeLoader {
                                     Map<Integer, Integer> ingredientsIdMap) {
 
         for (var recipe : recipes) {
-            var exists = recipeFacade.getByName(recipe.name());
+            var exists = recipeFacadeImpl.getByName(recipe.name());
 
             if (exists instanceof Result.Success<RecipeDetailModel, String> success) {
                 var existing = success.result();
@@ -235,7 +236,7 @@ public class RecipeLoader {
                     if (categoryId == null)
                         throw new IllegalArgumentException("In Recipe " + recipe.name() + " was used unknown category id" + recipe.categoryId());
 
-                    existing.recipeIngredients().forEach(r -> recipeIngredientFacade.delete(r.id()));
+                    existing.recipeIngredients().forEach(r -> recipeIngredientFacadeImpl.delete(r.id()));
                     var allNewIngredients = new ArrayList<RecipeIngredientModel>();
 
                     for (var recipeIngredient : recipe.recipeIngredients()) {
@@ -258,7 +259,7 @@ public class RecipeLoader {
                                 unitId
                         );
 
-                        var savedRecipeIngredient = recipeIngredientFacade.save(newIngredient);
+                        var savedRecipeIngredient = recipeIngredientFacadeImpl.save(newIngredient);
                         if (!(savedRecipeIngredient instanceof Result.Success<RecipeIngredientModel, List<String>>)) {
                             throw new IllegalArgumentException(((Result.Error<RecipeIngredientModel, List<String>>) savedRecipeIngredient).error().get(0));
                         }
@@ -279,7 +280,7 @@ public class RecipeLoader {
                             recipe.lastChange()
                     );
 
-                    var updated = recipeFacade.update(updatedModel);
+                    var updated = recipeFacadeImpl.update(updatedModel);
                     if (!(updated instanceof Result.Success<RecipeDetailModel, List<String>>))
                         throw new IllegalArgumentException(((Result.Error<RecipeDetailModel, List<String>>) updated).error().get(0));
                 }
@@ -302,7 +303,7 @@ public class RecipeLoader {
                         recipe.lastChange()
                 );
 
-                var saved = recipeFacade.save(updatedRecipe);
+                var saved = recipeFacadeImpl.save(updatedRecipe);
 
                 if (!(saved instanceof Result.Success<RecipeDetailModel, List<String>> success)) {
                     throw new IllegalArgumentException(((Result.Error<RecipeDetailModel, List<String>>) saved).error().get(0));
@@ -329,7 +330,7 @@ public class RecipeLoader {
                             unitId
                     );
 
-                    var savedRecipeIngredient = recipeIngredientFacade.save(updatedIngredient);
+                    var savedRecipeIngredient = recipeIngredientFacadeImpl.save(updatedIngredient);
                     if (!(savedRecipeIngredient instanceof Result.Success<RecipeIngredientModel, List<String>>)) {
                         throw new IllegalArgumentException(((Result.Error<RecipeIngredientModel, List<String>>) savedRecipeIngredient).error().get(0));
                     }
@@ -340,21 +341,21 @@ public class RecipeLoader {
 
     private RecipeDataModel fetchFromDb(RecipeFilterModel filter) {
         if (filter == null) {
-            List<UnitModel> units = unitFacade.getAll() instanceof Result.Success<List<UnitModel>, String> success
+            List<UnitModel> units = unitFacadeImpl.getAll() instanceof Result.Success<List<UnitModel>, String> success
                     ? success.result()
                     : List.of();
 
-            List<CategoryModel> categories = categoryFacade.getAll() instanceof Result.Success<List<CategoryModel>, String> success
+            List<CategoryModel> categories = categoryFacadeImpl.getAll() instanceof Result.Success<List<CategoryModel>, String> success
                     ? success.result()
                     : List.of();
 
-            List<IngredientModel> ingredients = ingredientFacade.getAll() instanceof Result.Success<List<IngredientModel>, String> success
+            List<IngredientModel> ingredients = ingredientFacadeImpl.getAll() instanceof Result.Success<List<IngredientModel>, String> success
                     ? success.result()
                     : List.of();
 
-            List<RecipeDetailModel> recipes = recipeFacade.getAll() instanceof Result.Success<List<RecipeListModel>, String> success
+            List<RecipeDetailModel> recipes = recipeFacadeImpl.getAll() instanceof Result.Success<List<RecipeListModel>, String> success
                     ? success.result().stream()
-                    .map(x -> recipeFacade.get(x.id()) instanceof Result.Success<RecipeDetailModel, String> detailSuccess
+                    .map(x -> recipeFacadeImpl.get(x.id()) instanceof Result.Success<RecipeDetailModel, String> detailSuccess
                             ? detailSuccess.result()
                             : null)
                     .toList()
@@ -368,7 +369,7 @@ public class RecipeLoader {
             );
         }
 
-        List<RecipeDetailModel> recipes = recipeFacade.getFiltered(filter) instanceof Result.Success<List<RecipeDetailModel>, String> success
+        List<RecipeDetailModel> recipes = recipeFacadeImpl.getFiltered(filter) instanceof Result.Success<List<RecipeDetailModel>, String> success
                 ? success.result()
                 : List.of();
 

@@ -4,7 +4,7 @@ import gusto.AppContext;
 import gusto.app.model.tableModels.StatisticsTableModel;
 import gusto.app.renderers.CategoryBaseRenderer;
 import gusto.app.renderers.PercentageRenderer;
-import gusto.business.facades.StatisticsFacade;
+import gusto.business.facades.StatisticsFacadeImpl;
 
 import javax.swing.*;
 
@@ -13,12 +13,12 @@ import javax.swing.*;
  */
 public class StatisticsPanel extends JPanel {
 
-    private final StatisticsFacade facade;
+    private final StatisticsFacadeImpl facade;
     private StatisticsTableModel model;
 
     public StatisticsPanel() {
 
-        this.facade = AppContext.getClass(StatisticsFacade.class);
+        this.facade = AppContext.getClass(StatisticsFacadeImpl.class);
         this.setLayout(new SpringLayout());
 
         var tableScrollPane = createCategoryStatisticsScrollPanel();

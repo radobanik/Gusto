@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public abstract class FacadeBase {
+public abstract class FacadeBaseImpl {
 
     protected final UnitOfWorkFactory unitOfWorkFactory;
 
@@ -20,7 +20,7 @@ public abstract class FacadeBase {
 
     protected final Validator validator;
 
-    FacadeBase(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
+    FacadeBaseImpl(UnitOfWorkFactory unitOfWorkFactory, Logger logger) {
         this.unitOfWorkFactory = unitOfWorkFactory;
         this.logger = logger;
         try (var factory = Validation.buildDefaultValidatorFactory()) {

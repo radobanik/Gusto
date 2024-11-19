@@ -1,7 +1,7 @@
 package gusto.business;
 
 import gusto.AppContext;
-import gusto.business.facades.StatisticsFacade;
+import gusto.business.facades.StatisticsFacadeImpl;
 import gusto.business.models.StatisticsDetailModel;
 import gusto.persistence.entities.CategoryEntity;
 import gusto.persistence.entities.RecipeEntity;
@@ -18,10 +18,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class StatisticsFacadeTest extends BLTestsBase {
 
-    private final StatisticsFacade statisticsFacade;
+    private final StatisticsFacadeImpl statisticsFacadeImpl;
 
     StatisticsFacadeTest() {
-        statisticsFacade = AppContext.getContext().getBean(StatisticsFacade.class);
+        statisticsFacadeImpl = AppContext.getContext().getBean(StatisticsFacadeImpl.class);
     }
 
     @BeforeEach
@@ -37,7 +37,7 @@ public class StatisticsFacadeTest extends BLTestsBase {
     @Test
     public void testGetRecipeCountByCategory_NoRecipes() {
         // Act
-        var result = statisticsFacade.getRecipeCountByCategory();
+        var result = statisticsFacadeImpl.getRecipeCountByCategory();
 
         // Assert
         assertNotNull(result);
@@ -60,7 +60,7 @@ public class StatisticsFacadeTest extends BLTestsBase {
         AppContext.getContext().getBean(RecipeRepository.class).add(recipe3);
 
         // Act
-        var result = statisticsFacade.getRecipeCountByCategory();
+        var result = statisticsFacadeImpl.getRecipeCountByCategory();
 
         // Assert
         assertNotNull(result);
@@ -91,7 +91,7 @@ public class StatisticsFacadeTest extends BLTestsBase {
         AppContext.getContext().getBean(RecipeRepository.class).add(recipe);
 
         // Act
-        StatisticsDetailModel detail = statisticsFacade.getStatisticsDetail();
+        StatisticsDetailModel detail = statisticsFacadeImpl.getStatisticsDetail();
 
         // Assert
         assertNotNull(detail);
@@ -110,7 +110,7 @@ public class StatisticsFacadeTest extends BLTestsBase {
         AppContext.getContext().getBean(CategoryRepository.class).add(category);
 
         // Act
-        var result = statisticsFacade.getRecipeCountByCategory();
+        var result = statisticsFacadeImpl.getRecipeCountByCategory();
 
         // Assert
         assertNotNull(result);
@@ -131,7 +131,7 @@ public class StatisticsFacadeTest extends BLTestsBase {
         AppContext.getContext().getBean(RecipeRepository.class).add(recipe2);
 
         // Act
-        var result = statisticsFacade.getRecipeCountByCategory();
+        var result = statisticsFacadeImpl.getRecipeCountByCategory();
 
         // Assert
         assertNotNull(result);
@@ -141,7 +141,7 @@ public class StatisticsFacadeTest extends BLTestsBase {
     @Test
     public void testGetRecipeCountByCategory_NoCategories() {
         // Act
-        var result = statisticsFacade.getRecipeCountByCategory();
+        var result = statisticsFacadeImpl.getRecipeCountByCategory();
 
         // Assert
         assertNotNull(result);

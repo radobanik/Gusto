@@ -5,7 +5,7 @@ import gusto.business.models.StatisticsListModel;
 
 import java.util.List;
 
-public interface IStatisticsFacade {
+public interface StatisticsFacade {
     List<StatisticsListModel> getRecipeCountByCategory();
 
     StatisticsDetailModel getStatisticsDetail();

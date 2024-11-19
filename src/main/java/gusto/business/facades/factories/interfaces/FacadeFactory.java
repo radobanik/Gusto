@@ -1,7 +1,7 @@
 package gusto.business.facades.factories.interfaces;
 
-import gusto.business.facades.interfaces.IFacadeBase;
+import gusto.business.facades.interfaces.FacadeBase;
 
 public interface FacadeFactory {
-    <T extends IFacadeBase<?, ?>> T createFacade(Class<T> facadeClass);
+    <T extends FacadeBase<?, ?>> T createFacade(Class<T> facadeClass);
 }

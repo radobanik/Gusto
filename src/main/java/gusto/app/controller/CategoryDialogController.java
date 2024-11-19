@@ -5,7 +5,7 @@ import gusto.AppContext;
 import gusto.app.utils.utils;
 import gusto.app.view.dialogs.CategoryDialog;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
-import gusto.business.facades.interfaces.ICategoryFacade;
+import gusto.business.facades.interfaces.CategoryFacade;
 import gusto.business.models.CategoryModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -22,7 +22,7 @@ import java.util.Optional;
 @Scope("prototype")
 public class CategoryDialogController extends DatabaseModelDialogController<CategoryModel, CategoryDialog> {
     private CategoryModel categoryModel = null;
-    private ICategoryFacade categoryFacade;
+    private CategoryFacade categoryFacade;
     private FacadeFactory factory;
 
     @Autowired
@@ -39,7 +39,7 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
     }
 
     private void init() {
-        categoryFacade = factory.createFacade(ICategoryFacade.class);
+        categoryFacade = factory.createFacade(CategoryFacade.class);
         setColorPicker();
     }
 

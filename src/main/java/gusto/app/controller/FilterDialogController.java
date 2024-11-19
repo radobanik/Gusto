@@ -7,8 +7,8 @@ import gusto.app.model.SortedListModel;
 import gusto.app.utils.utils;
 import gusto.app.view.dialogs.FilterDialog;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
-import gusto.business.facades.interfaces.ICategoryFacade;
-import gusto.business.facades.interfaces.IIngredientFacade;
+import gusto.business.facades.interfaces.CategoryFacade;
+import gusto.business.facades.interfaces.IngredientFacade;
 import gusto.business.models.CategoryModel;
 import gusto.business.models.IngredientModel;
 import gusto.business.models.RecipeFilterModel;
@@ -48,11 +48,11 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
     }
 
     private void init() {
-        setIngredients(factory.createFacade(IIngredientFacade.class));
-        setCategories(factory.createFacade(ICategoryFacade.class));
+        setIngredients(factory.createFacade(IngredientFacade.class));
+        setCategories(factory.createFacade(CategoryFacade.class));
     }
 
-    private void setCategories(ICategoryFacade categoryFacade) {
+    private void setCategories(CategoryFacade categoryFacade) {
         var result = categoryFacade.getAll();
         List<CategoryModel> categoryList = new ArrayList<>();
         if (result instanceof Result.Success<List<CategoryModel>, String> success) {
@@ -71,7 +71,7 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
         dialog.setCategoriesModel(categoryAdapter);
     }
 
-    private void setIngredients(IIngredientFacade ingredientFacade) {
+    private void setIngredients(IngredientFacade ingredientFacade) {
         var result = ingredientFacade.getAll();
         if (result instanceof Result.Success<List<IngredientModel>, String> success) {
             allIngredients.addAll(success.result());

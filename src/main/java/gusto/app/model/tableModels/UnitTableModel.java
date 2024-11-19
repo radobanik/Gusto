@@ -4,7 +4,7 @@ import gusto.app.controller.ModelDialogController;
 import gusto.app.controller.UnitDialogController;
 import gusto.app.model.Column;
 import gusto.app.utils.ModelGenerator;
-import gusto.business.facades.UnitFacade;
+import gusto.business.facades.UnitFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.IngredientModel;
 import gusto.business.models.UnitModel;
@@ -21,11 +21,11 @@ public class UnitTableModel extends MainTableModel {
             Column.readonly("Unit amount", Double.class, UnitModel::quantityBaseUnit),
             Column.readonly("Base unit", BaseUnit.class, UnitModel::baseUnit)
     );
-    private final UnitFacade facade;
+    private final UnitFacadeImpl facade;
     private List<UnitModel> units;
 
     public UnitTableModel(FacadeFactory facadeFactory) {
-        this.facade = facadeFactory.createFacade(UnitFacade.class);
+        this.facade = facadeFactory.createFacade(UnitFacadeImpl.class);
         var units = facade.getAll();
         if (units.discardError().isPresent()) {
             this.units = units.discardError().get();

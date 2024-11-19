@@ -1,7 +1,7 @@
 package gusto.app.view.panels;
 
 import gusto.AppContext;
-import gusto.business.facades.RecipeFacade;
+import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 
 import javax.swing.*;
@@ -46,7 +46,7 @@ public class MainPanel extends JPanel {
      * Update number of Recipes present (called after execution of Add and Delete actions)
      */
     public void updateFooter() {
-        this.footerLabel.setText("Number of Recipes: " + facadeFactory.createFacade(RecipeFacade.class).getAll().discardError().get().size());
+        this.footerLabel.setText("Number of Recipes: " + facadeFactory.createFacade(RecipeFacadeImpl.class).getAll().discardError().get().size());
     }
 
     /**

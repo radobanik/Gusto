@@ -4,7 +4,7 @@ import gusto.app.controller.CategoryDialogController;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.model.Column;
 import gusto.app.utils.ModelGenerator;
-import gusto.business.facades.CategoryFacade;
+import gusto.business.facades.CategoryFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.CategoryModel;
 
@@ -18,11 +18,11 @@ public class CategoryTableModel extends MainTableModel {
             Column.readonly("Name", String.class, CategoryModel::name),
             Column.readonly("Color", String.class, CategoryModel::color)
     );
-    private final CategoryFacade facade;
+    private final CategoryFacadeImpl facade;
     private List<CategoryModel> categories;
 
     public CategoryTableModel(FacadeFactory facadeFactory) {
-        this.facade = facadeFactory.createFacade(CategoryFacade.class);
+        this.facade = facadeFactory.createFacade(CategoryFacadeImpl.class);
         var categories = facade.getAll();
         if (categories.discardError().isPresent()) {
             this.categories = categories.discardError().get();

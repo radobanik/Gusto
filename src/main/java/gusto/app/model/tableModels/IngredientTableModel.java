@@ -4,7 +4,7 @@ import gusto.app.controller.IngredientDialogController;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.model.Column;
 import gusto.app.utils.ModelGenerator;
-import gusto.business.facades.IngredientFacade;
+import gusto.business.facades.IngredientFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.IngredientModel;
 
@@ -19,11 +19,11 @@ public class IngredientTableModel extends MainTableModel {
             Column.readonly("Name", String.class, IngredientModel::name),
             Column.readonly("Nutrition value", Integer.class, IngredientModel::kcal)
     );
-    private final IngredientFacade facade;
+    private final IngredientFacadeImpl facade;
     private List<IngredientModel> ingredients;
 
     public IngredientTableModel(FacadeFactory facadeFactory) {
-        this.facade = facadeFactory.createFacade(IngredientFacade.class);
+        this.facade = facadeFactory.createFacade(IngredientFacadeImpl.class);
         var ingredients = facade.getAll();
         if (ingredients.discardError().isPresent()) {
             this.ingredients = ingredients.discardError().get();

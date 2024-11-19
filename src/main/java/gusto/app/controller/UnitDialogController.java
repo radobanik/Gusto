@@ -4,7 +4,7 @@ import com.github.sviperll.result4j.Result;
 import gusto.AppContext;
 import gusto.app.view.dialogs.UnitDialog;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
-import gusto.business.facades.interfaces.IUnitFacade;
+import gusto.business.facades.interfaces.UnitFacade;
 import gusto.business.models.UnitModel;
 import gusto.common.enums.BaseUnit;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +20,7 @@ import java.util.Objects;
 public class UnitDialogController extends DatabaseModelDialogController<UnitModel, UnitDialog> {
     private final ComboBoxModel<BaseUnit> baseUnitModel = new DefaultComboBoxModel<>(BaseUnit.values());
     private UnitModel unitModel = null;
-    private IUnitFacade unitFacade;
+    private UnitFacade unitFacade;
     private FacadeFactory factory;
 
     @Autowired
@@ -36,7 +36,7 @@ public class UnitDialogController extends DatabaseModelDialogController<UnitMode
     }
 
     private void init() {
-        unitFacade = factory.createFacade(IUnitFacade.class);
+        unitFacade = factory.createFacade(UnitFacade.class);
         dialog.setBaseUnitsComboBoxModel(baseUnitModel);
     }
 

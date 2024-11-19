@@ -2,8 +2,8 @@ package gusto.business;
 
 import com.github.sviperll.result4j.Result;
 import gusto.AppContext;
-import gusto.business.facades.interfaces.ICategoryFacade;
-import gusto.business.facades.interfaces.IRecipeFacade;
+import gusto.business.facades.interfaces.CategoryFacade;
+import gusto.business.facades.interfaces.RecipeFacade;
 import gusto.business.models.CategoryModel;
 import gusto.business.models.RecipeDetailModel;
 import gusto.business.models.RecipeListModel;
@@ -21,11 +21,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RecipeFacadeTest extends BLTestsBase {
 
-    private final IRecipeFacade recipeFacade;
+    private final RecipeFacade recipeFacade;
     private final CategoryModel sampleCategory;
 
     RecipeFacadeTest() {
-        recipeFacade = AppContext.getContext().getBean(IRecipeFacade.class);
+        recipeFacade = AppContext.getContext().getBean(RecipeFacade.class);
         sampleCategory = addSampleCategory();
     }
 
@@ -62,7 +62,7 @@ public class RecipeFacadeTest extends BLTestsBase {
 
     private CategoryModel addSampleCategory() {
         var categoryModel = new CategoryModel("Koláče", "#FFFFFF");
-        var result = AppContext.getContext().getBean(ICategoryFacade.class).save(categoryModel);
+        var result = AppContext.getContext().getBean(CategoryFacade.class).save(categoryModel);
         assertInstanceOf(Result.Success.class, result);
         return ((Result.Success<CategoryModel, List<String>>) result).result();
     }

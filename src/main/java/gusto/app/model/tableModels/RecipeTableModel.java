@@ -4,7 +4,7 @@ import gusto.app.controller.ModelDialogController;
 import gusto.app.controller.RecipeDialogController;
 import gusto.app.model.Column;
 import gusto.app.utils.ModelGenerator;
-import gusto.business.facades.RecipeFacade;
+import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.CategoryModel;
 import gusto.business.models.RecipeListModel;
@@ -21,11 +21,11 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Portions", Integer.class, RecipeListModel::portions),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
-    private final RecipeFacade facade;
+    private final RecipeFacadeImpl facade;
     private List<RecipeListModel> recipes;
 
     public RecipeTableModel(FacadeFactory facadeFactory) {
-        this.facade = facadeFactory.createFacade(RecipeFacade.class);
+        this.facade = facadeFactory.createFacade(RecipeFacadeImpl.class);
         var recipes = facade.getAll();
         if (recipes.discardError().isPresent()) {
             this.recipes = recipes.discardError().get();

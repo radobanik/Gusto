@@ -4,7 +4,7 @@ import com.github.sviperll.result4j.Result;
 import gusto.AppContext;
 import gusto.app.view.dialogs.IngredientDialog;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
-import gusto.business.facades.interfaces.IIngredientFacade;
+import gusto.business.facades.interfaces.IngredientFacade;
 import gusto.business.models.IngredientModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -17,7 +17,7 @@ import java.util.Objects;
 @Scope("prototype")
 public class IngredientDialogController extends DatabaseModelDialogController<IngredientModel, IngredientDialog> {
     private IngredientModel ingredientModel = null;
-    private IIngredientFacade ingredientFacade;
+    private IngredientFacade ingredientFacade;
     private FacadeFactory factory;
 
     @Autowired
@@ -33,7 +33,7 @@ public class IngredientDialogController extends DatabaseModelDialogController<In
     }
 
     private void init() {
-        ingredientFacade = factory.createFacade(IIngredientFacade.class);
+        ingredientFacade = factory.createFacade(IngredientFacade.class);
     }
 
     @Override

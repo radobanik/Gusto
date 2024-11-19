@@ -2,7 +2,7 @@ package gusto.business;
 
 import com.github.sviperll.result4j.Result;
 import gusto.AppContext;
-import gusto.business.facades.interfaces.IUnitFacade;
+import gusto.business.facades.interfaces.UnitFacade;
 import gusto.business.models.UnitModel;
 import gusto.common.enums.BaseUnit;
 import org.junit.jupiter.api.AfterEach;
@@ -15,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class UnitFacadeTest extends BLTestsBase {
 
-    private final IUnitFacade unitFacade;
+    private final UnitFacade unitFacade;
 
     UnitFacadeTest() {
-        unitFacade = AppContext.getContext().getBean(IUnitFacade.class);
+        unitFacade = AppContext.getContext().getBean(UnitFacade.class);
     }
 
     @BeforeEach

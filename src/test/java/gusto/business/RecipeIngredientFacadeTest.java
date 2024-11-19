@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class RecipeIngredientFacadeTest extends BLTestsBase {
 
-    private final IRecipeIngredientFacade recipeIngredientFacade;
+    private final RecipeIngredientFacade recipeIngredientFacade;
 
     private final CategoryModel sampleCategory;
     private final RecipeDetailModel sampleRecipeDetailModel;
@@ -28,7 +28,7 @@ public class RecipeIngredientFacadeTest extends BLTestsBase {
     private final UnitModel sampleUnit;
 
     public RecipeIngredientFacadeTest() {
-        recipeIngredientFacade = AppContext.getContext().getBean(IRecipeIngredientFacade.class);
+        recipeIngredientFacade = AppContext.getContext().getBean(RecipeIngredientFacade.class);
         sampleCategory = addSampleCategory();
         var sampleRecipes = addSampleRecipe();
         sampleRecipeDetailModel = sampleRecipes.getKey();
@@ -53,14 +53,14 @@ public class RecipeIngredientFacadeTest extends BLTestsBase {
 
     private CategoryModel addSampleCategory() {
         var categoryModel = new CategoryModel("Koláče", "#FFFFFF");
-        var result = AppContext.getContext().getBean(ICategoryFacade.class).save(categoryModel);
+        var result = AppContext.getContext().getBean(CategoryFacade.class).save(categoryModel);
         assertInstanceOf(Result.Success.class, result);
         return ((Result.Success<CategoryModel, List<String>>) result).result();
     }
 
     private Map.Entry<RecipeDetailModel, RecipeListModel> addSampleRecipe() {
         var recipe = new RecipeDetailModel("Buchty", "Buchty popis", new ArrayList<>(), sampleCategory, sampleCategory.id(), "Variť 5 minút", 5, 5, LocalDateTime.now());
-        var result = AppContext.getContext().getBean(IRecipeFacade.class).save(recipe);
+        var result = AppContext.getContext().getBean(RecipeFacade.class).save(recipe);
         assertInstanceOf(Result.Success.class, result);
 
         var resultRecipe = ((Result.Success<RecipeDetailModel, List<String>>) result).result();
@@ -69,14 +69,14 @@ public class RecipeIngredientFacadeTest extends BLTestsBase {
 
     private IngredientModel addSampleIngredient() {
         var ingredient = new IngredientModel("Sample Ingredient", 5);
-        var result = AppContext.getContext().getBean(IIngredientFacade.class).save(ingredient);
+        var result = AppContext.getContext().getBean(IngredientFacade.class).save(ingredient);
         assertInstanceOf(Result.Success.class, result);
         return ((Result.Success<IngredientModel, List<String>>) result).result();
     }
 
     private UnitModel addSampleUnit() {
         var unit = new UnitModel("Sample Unit", BaseUnit.GRAM, 1.0, true);
-        var result = AppContext.getContext().getBean(IUnitFacade.class).save(unit);
+        var result = AppContext.getContext().getBean(UnitFacade.class).save(unit);
         assertInstanceOf(Result.Success.class, result);
         return ((Result.Success<UnitModel, List<String>>) result).result();
     }

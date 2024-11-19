@@ -2,7 +2,7 @@ package gusto.business;
 
 import com.github.sviperll.result4j.Result;
 import gusto.AppContext;
-import gusto.business.facades.interfaces.ICategoryFacade;
+import gusto.business.facades.interfaces.CategoryFacade;
 import gusto.business.models.CategoryModel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class CategoryFacadeTest extends BLTestsBase {
 
-    private final ICategoryFacade categoryFacade;
+    private final CategoryFacade categoryFacade;
 
     CategoryFacadeTest() {
-        categoryFacade = AppContext.getContext().getBean(ICategoryFacade.class);
+        categoryFacade = AppContext.getContext().getBean(CategoryFacade.class);
     }
 
     @BeforeEach

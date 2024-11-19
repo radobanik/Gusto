@@ -6,8 +6,8 @@ import gusto.app.actions.EditAction;
 import gusto.app.controller.FilterDialogController;
 import gusto.app.model.tableModels.RecipeTableModel;
 import gusto.app.renderers.RecipeCategoryRenderer;
-import gusto.business.facades.CategoryFacade;
-import gusto.business.facades.IngredientFacade;
+import gusto.business.facades.CategoryFacadeImpl;
+import gusto.business.facades.IngredientFacadeImpl;
 import gusto.business.models.CategoryModel;
 import gusto.business.models.RecipeFilterModel;
 
@@ -72,8 +72,8 @@ public class RecipePanel extends MainPanel {
         var filterButton = new JButton("Filter recipes");
         filterButton.addActionListener(e -> {
             var fModel = new RecipeFilterModel(
-                    facadeFactory.createFacade(IngredientFacade.class).getAll().discardError().get(),
-                    facadeFactory.createFacade(CategoryFacade.class).getAll().discardError().get().get(0),
+                    facadeFactory.createFacade(IngredientFacadeImpl.class).getAll().discardError().get(),
+                    facadeFactory.createFacade(CategoryFacadeImpl.class).getAll().discardError().get().get(0),
                     Optional.of(1), Optional.empty(),
                     Optional.of(1), Optional.empty()
             );
