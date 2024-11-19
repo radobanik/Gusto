@@ -1,9 +1,9 @@
 package gusto;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import gusto.APP.config.ConfigLoader;
-import gusto.APP.utils.ModelGenerator;
-import gusto.APP.view.MainWindow;
+import gusto.app.config.ConfigLoader;
+import gusto.app.utils.ModelGenerator;
+import gusto.app.view.MainWindow;
 import gusto.business.facades.*;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 

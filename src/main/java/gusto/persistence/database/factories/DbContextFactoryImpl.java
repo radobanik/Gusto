@@ -1,6 +1,6 @@
 package gusto.persistence.database.factories;
 
-import gusto.APP.config.ConfigLoader;
+import gusto.app.config.ConfigLoader;
 import gusto.persistence.database.H2DbContext;
 import gusto.persistence.database.factories.interfaces.DbContextFactory;
 import gusto.persistence.database.interfaces.DbContext;

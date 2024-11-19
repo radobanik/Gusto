@@ -1,7 +1,7 @@
 package gusto.persistence.database;
 
-import gusto.APP.config.ConfigLoader;
-import gusto.APP.config.DatabaseConfig;
+import gusto.app.config.ConfigLoader;
+import gusto.app.config.DatabaseConfig;
 import gusto.persistence.database.interfaces.DbContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
