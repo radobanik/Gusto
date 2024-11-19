@@ -5,4 +5,5 @@ public record RecipeIngredientDto(
         int ingredientId,
         double quantity,
         int unitId
-) { }
+) {
+}

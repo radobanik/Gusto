@@ -23,7 +23,7 @@ public class ModelToDtoConverter {
     }
 
     public UnitDto convertUnit(UnitModel unitModel) {
-         return new UnitDto(
+        return new UnitDto(
                 unitIdMgr.getOrCreateId(unitModel),
                 unitModel.name(),
                 unitModel.baseUnit().getAbbreviation(),

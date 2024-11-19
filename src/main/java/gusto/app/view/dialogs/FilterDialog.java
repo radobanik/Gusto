@@ -36,6 +36,7 @@ public class FilterDialog extends EntityDialog {
             public void mouseClicked(MouseEvent e) {
                 availableIngredients.repaint();
             }
+
             @Override
             public void mouseExited(MouseEvent e) {
                 hover.setHoverIndex(-1);
@@ -110,12 +111,12 @@ public class FilterDialog extends EntityDialog {
         return portionsFrom.getText();
     }
 
-    public String getPortionsTo() {
-        return portionsTo.getText();
-    }
-
     public void setPortionsFrom(String from) {
         portionsFrom.setText(from);
+    }
+
+    public String getPortionsTo() {
+        return portionsTo.getText();
     }
 
     public void setPortionsTo(String to) {
@@ -126,12 +127,12 @@ public class FilterDialog extends EntityDialog {
         return timeFrom.getText();
     }
 
-    public String getPreparationTimeTo() {
-        return timeTo.getText();
-    }
-
     public void setPreparationTimeFrom(String from) {
         timeFrom.setText(from);
+    }
+
+    public String getPreparationTimeTo() {
+        return timeTo.getText();
     }
 
     public void setPreparationTimeTo(String to) {

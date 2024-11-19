@@ -30,7 +30,7 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
                     Double newValue;
                     try {
                         newValue = Double.parseDouble((String) t);
-                    } catch (NumberFormatException exc){
+                    } catch (NumberFormatException exc) {
                         return;
                     }
                     int idx = recipeIngredients.indexOf(e);

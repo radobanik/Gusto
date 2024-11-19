@@ -1,9 +1,9 @@
 package gusto.app.view.panels;
 
+import gusto.AppContext;
 import gusto.app.model.tableModels.StatisticsTableModel;
 import gusto.app.renderers.CategoryBaseRenderer;
 import gusto.app.renderers.PercentageRenderer;
-import gusto.AppContext;
 import gusto.business.facades.StatisticsFacade;
 
 import javax.swing.*;

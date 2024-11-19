@@ -8,9 +8,11 @@ import java.awt.*;
 
 public class IngredientRenderer extends ModelRenderer<IngredientModel> {
     private ListHover hover = null;
+
     public IngredientRenderer() {
         super(IngredientModel.class);
     }
+
     public IngredientRenderer(ListHover hover) {
         super(IngredientModel.class);
         this.hover = hover;

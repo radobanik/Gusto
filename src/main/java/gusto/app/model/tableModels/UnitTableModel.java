@@ -21,16 +21,15 @@ public class UnitTableModel extends MainTableModel {
             Column.readonly("Unit amount", Double.class, UnitModel::quantityBaseUnit),
             Column.readonly("Base unit", BaseUnit.class, UnitModel::baseUnit)
     );
-    private List<UnitModel> units;
     private final UnitFacade facade;
+    private List<UnitModel> units;
 
     public UnitTableModel(FacadeFactory facadeFactory) {
         this.facade = facadeFactory.createFacade(UnitFacade.class);
         var units = facade.getAll();
         if (units.discardError().isPresent()) {
             this.units = units.discardError().get();
-        }
-        else {
+        } else {
             this.units = new ArrayList<>();
         }
     }

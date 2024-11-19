@@ -18,16 +18,15 @@ public class CategoryTableModel extends MainTableModel {
             Column.readonly("Name", String.class, CategoryModel::name),
             Column.readonly("Color", String.class, CategoryModel::color)
     );
-    private List<CategoryModel> categories;
     private final CategoryFacade facade;
+    private List<CategoryModel> categories;
 
     public CategoryTableModel(FacadeFactory facadeFactory) {
         this.facade = facadeFactory.createFacade(CategoryFacade.class);
         var categories = facade.getAll();
         if (categories.discardError().isPresent()) {
             this.categories = categories.discardError().get();
-        }
-        else {
+        } else {
             this.categories = new ArrayList<>();
         }
     }

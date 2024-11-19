@@ -1,7 +1,10 @@
 package gusto.app.model;
 
 import javax.swing.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
 
 public class SortedListModel<E> extends AbstractListModel<E> {
     private final List<E> model = new ArrayList<>();

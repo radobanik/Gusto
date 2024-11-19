@@ -15,8 +15,8 @@ public class StatisticsTableModel extends AbstractTableModel {
             Column.readonly("No. recipes", Integer.class, StatisticsListModel::recipeCount),
             Column.readonly("Percentage", Double.class, StatisticsListModel::percentage)
     );
-    private List<StatisticsListModel> statistics;
     private final StatisticsFacade facade;
+    private List<StatisticsListModel> statistics;
 
     public StatisticsTableModel(StatisticsFacade facade) {
         this.facade = facade;

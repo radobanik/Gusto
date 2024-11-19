@@ -11,4 +11,5 @@ public record RecipeDto(
         String instructions,
         int portions,
         int preparationTime
-) { }
+) {
+}

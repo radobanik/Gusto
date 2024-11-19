@@ -4,7 +4,6 @@ import gusto.app.utils.utils;
 import gusto.business.models.CategoryModel;
 
 import javax.swing.*;
-
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellRenderer;
 import java.awt.*;

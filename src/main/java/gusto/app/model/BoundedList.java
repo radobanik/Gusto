@@ -9,8 +9,7 @@ public class BoundedList extends JList {
         int index = super.locationToIndex(location);
         if (index != -1 && !getCellBounds(index, index).contains(location)) {
             return -1;
-        }
-        else {
+        } else {
             return index;
         }
     }

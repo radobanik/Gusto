@@ -6,7 +6,6 @@ import gusto.app.utils.ModelGenerator;
 import gusto.app.view.MainWindow;
 import gusto.business.facades.*;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
-
 import gusto.persistence.database.H2DbContext;
 
 import javax.swing.*;

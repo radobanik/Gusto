@@ -19,16 +19,15 @@ public class IngredientTableModel extends MainTableModel {
             Column.readonly("Name", String.class, IngredientModel::name),
             Column.readonly("Nutrition value", Integer.class, IngredientModel::kcal)
     );
-    private List<IngredientModel> ingredients;
     private final IngredientFacade facade;
+    private List<IngredientModel> ingredients;
 
     public IngredientTableModel(FacadeFactory facadeFactory) {
         this.facade = facadeFactory.createFacade(IngredientFacade.class);
         var ingredients = facade.getAll();
         if (ingredients.discardError().isPresent()) {
             this.ingredients = ingredients.discardError().get();
-        }
-        else {
+        } else {
             this.ingredients = new ArrayList<>();
         }
     }

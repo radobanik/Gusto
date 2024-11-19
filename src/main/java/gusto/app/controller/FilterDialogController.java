@@ -1,11 +1,11 @@
 package gusto.app.controller;
 
 import com.github.sviperll.result4j.Result;
+import gusto.AppContext;
 import gusto.app.model.ComboBoxModelAdapter;
 import gusto.app.model.SortedListModel;
 import gusto.app.utils.utils;
 import gusto.app.view.dialogs.FilterDialog;
-import gusto.AppContext;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.facades.interfaces.ICategoryFacade;
 import gusto.business.facades.interfaces.IIngredientFacade;
@@ -19,19 +19,17 @@ import org.springframework.stereotype.Controller;
 
 import javax.swing.*;
 import java.util.*;
-import java.util.List;
 import java.util.function.Supplier;
 
 @Controller
 @Scope("prototype")
 public class FilterDialogController extends ModelDialogController<RecipeFilterModel, FilterDialog> {
-    private RecipeFilterModel filterModel = null;
-    private ComboBoxModelAdapter<CategoryModel> categoryAdapter;
-    private FacadeFactory factory;
-
     private final Set<IngredientModel> allIngredients = new TreeSet<>(Comparator.comparing(IngredientModel::name));
     private final SortedListModel<IngredientModel> availableItemsListModel = new SortedListModel<>(Comparator.comparing(IngredientModel::name));
     private final ArrayList<IngredientModel> selectedIngredients = new ArrayList<>();
+    private RecipeFilterModel filterModel = null;
+    private ComboBoxModelAdapter<CategoryModel> categoryAdapter;
+    private FacadeFactory factory;
 
     @Autowired
     private FilterDialogController(FacadeFactory factory) {
@@ -43,15 +41,15 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
         super.addButton(clearFilterButton);
     }
 
-    private void init() {
-        setIngredients(factory.createFacade(IIngredientFacade.class));
-        setCategories(factory.createFacade(ICategoryFacade.class));
-    }
-
     public static FilterDialogController build() {
         FilterDialogController filterController = AppContext.getClass(FilterDialogController.class);
         filterController.init();
         return filterController;
+    }
+
+    private void init() {
+        setIngredients(factory.createFacade(IIngredientFacade.class));
+        setCategories(factory.createFacade(ICategoryFacade.class));
     }
 
     private void setCategories(ICategoryFacade categoryFacade) {
@@ -90,6 +88,7 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
             selectIngredient(dialog.getSelectedAvailableIngredient());
         });
     }
+
     private void selectIngredient(IngredientModel ingredient) {
         if (ingredient != null) {
             availableItemsListModel.removeElement(ingredient);
@@ -138,7 +137,10 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
     @Override
     public boolean validateAndSave() {
         List<Optional<Integer>> values = new ArrayList();
-        values.add(null); values.add(null); values.add(null); values.add(null);
+        values.add(null);
+        values.add(null);
+        values.add(null);
+        values.add(null);
         String names[] = {"Portion from", "Portion to", "Preparation time from", "Preparation time to"};
         List<Supplier<String>> calls = List.of(dialog::getPortionsFrom, dialog::getPortionsTo, dialog::getPreparationTimeFrom, dialog::getPreparationTimeTo);
 

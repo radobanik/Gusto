@@ -5,6 +5,7 @@ import javax.swing.*;
 
 /**
  * Base renderer with center alignment for all cells in tables.
+ *
  * @param <E> Object with implemented 'toString()' method.
  */
 public class BaseRenderer<E> extends ModelRenderer<E> {
@@ -15,5 +16,6 @@ public class BaseRenderer<E> extends ModelRenderer<E> {
     }
 
     @Override
-    protected void updateLabel(JLabel label, E value) {}
+    protected void updateLabel(JLabel label, E value) {
+    }
 }

@@ -79,7 +79,8 @@ public class RecipeLoader {
         if (categoryFacade == null) categoryFacade = facadeFactory.createFacade(CategoryFacade.class);
         if (ingredientFacade == null) ingredientFacade = facadeFactory.createFacade(IngredientFacade.class);
         if (recipeFacade == null) recipeFacade = facadeFactory.createFacade(RecipeFacade.class);
-        if (recipeIngredientFacade == null) recipeIngredientFacade = facadeFactory.createFacade(RecipeIngredientFacade.class);
+        if (recipeIngredientFacade == null)
+            recipeIngredientFacade = facadeFactory.createFacade(RecipeIngredientFacade.class);
     }
 
     private RecipeDataModel insertIntoDb(RecipeDataModel recipeData, RecipeImportOptionsModel options) {
@@ -219,8 +220,8 @@ public class RecipeLoader {
     }
 
     private void insertIntoDbRecipe(List<RecipeDetailModel> recipes, RecipeImportOptionsModel options,
-                                               Map<Integer, Integer> categoriesIdMap, Map<Integer, Integer> unitsIdMap,
-                                               Map<Integer, Integer> ingredientsIdMap) {
+                                    Map<Integer, Integer> categoriesIdMap, Map<Integer, Integer> unitsIdMap,
+                                    Map<Integer, Integer> ingredientsIdMap) {
 
         for (var recipe : recipes) {
             var exists = recipeFacade.getByName(recipe.name());
@@ -248,13 +249,13 @@ public class RecipeLoader {
                             throw new IllegalArgumentException("In Recipe " + recipe.name() + " was unknown ingredient id" + recipeIngredient.ingredientId());
 
                         var newIngredient = new RecipeIngredientModel(
-                                    null,
-                                    ingredientId,
-                                    null,
-                                    existing.id(),
-                                    recipeIngredient.quantity(),
-                                    null,
-                                    unitId
+                                null,
+                                ingredientId,
+                                null,
+                                existing.id(),
+                                recipeIngredient.quantity(),
+                                null,
+                                unitId
                         );
 
                         var savedRecipeIngredient = recipeIngredientFacade.save(newIngredient);

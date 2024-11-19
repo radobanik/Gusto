@@ -1,8 +1,8 @@
 package gusto.app.controller;
 
 import com.github.sviperll.result4j.Result;
-import gusto.app.view.dialogs.IngredientDialog;
 import gusto.AppContext;
+import gusto.app.view.dialogs.IngredientDialog;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.facades.interfaces.IIngredientFacade;
 import gusto.business.models.IngredientModel;
@@ -26,14 +26,14 @@ public class IngredientDialogController extends DatabaseModelDialogController<In
         this.factory = factory;
     }
 
-    private void init() {
-        ingredientFacade = factory.createFacade(IIngredientFacade.class);
-    }
-
     public static IngredientDialogController build() {
         IngredientDialogController ingredientController = AppContext.getClass(IngredientDialogController.class);
         ingredientController.init();
         return ingredientController;
+    }
+
+    private void init() {
+        ingredientFacade = factory.createFacade(IIngredientFacade.class);
     }
 
     @Override

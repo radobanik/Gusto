@@ -5,4 +5,5 @@ public record UnitDto(
         String name,
         String baseUnit,
         double quantityBaseUnit
-) { }
+) {
+}

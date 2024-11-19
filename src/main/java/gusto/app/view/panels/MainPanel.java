@@ -18,14 +18,11 @@ public class MainPanel extends JPanel {
     public final JToolBar toolBar;
     public final JLabel footerLabel;
     public final JFrame frame;
-
+    protected final FacadeFactory facadeFactory;
     public Action addAction;
     public Action editAction;
     public Action deleteAction;
-
     public JScrollPane tableScrollPane;
-    protected final FacadeFactory facadeFactory;
-
     protected int lastSelectedIndex = -1;
 
     public MainPanel(JFrame frame) {
@@ -54,6 +51,7 @@ public class MainPanel extends JPanel {
 
     /**
      * Called from inheritors - unites setup of common and specific components inside a Panel
+     *
      * @param sl SpringLayout used in Panel
      */
     protected void organizeUI(SpringLayout sl) {
@@ -65,7 +63,7 @@ public class MainPanel extends JPanel {
         this.add(tableScrollPane);
         this.add(footerLabel);
 
-        var tableWidth = ((JTable)tableScrollPane.getViewport().getView()).getColumnCount() * 200;
+        var tableWidth = ((JTable) tableScrollPane.getViewport().getView()).getColumnCount() * 200;
 
         sl.putConstraint(SpringLayout.NORTH, toolBar, 0, SpringLayout.NORTH, this);
         sl.putConstraint(SpringLayout.WEST, toolBar, 0, SpringLayout.WEST, this);
@@ -84,7 +82,8 @@ public class MainPanel extends JPanel {
 
     /**
      * Method enables user to de-select a table row after clicking it the second time.
-     * @param e Mouse event
+     *
+     * @param e     Mouse event
      * @param table Current Table
      */
     protected void rowClicked(MouseEvent e, JTable table) {

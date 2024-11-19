@@ -11,10 +11,6 @@ public enum BaseUnit {
         this.abbreviation = abbreviation;
     }
 
-    public String getAbbreviation() {
-        return abbreviation;
-    }
-
     public static BaseUnit fromAbbreviation(String abbreviation) {
         for (BaseUnit unit : BaseUnit.values()) {
             if (unit.getAbbreviation().equalsIgnoreCase(abbreviation)) {
@@ -22,5 +18,9 @@ public enum BaseUnit {
             }
         }
         throw new IllegalArgumentException("No matching unit for abbreviation: " + abbreviation);
+    }
+
+    public String getAbbreviation() {
+        return abbreviation;
     }
 }

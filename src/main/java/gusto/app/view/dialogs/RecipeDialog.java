@@ -29,13 +29,12 @@ public class RecipeDialog extends EntityDialog {
     private final JSpinner portions = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JSpinner timeToPrepare = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JTable ingredientsTable = new JTable();
-    private int lastSelectedRowIndex = -1;
     private final JTextArea recipeInstructions = new JTextArea();
-
     private final ActionContainer add = new ActionContainer("Add", Icons.ADD_ICON);
     private final ActionContainer edit = new ActionContainer("Edit", Icons.EDIT_ICON);
     private final ActionContainer delete = new ActionContainer("Delete", Icons.DELETE_ICON);
     private final JCheckBox calculateToBaseUnits = new JCheckBox("Calculate to base units");
+    private int lastSelectedRowIndex = -1;
 
 
     public RecipeDialog() {
@@ -184,19 +183,20 @@ public class RecipeDialog extends EntityDialog {
         recipeInstructions.setText(instructions);
     }
 
-    public void setPortions(int portions) {
-        this.portions.getModel().setValue(portions);
-    }
-
-    public void setTimeToPrepare(int time) {
-        timeToPrepare.getModel().setValue(time);
-    }
     public int getPortions() {
         return (Integer) portions.getModel().getValue();
     }
 
+    public void setPortions(int portions) {
+        this.portions.getModel().setValue(portions);
+    }
+
     public int getTimeToPrepare() {
         return (Integer) timeToPrepare.getModel().getValue();
+    }
+
+    public void setTimeToPrepare(int time) {
+        timeToPrepare.getModel().setValue(time);
     }
 
     public void setAddAction(Action action) {
@@ -210,12 +210,15 @@ public class RecipeDialog extends EntityDialog {
     public void setDeleteAction(Action action) {
         delete.setAction(action);
     }
+
     public boolean getCalculateToBaseUnits() {
         return calculateToBaseUnits.isSelected();
     }
+
     public void setCalculateToBaseUnitsAction(Action action) {
         calculateToBaseUnits.setAction(action);
     }
+
     public void setUnitRenderer(boolean convertToBase) {
         ingredientsTable.setDefaultRenderer(UnitModel.class, new UnitRenderer(convertToBase));
     }

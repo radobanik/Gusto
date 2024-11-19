@@ -1,11 +1,11 @@
 package gusto.app.controller;
 
 import com.github.sviperll.result4j.Result;
+import gusto.AppContext;
 import gusto.app.model.ComboBoxModelAdapter;
 import gusto.app.view.dialogs.RecipeIngredientDialog;
-import gusto.AppContext;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
-import gusto.business.facades.interfaces.*;
+import gusto.business.facades.interfaces.IRecipeIngredientFacade;
 import gusto.business.models.*;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +39,13 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
         });
     }
 
+    public static RecipeIngredientDialogController build(List<IngredientModel> availableIngredients, ListModel<UnitModel> unitListModel) {
+        RecipeIngredientDialogController recipeIngredientController = AppContext.getClass(RecipeIngredientDialogController.class);
+        recipeIngredientController.init();
+        recipeIngredientController.setListModels(availableIngredients, unitListModel);
+        return recipeIngredientController;
+    }
+
     private void init() {
         recipeIngredientFacade = factory.createFacade(IRecipeIngredientFacade.class);
     }
@@ -51,13 +58,6 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
         this.unitListModel.setSelectedItem(null);
         dialog.setIngredientModel(this.ingredientListModel);
         dialog.setUnitModel(this.unitListModel);
-    }
-
-    public static RecipeIngredientDialogController build(List<IngredientModel> availableIngredients, ListModel<UnitModel> unitListModel) {
-        RecipeIngredientDialogController recipeIngredientController = AppContext.getClass(RecipeIngredientDialogController.class);
-        recipeIngredientController.init();
-        recipeIngredientController.setListModels(availableIngredients, unitListModel);
-        return recipeIngredientController;
     }
 
     @Override

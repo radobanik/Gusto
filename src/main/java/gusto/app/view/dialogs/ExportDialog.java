@@ -22,14 +22,14 @@ public class ExportDialog extends EntityDialog {
         selectFilePanel.add(openFileChooser, "grow");
         panel.add(selectFilePanel, "wrap");
         openFileChooser.addActionListener(e -> {
-           int r = fileChooser.showOpenDialog(this.getMainPanel());
-           if (r == JFileChooser.APPROVE_OPTION) {
-               File selectedFile = fileChooser.getSelectedFile();
-               if (!Objects.isNull(selectedFile)) {
-                   file = selectedFile;
-                   fileName.setText(selectedFile.getName());
-               }
-           }
+            int r = fileChooser.showOpenDialog(this.getMainPanel());
+            if (r == JFileChooser.APPROVE_OPTION) {
+                File selectedFile = fileChooser.getSelectedFile();
+                if (!Objects.isNull(selectedFile)) {
+                    file = selectedFile;
+                    fileName.setText(selectedFile.getName());
+                }
+            }
         });
 
         fileChooser.setDialogTitle("Select file");

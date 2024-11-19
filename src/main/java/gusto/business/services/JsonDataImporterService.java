@@ -13,7 +13,7 @@ import java.nio.file.Paths;
 public class JsonDataImporterService implements DataImporterService {
 
     private final Logger logger;
-    private  final ObjectMapper mapper;
+    private final ObjectMapper mapper;
 
     @Autowired
     public JsonDataImporterService(Logger logger) {

@@ -7,4 +7,5 @@ public record RecipeDataModel(
         List<IngredientModel> ingredients,
         List<CategoryModel> categories,
         List<RecipeDetailModel> recipes
-) { }
+) {
+}

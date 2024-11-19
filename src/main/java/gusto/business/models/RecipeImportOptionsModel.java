@@ -1,5 +1,6 @@
 package gusto.business.models;
 
-public record RecipeImportOptionsModel (
+public record RecipeImportOptionsModel(
         boolean overWrite
-) { }
+) {
+}

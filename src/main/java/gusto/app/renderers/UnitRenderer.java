@@ -6,6 +6,7 @@ import javax.swing.*;
 
 public class UnitRenderer extends ModelRenderer<UnitModel> {
     private boolean convertToBase;
+
     public UnitRenderer(boolean convertToBase) {
         super(UnitModel.class);
         this.convertToBase = convertToBase;

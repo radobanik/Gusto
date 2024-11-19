@@ -1,11 +1,11 @@
 package gusto.app.controller;
 
 import com.github.sviperll.result4j.Result;
+import gusto.AppContext;
 import gusto.app.model.ComboBoxModelAdapter;
 import gusto.app.model.RecipeIngredientsTableModel;
 import gusto.app.utils.utils;
 import gusto.app.view.dialogs.RecipeDialog;
-import gusto.AppContext;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.facades.interfaces.*;
 import gusto.business.models.*;
@@ -23,15 +23,15 @@ import java.util.*;
 @Controller
 @Scope("prototype")
 public class RecipeDialogController extends DatabaseModelDialogController<RecipeListModel, RecipeDialog> {
+    public static final int NOT_CREATED_RECIPE_INGREDIENT_ID = -1;
+    private final FacadeFactory factory;
+    private final DefaultListModel<UnitModel> units = new DefaultListModel<>();
     private RecipeDetailModel recipeModel = null;
     private IRecipeFacade recipeFacade;
     private IIngredientFacade ingredientFacade;
     private IRecipeIngredientFacade recipeIngredientFacade;
-    private final FacadeFactory factory;
     private ComboBoxModel<CategoryModel> categoryListModel;
-    private final DefaultListModel<UnitModel> units = new DefaultListModel<>();
     private RecipeIngredientsTableModel ingredientsTableModel;
-    public static final int NOT_CREATED_RECIPE_INGREDIENT_ID = -1;
 
     @Autowired
     private RecipeDialogController(FacadeFactory factory) {
@@ -66,6 +66,12 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         });
     }
 
+    public static RecipeDialogController build() {
+        RecipeDialogController recipeController = AppContext.getClass(RecipeDialogController.class);
+        recipeController.init();
+        return recipeController;
+    }
+
     private void init() {
         recipeFacade = factory.createFacade(IRecipeFacade.class);
         ingredientFacade = factory.createFacade(IIngredientFacade.class);
@@ -75,11 +81,6 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         setUnits(factory.createFacade(IUnitFacade.class));
     }
 
-    public static RecipeDialogController build() {
-        RecipeDialogController recipeController = AppContext.getClass(RecipeDialogController.class);
-        recipeController.init();
-        return recipeController;
-    }
     private void setCategories(ICategoryFacade categoryFacade) {
         var categoryListModel = new DefaultListModel<CategoryModel>();
 

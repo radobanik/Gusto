@@ -1,9 +1,9 @@
 package gusto.app.controller;
 
 import com.github.sviperll.result4j.Result;
+import gusto.AppContext;
 import gusto.app.utils.utils;
 import gusto.app.view.dialogs.CategoryDialog;
-import gusto.AppContext;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.facades.interfaces.ICategoryFacade;
 import gusto.business.models.CategoryModel;
@@ -24,6 +24,7 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
     private CategoryModel categoryModel = null;
     private ICategoryFacade categoryFacade;
     private FacadeFactory factory;
+
     @Autowired
     private CategoryDialogController(FacadeFactory factory) {
 
@@ -31,15 +32,15 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
         this.factory = factory;
     }
 
-    private void init() {
-        categoryFacade = factory.createFacade(ICategoryFacade.class);
-        setColorPicker();
-    }
-
     public static CategoryDialogController build() {
         CategoryDialogController categoryController = AppContext.getClass(CategoryDialogController.class);
         categoryController.init();
         return categoryController;
+    }
+
+    private void init() {
+        categoryFacade = factory.createFacade(ICategoryFacade.class);
+        setColorPicker();
     }
 
     public boolean setModel(int id) {

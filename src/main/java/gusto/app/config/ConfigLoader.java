@@ -8,9 +8,9 @@ import java.util.Properties;
 @Component
 public class ConfigLoader {
 
-    private final Properties properties = new Properties();
     private static final String CONFIGURATION_PATH = "configuration/config.properties";
     private static final String PIPELINES_CONFIGURATION_PATH = "configuration/pipelines_config.properties";
+    private final Properties properties = new Properties();
 
     public ConfigLoader() {
         try {

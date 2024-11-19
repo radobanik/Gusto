@@ -21,16 +21,15 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Portions", Integer.class, RecipeListModel::portions),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
-    private List<RecipeListModel> recipes;
     private final RecipeFacade facade;
+    private List<RecipeListModel> recipes;
 
     public RecipeTableModel(FacadeFactory facadeFactory) {
         this.facade = facadeFactory.createFacade(RecipeFacade.class);
         var recipes = facade.getAll();
         if (recipes.discardError().isPresent()) {
             this.recipes = recipes.discardError().get();
-        }
-        else {
+        } else {
             this.recipes = new ArrayList<>();
         }
     }

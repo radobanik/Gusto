@@ -8,7 +8,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class FacadeFactoryImpl implements FacadeFactory {
 
-    public FacadeFactoryImpl() {}
+    public FacadeFactoryImpl() {
+    }
+
     public <T extends IFacadeBase<?, ?>> T createFacade(Class<T> facadeClass) {
         return AppContext.getClass(facadeClass);
     }

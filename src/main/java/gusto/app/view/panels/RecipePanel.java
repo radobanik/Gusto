@@ -33,8 +33,7 @@ public class RecipePanel extends MainPanel {
                 if (e.getClickCount() == 2 && table.getSelectionModel().getSelectedItemsCount() == 1) {
                     // var recipeDetail = new RecipeDetailDialogController(model.getRecipe(table.convertRowIndexToModel(table.getSelectedRow())));
                     // recipeDetail.showDialog(null, "Recipe detail");
-                }
-                else {
+                } else {
                     RecipePanel.this.rowClicked(e, table);
                 }
             }

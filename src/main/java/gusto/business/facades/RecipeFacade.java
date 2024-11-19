@@ -304,7 +304,7 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
         }
     }
 
-    public  Result<List<RecipeDetailModel>, String> getFiltered(RecipeFilterModel filter) {
+    public Result<List<RecipeDetailModel>, String> getFiltered(RecipeFilterModel filter) {
         List<RecipeDetailModel> recipes = getAll() instanceof Result.Success<List<RecipeListModel>, String> success
                 ? success.result().stream()
                 .map(x -> get(x.id()) instanceof Result.Success<RecipeDetailModel, String> detailSuccess
@@ -346,11 +346,11 @@ public class RecipeFacade extends FacadeBase implements IRecipeFacade {
 
         recipes = recipes.stream()
                 .filter(r -> r.recipeIngredients().stream()
-                                .map(i -> i.ingredient().name())
+                        .map(i -> i.ingredient().name())
+                        .collect(Collectors.toSet())
+                        .containsAll(filter.ingredients().stream()
+                                .map(IngredientModel::name)
                                 .collect(Collectors.toSet())
-                                .containsAll(filter.ingredients().stream()
-                                        .map(IngredientModel::name)
-                                        .collect(Collectors.toSet())
                         )
                 )
                 .collect(Collectors.toList());

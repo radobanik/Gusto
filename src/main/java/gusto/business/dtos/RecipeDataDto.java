@@ -7,4 +7,5 @@ public record RecipeDataDto(
         List<IngredientDto> ingredients,
         List<CategoryDto> categories,
         List<RecipeDto> recipes
-) { }
+) {
+}

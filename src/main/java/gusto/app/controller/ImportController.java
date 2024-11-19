@@ -1,7 +1,7 @@
 package gusto.app.controller;
 
-import gusto.app.view.dialogs.ImportDialog;
 import gusto.AppContext;
+import gusto.app.view.dialogs.ImportDialog;
 import gusto.business.loaders.RecipeLoader;
 import gusto.business.models.RecipeImportOptionsModel;
 

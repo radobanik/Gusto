@@ -8,8 +8,8 @@ import java.util.Optional;
 
 public abstract class ModelDialogController<E, D extends EntityDialog> {
     protected final D dialog;
-    private Optional<E> modelToReturn = Optional.empty();
     private final JPanel dialogButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    private Optional<E> modelToReturn = Optional.empty();
 
     public ModelDialogController(D dialog) {
         this.dialog = dialog;
@@ -62,6 +62,7 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
     protected void showWarning(String warning) {
         JOptionPane.showMessageDialog(null, warning, "Warning", JOptionPane.WARNING_MESSAGE);
     }
+
     public abstract boolean validateAndSave();
 
     public void addButton(JButton button) {
