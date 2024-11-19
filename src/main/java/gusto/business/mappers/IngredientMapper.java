@@ -1,7 +1,7 @@
 package gusto.business.mappers;
 
 import gusto.business.models.IngredientModel;
-import gusto.DAL.entities.IngredientEntity;
+import gusto.persistence.entities.IngredientEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 

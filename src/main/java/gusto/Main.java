@@ -7,7 +7,7 @@ import gusto.APP.view.MainWindow;
 import gusto.business.facades.*;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 
-import gusto.DAL.database.H2DbContext;
+import gusto.persistence.database.H2DbContext;
 
 import javax.swing.*;
 import java.awt.*;

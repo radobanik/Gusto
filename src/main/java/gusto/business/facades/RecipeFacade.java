@@ -9,11 +9,11 @@ import gusto.business.models.RecipeFilterModel;
 import gusto.business.models.RecipeListModel;
 import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.common.utils.logger.interfaces.Logger;
-import gusto.DAL.entities.*;
-import gusto.DAL.repository.interfaces.*;
-import gusto.DAL.unit_of_work.exceptions.UnitOfWorkException;
-import gusto.DAL.unit_of_work.factories.interfaces.UnitOfWorkFactory;
-import gusto.DAL.unit_of_work.interfaces.UnitOfWork;
+import gusto.persistence.entities.*;
+import gusto.persistence.repository.interfaces.*;
+import gusto.persistence.unit_of_work.exceptions.UnitOfWorkException;
+import gusto.persistence.unit_of_work.factories.interfaces.UnitOfWorkFactory;
+import gusto.persistence.unit_of_work.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
