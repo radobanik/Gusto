@@ -152,17 +152,17 @@ public class UnitRepositoryBaseImpl extends RepositoryBase implements UnitReposi
 
             ResultSet rs = stmt.executeQuery();
 
-            if (rs.next()) {
-                return Result.success(new UnitEntity(
-                        rs.getInt("id"),
-                        rs.getString("name"),
-                        BaseUnit.valueOf(rs.getString("base_unit")),
-                        rs.getDouble("quantity_base_unit"),
-                        rs.getBoolean("is_base")
-                ));
-            } else {
-                return logAndReturnError(new Error(new Exception(String.format("Unit with name '%s' not found.", name))));
+            if (!rs.next()) {
+                return new Result.Error<>(new Error(new Exception(String.format("Unit with name '%s' not found.", name))));
             }
+
+            return Result.success(new UnitEntity(
+                    rs.getInt("id"),
+                    rs.getString("name"),
+                    BaseUnit.valueOf(rs.getString("base_unit")),
+                    rs.getDouble("quantity_base_unit"),
+                    rs.getBoolean("is_base")
+            ));
         } catch (SQLException e) {
             return logAndReturnError(new Error(e));
         }

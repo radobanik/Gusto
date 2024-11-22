@@ -147,7 +147,7 @@ public class RecipeRepositoryBaseImpl extends RepositoryBase implements RecipeRe
             ResultSet rs = stmt.executeQuery();
 
             if (!rs.next()) {
-                return logAndReturnError(new Error(new Exception(String.format("Recipe with name '%s' not found.", name))));
+                return new Result.Error<>(new Error(new Exception(String.format("Recipe with name '%s' not found.", name))));
             }
 
             return Result.success(mapRowToRecipe(rs));

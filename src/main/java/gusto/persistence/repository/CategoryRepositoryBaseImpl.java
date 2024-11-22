@@ -123,7 +123,7 @@ public class CategoryRepositoryBaseImpl extends RepositoryBase implements Catego
             ResultSet rs = stmt.executeQuery();
 
             if (!rs.next()) {
-                return logAndReturnError(new Error(new Exception(String.format("Category with name '%s' not found.", name))));
+                return new Result.Error<>(new Error(new Exception(String.format("Category with name '%s' not found.", name))));
             }
 
             return Result.success(new CategoryEntity(

@@ -1,7 +1,6 @@
 package gusto.business;
 
 import gusto.AppContext;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.database.factories.interfaces.DbContextFactory;
 import gusto.persistence.database.interfaces.DbContext;
@@ -22,7 +21,7 @@ public abstract class BLTestsBase {
             DbContext dbContext = (DbContext) dbContextFactory.CreateDbContext();
             dbContext.dropAllTables();
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError("Error dropping database"));
+            logger.logError("Error dropping database");
         }
     }
 
@@ -31,7 +30,7 @@ public abstract class BLTestsBase {
             DbContext dbContext = (DbContext) dbContextFactory.CreateDbContext();
             dbContext.cleanDatabase();
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError("Error dropping database"));
+            logger.logError("Error dropping database");
         }
     }
 }

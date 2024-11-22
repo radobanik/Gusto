@@ -118,7 +118,7 @@ public class IngredientRepositoryBaseImpl extends RepositoryBase implements Ingr
             ResultSet rs = stmt.executeQuery();
 
             if (!WasOperationSuccessful(rs.next())) {
-                return logAndReturnError(new Error(new Exception(String.format("Ingredient with name '%s' not found.", name))));
+                return new Result.Error<>(new Error(new Exception(String.format("Ingredient with name '%s' not found.", name))));
             }
 
             return Result.success(new IngredientEntity(

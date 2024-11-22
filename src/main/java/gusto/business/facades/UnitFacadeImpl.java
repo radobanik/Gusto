@@ -3,13 +3,12 @@ package gusto.business.facades;
 import com.github.sviperll.result4j.Result;
 import gusto.business.mappers.UnitMapper;
 import gusto.business.models.UnitModel;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.entities.RecipeIngredientEntity;
 import gusto.persistence.entities.UnitEntity;
 import gusto.persistence.repository.interfaces.RecipeIngredientRepository;
 import gusto.persistence.repository.interfaces.UnitRepository;
-import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
 import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
 import gusto.persistence.unitofwork.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,20 +39,15 @@ public class UnitFacadeImpl extends FacadeBaseImpl implements gusto.business.fac
 
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             var unitDeleteResult = unitRepository.delete(id);
-            if (!(unitDeleteResult instanceof Result.Success<Void, String>)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, ((Result.Error<Void, String>) unitDeleteResult).error())),
-                        userErrorMessage);
+
+            if (!(unitDeleteResult instanceof Result.Success<Void, Error>)) {
+                return new Result.Error<>(userErrorMessage);
             }
             unitOfWork.commit();
             return new Result.Success<>(null);
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage);
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error deleting Unit with ID %d: %s", id, e.getMessage())),
+                    new Error(e),
                     userErrorMessage);
         }
     }
@@ -65,23 +59,14 @@ public class UnitFacadeImpl extends FacadeBaseImpl implements gusto.business.fac
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             var unitEntityResult = unitRepository.getById(id);
-            if (!(unitEntityResult instanceof Result.Success<UnitEntity, String> success)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", id, ((Result.Error<UnitEntity, String>) unitEntityResult).error())),
-                        userErrorMessage
-                );
+            if (!(unitEntityResult instanceof Result.Success<UnitEntity, Error> success)) {
+                return new Result.Error<>(userErrorMessage);
             }
             return new Result.Success<>(unitMapper.toModel(success.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error getting Unit with ID %d: %s", id, e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -93,32 +78,15 @@ public class UnitFacadeImpl extends FacadeBaseImpl implements gusto.business.fac
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             var unitEntityResult = unitRepository.getByName(name);
 
-            if (!(unitEntityResult instanceof Result.Success<UnitEntity, String> success)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(
-                                String.format("Error retrieving Unit with name '%s': %s",
-                                        name, ((Result.Error<UnitEntity, String>) unitEntityResult).error())
-                        ),
-                        userErrorMessage
-                );
+            if (!(unitEntityResult instanceof Result.Success<UnitEntity, Error> success)) {
+                return new Result.Error<>(userErrorMessage);
             }
 
             return new Result.Success<>(unitMapper.toModel(success.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(
-                            String.format("Error creating UnitOfWork: %s", e.getMessage())
-                    ),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(
-                            String.format("Error getting Unit with name '%s': %s",
-                                    name, e.getMessage())
-                    ),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -129,23 +97,14 @@ public class UnitFacadeImpl extends FacadeBaseImpl implements gusto.business.fac
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var unitRepository = unitOfWork.getRepository(UnitRepository.class);
             var unitEntityResult = unitRepository.getAll();
-            if (!(unitEntityResult instanceof Result.Success<List<UnitEntity>, String> result)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", ((Result.Error<List<UnitEntity>, String>) unitEntityResult).error())),
-                        userErrorMessage
-                );
+            if (!(unitEntityResult instanceof Result.Success<List<UnitEntity>, Error> result)) {
+                return new Result.Error<>(userErrorMessage);
             }
             return new Result.Success<>(unitMapper.toModelList(result.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving Unit list: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -170,25 +129,16 @@ public class UnitFacadeImpl extends FacadeBaseImpl implements gusto.business.fac
 
             var saveResult = unitRepository.add(unitMapper.toEntity(model));
 
-            if (!(saveResult instanceof Result.Success<UnitEntity, String> result)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error saving Unit: %s", ((Result.Error<UnitEntity, String>) saveResult).error())),
-                        userErrorMessage
-                );
+            if (!(saveResult instanceof Result.Success<UnitEntity, Error> result)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             unitOfWork.commit();
             return new Result.Success<>(unitMapper.toModel(result.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error saving Unit: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -213,34 +163,22 @@ public class UnitFacadeImpl extends FacadeBaseImpl implements gusto.business.fac
 
             var getByIdResult = unitRepository.getById(model.id());
 
-            if (!(getByIdResult instanceof Result.Success<UnitEntity, String>)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Unit with ID %d: %s", model.id(), ((Result.Error<UnitEntity, String>) getByIdResult).error())),
-                        userErrorMessage
-                );
+            if (!(getByIdResult instanceof Result.Success<UnitEntity, Error>)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             var updateResult = unitRepository.update(unitMapper.toEntity(model));
-            if (!(updateResult instanceof Result.Success<UnitEntity, String> updateResultInstance)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error updating Unit: %s", ((Result.Error<UnitEntity, String>) updateResult).error())),
-                        userErrorMessage
-                );
+            if (!(updateResult instanceof Result.Success<UnitEntity, Error> updateResultInstance)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             unitOfWork.commit();
             return new Result.Success<>(unitMapper.toModel(updateResultInstance.result()));
 
-        } catch (UnitOfWorkException e) {
-            return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error updating Unit: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -248,20 +186,14 @@ public class UnitFacadeImpl extends FacadeBaseImpl implements gusto.business.fac
         var recipeRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
         var recipeIngredientsResult = recipeRepository.getByUnitId(unitId);
 
-        if (!(recipeIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, String> successResult)) {
+        if (!(recipeIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, Error> successResult)) {
             final var userErrorMessage = "Error getting Unit";
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients for Unit with ID %d: %s",
-                            unitId, ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientsResult).error())),
-                    userErrorMessage);
+            return new Result.Error<>(userErrorMessage);
         }
 
         if (!successResult.result().isEmpty()) {
             final var userErrorMessageIngredientUsedInRecipes = "Error deleting Unit - it is assigned to recipes";
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Cannot delete Unit with ID %d because it is used in existing recipes.",
-                            unitId)),
-                    userErrorMessageIngredientUsedInRecipes);
+            return new Result.Error<>(userErrorMessageIngredientUsedInRecipes);
         }
 
         return Result.success(null);
@@ -270,13 +202,11 @@ public class UnitFacadeImpl extends FacadeBaseImpl implements gusto.business.fac
     private Result<Void, String> guardIfUnitNameAlreadyUsed(UnitRepository unitRepository, String unitName, int unitId) {
         var unitFetchByNameResult = unitRepository.getByName(unitName);
 
-        if (unitFetchByNameResult instanceof Result.Success<UnitEntity, String> unitWithIdenticalNameExists) {
+        if (unitFetchByNameResult instanceof Result.Success<UnitEntity, Error> unitWithIdenticalNameExists) {
             final var userErrorMessage = String.format("Unit with name %s exists", unitName);
 
             if (unitWithIdenticalNameExists.result().id() != unitId) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Unit with name %s exists", unitName)),
-                        userErrorMessage);
+                return new Result.Error<>(userErrorMessage);
             }
         }
 

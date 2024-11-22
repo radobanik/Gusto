@@ -3,13 +3,12 @@ package gusto.business.facades;
 import com.github.sviperll.result4j.Result;
 import gusto.business.mappers.CategoryMapper;
 import gusto.business.models.CategoryModel;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.entities.CategoryEntity;
 import gusto.persistence.entities.RecipeEntity;
 import gusto.persistence.repository.interfaces.CategoryRepository;
 import gusto.persistence.repository.interfaces.RecipeRepository;
-import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
 import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
 import gusto.persistence.unitofwork.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,20 +39,14 @@ public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business
 
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             var categoryDeleteResult = categoryRepository.delete(id);
-            if (!(categoryDeleteResult instanceof Result.Success<Void, String>)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error deleting Category with ID %d: %s", id, ((Result.Error<Void, String>) categoryDeleteResult).error())),
-                        userErrorMessage);
+            if (!(categoryDeleteResult instanceof Result.Success<Void, Error>)) {
+                return new Result.Error<>(userErrorMessage);
             }
             unitOfWork.commit();
             return new Result.Success<>(null);
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage);
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error deleting Category with ID %d: %s", id, e.getMessage())),
+                    new Error(e),
                     userErrorMessage);
         }
     }
@@ -65,23 +58,14 @@ public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             var categoryEntityResult = categoryRepository.getById(id);
-            if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, String> success)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", id, ((Result.Error<CategoryEntity, String>) categoryEntityResult).error())),
-                        userErrorMessage
-                );
+            if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, Error> success)) {
+                return new Result.Error<>(userErrorMessage);
             }
             return new Result.Success<>(categoryMapper.toModel(success.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error getting Category with ID %d: %s", id, e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -92,23 +76,14 @@ public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             var categoryEntityResult = categoryRepository.getAll();
-            if (!(categoryEntityResult instanceof Result.Success<List<CategoryEntity>, String> result)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Category list: %s", ((Result.Error<List<CategoryEntity>, String>) categoryEntityResult).error())),
-                        userErrorMessage
-                );
+            if (!(categoryEntityResult instanceof Result.Success<List<CategoryEntity>, Error> result)) {
+                return new Result.Error<>(userErrorMessage);
             }
             return new Result.Success<>(categoryMapper.toModelList(result.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving Category list: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -120,32 +95,15 @@ public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business
             var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
             var categoryEntityResult = categoryRepository.getByName(name);
 
-            if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, String> success)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(
-                                String.format("Error retrieving Category with name '%s': %s",
-                                        name, ((Result.Error<CategoryEntity, String>) categoryEntityResult).error())
-                        ),
-                        userErrorMessage
-                );
+            if (!(categoryEntityResult instanceof Result.Success<CategoryEntity, Error> success)) {
+                return new Result.Error<>(userErrorMessage);
             }
 
             return new Result.Success<>(categoryMapper.toModel(success.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(
-                            String.format("Error creating UnitOfWork: %s", e.getMessage())
-                    ),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(
-                            String.format("Error getting Category with name '%s': %s",
-                                    name, e.getMessage())
-                    ),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -170,24 +128,15 @@ public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business
 
             var saveResult = categoryRepository.add(categoryMapper.toEntity(model));
 
-            if (!(saveResult instanceof Result.Success<CategoryEntity, String> result)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error saving category: %s", ((Result.Error<CategoryEntity, String>) saveResult).error())),
-                        userErrorMessage
-                );
+            if (!(saveResult instanceof Result.Success<CategoryEntity, Error> result)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
             unitOfWork.commit();
             return new Result.Success<>(categoryMapper.toModel(result.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error saving category: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -212,34 +161,22 @@ public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business
 
             var getByIdResult = categoryRepository.getById(model.id());
 
-            if (!(getByIdResult instanceof Result.Success<CategoryEntity, String>)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Category with ID %d: %s", model.id(), ((Result.Error<CategoryEntity, String>) getByIdResult).error())),
-                        userErrorMessage
-                );
+            if (!(getByIdResult instanceof Result.Success<CategoryEntity, Error>)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             var updateResult = categoryRepository.update(categoryMapper.toEntity(model));
-            if (!(updateResult instanceof Result.Success<CategoryEntity, String> updateResultInstance)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error updating category: %s", ((Result.Error<CategoryEntity, String>) updateResult).error())),
-                        userErrorMessage
-                );
+            if (!(updateResult instanceof Result.Success<CategoryEntity, Error> updateResultInstance)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             unitOfWork.commit();
             return new Result.Success<>(categoryMapper.toModel(updateResultInstance.result()));
 
-        } catch (UnitOfWorkException e) {
-            return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error updating category: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -248,20 +185,14 @@ public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business
 
         var categoryRecipesResult = recipeRepository.getAllByCategoryId(categoryId);
 
-        if (!(categoryRecipesResult instanceof Result.Success<List<RecipeEntity>, String> successResult)) {
+        if (!(categoryRecipesResult instanceof Result.Success<List<RecipeEntity>, Error> successResult)) {
             final var userErrorMessage = "Error getting Category";
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving recipes for Category with ID %d: %s",
-                            categoryId, ((Result.Error<List<RecipeEntity>, String>) categoryRecipesResult).error())),
-                    userErrorMessage);
+            return new Result.Error<>(userErrorMessage);
         }
 
         if (!successResult.result().isEmpty()) {
             final var userErrorMessageCategoryUsedInRecipes = "Error deleting Category - it is assigned to recipes";
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Cannot delete Category with ID %d because it is used in existing recipes.",
-                            categoryId)),
-                    userErrorMessageCategoryUsedInRecipes);
+            return new Result.Error<>(userErrorMessageCategoryUsedInRecipes);
         }
 
         return Result.success(null);
@@ -270,13 +201,11 @@ public class CategoryFacadeImpl extends FacadeBaseImpl implements gusto.business
     private Result<Void, String> guardIfCategoryNameAlreadyUsed(CategoryRepository categoryRepository, String categoryName, int categoryId) {
         var categoryFetchByNameResult = categoryRepository.getByName(categoryName);
 
-        if (categoryFetchByNameResult instanceof Result.Success<CategoryEntity, String> categoryWithIdenticalNameExists) {
+        if (categoryFetchByNameResult instanceof Result.Success<CategoryEntity, Error> categoryWithIdenticalNameExists) {
             final var userErrorMessage = String.format("Category with name %s exists", categoryName);
 
             if (categoryWithIdenticalNameExists.result().id() != categoryId) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Category with name %s exists", categoryName)),
-                        userErrorMessage);
+                return new Result.Error<>(userErrorMessage);
             }
         }
 
