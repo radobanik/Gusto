@@ -1,6 +1,7 @@
 package gusto.persistence;
 
 import com.github.sviperll.result4j.Result;
+import gusto.common.utils.Error;
 import gusto.persistence.entities.CategoryEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +33,7 @@ public class CategoryRepositoryTest extends DALTestsBase {
 
         // Assert
         assertInstanceOf(Result.Success.class, result);
-        var successResult = (Result.Success<CategoryEntity, String>) result;
+        var successResult = (Result.Success<CategoryEntity, Error>) result;
         assertNotNull(successResult.result());
         assertEquals("Test Category", successResult.result().name());
         assertEquals("Blue", successResult.result().color());
@@ -45,14 +46,14 @@ public class CategoryRepositoryTest extends DALTestsBase {
         var newCategory = new CategoryEntity("Test Category", "Blue");
         var addResult = categoryRepository.add(newCategory);
         assertInstanceOf(Result.Success.class, addResult);
-        var categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
+        var categoryId = ((Result.Success<CategoryEntity, Error>) addResult).result().id();
 
         // Act
         var getResult = categoryRepository.getById(categoryId);
 
         // Assert
         assertInstanceOf(Result.Success.class, getResult);
-        var successResult = (Result.Success<CategoryEntity, String>) getResult;
+        var successResult = (Result.Success<CategoryEntity, Error>) getResult;
         assertEquals("Test Category", successResult.result().name());
         assertEquals("Blue", successResult.result().color());
     }
@@ -63,7 +64,7 @@ public class CategoryRepositoryTest extends DALTestsBase {
         var newCategory = new CategoryEntity("Test Category", "Blue");
         var addResult = categoryRepository.add(newCategory);
         assertInstanceOf(Result.Success.class, addResult);
-        var categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
+        var categoryId = ((Result.Success<CategoryEntity, Error>) addResult).result().id();
 
         // Update
         var updatedCategory = new CategoryEntity(categoryId, "Updated Category", "Red");
@@ -77,7 +78,7 @@ public class CategoryRepositoryTest extends DALTestsBase {
         // Verify the update
         var getResult = categoryRepository.getById(categoryId);
         assertInstanceOf(Result.Success.class, getResult);
-        var successResult = (Result.Success<CategoryEntity, String>) getResult;
+        var successResult = (Result.Success<CategoryEntity, Error>) getResult;
         assertEquals("Updated Category", successResult.result().name());
         assertEquals("Red", successResult.result().color());
     }
@@ -88,7 +89,7 @@ public class CategoryRepositoryTest extends DALTestsBase {
         var newCategory = new CategoryEntity("Test Category", "Blue");
         var addResult = categoryRepository.add(newCategory);
         assertInstanceOf(Result.Success.class, addResult);
-        var categoryId = ((Result.Success<CategoryEntity, String>) addResult).result().id();
+        var categoryId = ((Result.Success<CategoryEntity, Error>) addResult).result().id();
 
         // Act
         var deleteResult = categoryRepository.delete(categoryId);
@@ -114,7 +115,7 @@ public class CategoryRepositoryTest extends DALTestsBase {
 
         // Assert
         assertInstanceOf(Result.Success.class, allCategoriesResult);
-        var categories = ((Result.Success<List<CategoryEntity>, String>) allCategoriesResult).result();
+        var categories = ((Result.Success<List<CategoryEntity>, Error>) allCategoriesResult).result();
         assertEquals(2, categories.size());
         assertTrue(categories.stream().anyMatch(c -> c.name().equals("Category 1")));
         assertTrue(categories.stream().anyMatch(c -> c.name().equals("Category 2")));
