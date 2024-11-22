@@ -15,10 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Repository
-public class UnitRepositoryImpl extends BaseRepository implements UnitRepository {
+public class UnitRepositoryBaseImpl extends RepositoryBase implements UnitRepository {
 
     @Autowired
-    public UnitRepositoryImpl(DbContext dbContext, Logger logger) {
+    public UnitRepositoryBaseImpl(DbContext dbContext, Logger logger) {
         super(dbContext, logger);
     }
 

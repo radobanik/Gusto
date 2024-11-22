@@ -5,12 +5,12 @@ import gusto.common.utils.Error;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.database.interfaces.DbContext;
 
-public abstract class BaseRepository {
+public abstract class RepositoryBase {
 
     protected final DbContext dbContext;
     protected final Logger logger;
 
-    BaseRepository(DbContext dbContext, Logger logger) {
+    RepositoryBase(DbContext dbContext, Logger logger) {
         this.dbContext = dbContext;
         this.logger = logger;
     }
