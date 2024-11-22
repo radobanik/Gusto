@@ -1,6 +1,5 @@
 package gusto.persistence.unitofwork;
 
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
 import gusto.persistence.database.interfaces.DbContext;
 import gusto.persistence.repository.factories.interfaces.RepositoryFactory;
 import gusto.persistence.repository.interfaces.Repository;
@@ -14,14 +13,12 @@ import java.sql.SQLException;
 @Component
 public class UnitOfWorkImpl implements gusto.persistence.unitofwork.interfaces.UnitOfWork {
 
-    private final DbContext dbContext;
     private final RepositoryFactory repositoryFactory;
     private final Connection connection;
     private boolean isTransactionSuccessful;
 
     @Autowired
     public UnitOfWorkImpl(DbContext dbContext, RepositoryFactory repositoryFactory) throws UnitOfWorkException {
-        this.dbContext = dbContext;
         this.repositoryFactory = repositoryFactory;
         this.connection = initializeConnection(dbContext);
         dbContext.initializeDatabase();
@@ -34,7 +31,7 @@ public class UnitOfWorkImpl implements gusto.persistence.unitofwork.interfaces.U
             connection.setAutoCommit(false);
             return connection;
         } catch (SQLException e) {
-            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Failed to set up the database connection."), e);
+            throw new UnitOfWorkException("Failed to set up the database connection.", e);
         }
     }
 
@@ -49,7 +46,7 @@ public class UnitOfWorkImpl implements gusto.persistence.unitofwork.interfaces.U
             connection.commit();
             isTransactionSuccessful = true;
         } catch (SQLException e) {
-            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Error committing transaction: " + e.getMessage()), e);
+            throw new UnitOfWorkException("Error committing transaction: " + e.getMessage(), e);
         }
     }
 
@@ -59,7 +56,7 @@ public class UnitOfWorkImpl implements gusto.persistence.unitofwork.interfaces.U
             checkTransactionStatus();
             connection.rollback();
         } catch (SQLException e) {
-            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Error rolling back transaction: " + e.getMessage()), e);
+            throw new UnitOfWorkException("Error rolling back transaction: " + e.getMessage(), e);
         }
     }
 
@@ -69,13 +66,13 @@ public class UnitOfWorkImpl implements gusto.persistence.unitofwork.interfaces.U
             handleTransaction();
             resetAutoCommit();
         } catch (SQLException e) {
-            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Error closing the UnitOfWork: " + e.getMessage()), e);
+            throw new UnitOfWorkException("Error closing the UnitOfWork: " + e.getMessage(), e);
         }
     }
 
     private void checkTransactionStatus() throws UnitOfWorkException {
         if (isTransactionSuccessful) {
-            throw new UnitOfWorkException(ErrorMessageFormatter.formatError("Transaction has already been completed."));
+            throw new UnitOfWorkException("Transaction has already been completed.");
         }
     }
 

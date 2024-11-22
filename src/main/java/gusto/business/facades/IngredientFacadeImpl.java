@@ -3,13 +3,12 @@ package gusto.business.facades;
 import com.github.sviperll.result4j.Result;
 import gusto.business.mappers.IngredientMapper;
 import gusto.business.models.IngredientModel;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.entities.IngredientEntity;
 import gusto.persistence.entities.RecipeIngredientEntity;
 import gusto.persistence.repository.interfaces.IngredientRepository;
 import gusto.persistence.repository.interfaces.RecipeIngredientRepository;
-import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
 import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
 import gusto.persistence.unitofwork.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,20 +38,14 @@ public class IngredientFacadeImpl extends FacadeBaseImpl implements gusto.busine
 
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var ingredientDeleteResult = ingredientRepository.delete(id);
-            if (!(ingredientDeleteResult instanceof Result.Success<Void, String>)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error deleting Ingredient with ID %d: %s", id, ((Result.Error<Void, String>) ingredientDeleteResult).error())),
-                        userErrorMessage);
+            if (!(ingredientDeleteResult instanceof Result.Success<Void, Error>)) {
+                return new Result.Error<>(userErrorMessage);
             }
             unitOfWork.commit();
             return new Result.Success<>(null);
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage);
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error deleting Ingredient with ID %d: %s", id, e.getMessage())),
+                    new Error(e),
                     userErrorMessage);
         }
     }
@@ -65,23 +58,14 @@ public class IngredientFacadeImpl extends FacadeBaseImpl implements gusto.busine
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var ingredientEntityResult = ingredientRepository.getById(id);
 
-            if (!(ingredientEntityResult instanceof Result.Success<IngredientEntity, String> success)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient with ID %d: %s", id, ((Result.Error<IngredientEntity, String>) ingredientEntityResult).error())),
-                        userErrorMessage
-                );
+            if (!(ingredientEntityResult instanceof Result.Success<IngredientEntity, Error> success)) {
+                return new Result.Error<>(userErrorMessage);
             }
             return new Result.Success<>(ingredientMapper.toModel(success.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error getting Ingredient with ID %d: %s", id, e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -93,32 +77,15 @@ public class IngredientFacadeImpl extends FacadeBaseImpl implements gusto.busine
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var ingredientEntityResult = ingredientRepository.getByName(name);
 
-            if (!(ingredientEntityResult instanceof Result.Success<IngredientEntity, String> success)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(
-                                String.format("Error retrieving Ingredient with name '%s': %s",
-                                        name, ((Result.Error<IngredientEntity, String>) ingredientEntityResult).error())
-                        ),
-                        userErrorMessage
-                );
+            if (!(ingredientEntityResult instanceof Result.Success<IngredientEntity, Error> success)) {
+                return new Result.Error<>(userErrorMessage);
             }
 
             return new Result.Success<>(ingredientMapper.toModel(success.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(
-                            String.format("Error creating UnitOfWork: %s", e.getMessage())
-                    ),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(
-                            String.format("Error getting Ingredient with name '%s': %s",
-                                    name, e.getMessage())
-                    ),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -129,23 +96,14 @@ public class IngredientFacadeImpl extends FacadeBaseImpl implements gusto.busine
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
             var ingredientEntityResult = ingredientRepository.getAll();
-            if (!(ingredientEntityResult instanceof Result.Success<List<IngredientEntity>, String> result)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient list: %s", ((Result.Error<List<IngredientEntity>, String>) ingredientEntityResult).error())),
-                        userErrorMessage
-                );
+            if (!(ingredientEntityResult instanceof Result.Success<List<IngredientEntity>, Error> result)) {
+                return new Result.Error<>(userErrorMessage);
             }
             return new Result.Success<>(ingredientMapper.toModelList(result.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient list: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -171,24 +129,15 @@ public class IngredientFacadeImpl extends FacadeBaseImpl implements gusto.busine
 
             var saveResult = ingredientRepository.add(ingredientEntity);
 
-            if (!(saveResult instanceof Result.Success<IngredientEntity, String> result)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error saving Ingredient: %s", ((Result.Error<IngredientEntity, String>) saveResult).error())),
-                        userErrorMessage
-                );
+            if (!(saveResult instanceof Result.Success<IngredientEntity, Error> result)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
             unitOfWork.commit();
             return new Result.Success<>(ingredientMapper.toModel(result.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error saving Ingredient: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -213,34 +162,22 @@ public class IngredientFacadeImpl extends FacadeBaseImpl implements gusto.busine
 
             var getByIdResult = ingredientRepository.getById(model.id());
 
-            if (!(getByIdResult instanceof Result.Success<IngredientEntity, String>)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Ingredient with ID %d: %s", model.id(), ((Result.Error<IngredientEntity, String>) getByIdResult).error())),
-                        userErrorMessage
-                );
+            if (!(getByIdResult instanceof Result.Success<IngredientEntity, Error>)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             var updateResult = ingredientRepository.update(ingredientMapper.toEntity(model));
-            if (!(updateResult instanceof Result.Success<IngredientEntity, String> updateResultInstance)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error updating Ingredient: %s", ((Result.Error<IngredientEntity, String>) updateResult).error())),
-                        userErrorMessage
-                );
+            if (!(updateResult instanceof Result.Success<IngredientEntity, Error> updateResultInstance)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             unitOfWork.commit();
             return new Result.Success<>(ingredientMapper.toModel(updateResultInstance.result()));
 
-        } catch (UnitOfWorkException e) {
-            return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error updating Ingredient: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -248,20 +185,14 @@ public class IngredientFacadeImpl extends FacadeBaseImpl implements gusto.busine
         var recipeRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
         var recipeIngredientsResult = recipeRepository.getByIngredientId(ingredientId);
 
-        if (!(recipeIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, String> successResult)) {
+        if (!(recipeIngredientsResult instanceof Result.Success<List<RecipeIngredientEntity>, Error> successResult)) {
             final var userErrorMessage = "Error getting Ingredient";
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients for Ingredient with ID %d: %s",
-                            ingredientId, ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientsResult).error())),
-                    userErrorMessage);
+            return new Result.Error<>(userErrorMessage);
         }
 
         if (!successResult.result().isEmpty()) {
             final var userErrorMessageIngredientUsedInRecipes = "Error deleting Ingredient - it is assigned to recipes";
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Cannot delete Ingredient with ID %d because it is used in existing recipes.",
-                            ingredientId)),
-                    userErrorMessageIngredientUsedInRecipes);
+            return new Result.Error<>(userErrorMessageIngredientUsedInRecipes);
         }
 
         return Result.success(null);
@@ -270,13 +201,11 @@ public class IngredientFacadeImpl extends FacadeBaseImpl implements gusto.busine
     private Result<Void, String> guardIfIngredientNameAlreadyUsed(IngredientRepository ingredientRepository, String ingredientName, int ingredientId) {
         var ingredientFetchByNameResult = ingredientRepository.getByName(ingredientName);
 
-        if (ingredientFetchByNameResult instanceof Result.Success<IngredientEntity, String> ingredientWithIdenticalNameExists) {
+        if (ingredientFetchByNameResult instanceof Result.Success<IngredientEntity, Error> ingredientWithIdenticalNameExists) {
             final var userErrorMessage = String.format("Ingredient with name %s exists", ingredientName);
 
             if (ingredientWithIdenticalNameExists.result().id() != ingredientId) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Ingredient with name %s exists", ingredientName)),
-                        userErrorMessage);
+                return new Result.Error<>(userErrorMessage);
             }
         }
 

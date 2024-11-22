@@ -2,6 +2,7 @@ package gusto.persistence;
 
 import com.github.sviperll.result4j.Result;
 import gusto.common.enums.BaseUnit;
+import gusto.common.utils.Error;
 import gusto.persistence.entities.UnitEntity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,12 +27,12 @@ public class UnitRepositoryTest extends DALTestsBase {
     @Test
     public void testAddAndGetById() {
         UnitEntity unit = new UnitEntity("Kilogram", BaseUnit.GRAM, 1000.0, false);
-        Result<UnitEntity, String> addResult = unitRepository.add(unit);
+        Result<UnitEntity, Error> addResult = unitRepository.add(unit);
         assertInstanceOf(Result.Success.class, addResult);
 
         var retrievedResult = unitRepository.getById(1);
         assertInstanceOf(Result.Success.class, retrievedResult);
-        var retrievedUnit = ((Result.Success<UnitEntity, String>) retrievedResult).result();
+        var retrievedUnit = ((Result.Success<UnitEntity, Error>) retrievedResult).result();
 
         assertEquals("Kilogram", retrievedUnit.name());
         assertEquals(BaseUnit.GRAM, retrievedUnit.baseUnit());
@@ -45,15 +46,15 @@ public class UnitRepositoryTest extends DALTestsBase {
 
         var getResult = unitRepository.getById(1);
         assertInstanceOf(Result.Success.class, getResult);
-        var existingUnit = ((Result.Success<UnitEntity, String>) getResult).result();
+        var existingUnit = ((Result.Success<UnitEntity, Error>) getResult).result();
 
         UnitEntity updatedUnit = new UnitEntity(existingUnit.id(), "Liter", BaseUnit.MILLILITER, 1000.0, false);
-        Result<UnitEntity, String> updateResult = unitRepository.update(updatedUnit);
+        Result<UnitEntity, Error> updateResult = unitRepository.update(updatedUnit);
         assertInstanceOf(Result.Success.class, updateResult);
 
         var retrievedResult = unitRepository.getById(1);
         assertInstanceOf(Result.Success.class, retrievedResult);
-        var retrievedUnit = ((Result.Success<UnitEntity, String>) retrievedResult).result();
+        var retrievedUnit = ((Result.Success<UnitEntity, Error>) retrievedResult).result();
 
         assertEquals(BaseUnit.MILLILITER, retrievedUnit.baseUnit());
         assertEquals(1000.0, retrievedUnit.quantityBaseUnit());
@@ -82,7 +83,7 @@ public class UnitRepositoryTest extends DALTestsBase {
         var result = unitRepository.getAll();
         assertInstanceOf(Result.Success.class, result);
 
-        var units = ((Result.Success<List<UnitEntity>, String>) result).result();
+        var units = ((Result.Success<List<UnitEntity>, Error>) result).result();
         assertEquals(2, units.size());
         assertTrue(units.stream().anyMatch(u -> "Cup".equals(u.name())));
         assertTrue(units.stream().anyMatch(u -> "Kilogram".equals(u.name())));
@@ -97,7 +98,7 @@ public class UnitRepositoryTest extends DALTestsBase {
         var result = unitRepository.getAllDerivedFromGrams();
         assertInstanceOf(Result.Success.class, result);
 
-        var grams = ((Result.Success<List<UnitEntity>, String>) result).result();
+        var grams = ((Result.Success<List<UnitEntity>, Error>) result).result();
         assertEquals(2, grams.size());
         assertEquals("Gram", grams.get(0).name());
         assertEquals("Milligram", grams.get(1).name());
@@ -112,7 +113,7 @@ public class UnitRepositoryTest extends DALTestsBase {
         var result = unitRepository.getAllDerivedFromMilliliter();
         assertInstanceOf(Result.Success.class, result);
 
-        var milliliters = ((Result.Success<List<UnitEntity>, String>) result).result();
+        var milliliters = ((Result.Success<List<UnitEntity>, Error>) result).result();
         assertEquals(2, milliliters.size());
         assertEquals("Milliliter", milliliters.get(0).name());
         assertEquals("Centiliter", milliliters.get(1).name());

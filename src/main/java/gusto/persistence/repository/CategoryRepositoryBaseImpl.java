@@ -1,7 +1,8 @@
 package gusto.persistence.repository;
 
 import com.github.sviperll.result4j.Result;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
+import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.database.interfaces.DbContext;
 import gusto.persistence.entities.CategoryEntity;
 import gusto.persistence.repository.interfaces.CategoryRepository;
@@ -16,17 +17,15 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Repository
-public class CategoryRepositoryImpl extends BaseRepository implements CategoryRepository {
-
-    private final DbContext dbContext;
+public class CategoryRepositoryBaseImpl extends RepositoryBase implements CategoryRepository {
 
     @Autowired
-    public CategoryRepositoryImpl(DbContext dbContext) {
-        this.dbContext = dbContext;
+    public CategoryRepositoryBaseImpl(DbContext dbContext, Logger logger) {
+        super(dbContext, logger);
     }
 
     @Override
-    public Result<CategoryEntity, String> add(CategoryEntity entity) {
+    public Result<CategoryEntity, Error> add(CategoryEntity entity) {
         final String insertSql = "INSERT INTO categories (name, color) VALUES (?, ?)";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
@@ -35,7 +34,7 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
             stmt.setString(2, entity.color());
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));
+                return logAndReturnError(new Error(new Exception("No rows were inserted.")));
             }
 
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
@@ -43,16 +42,16 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
                     var generatedId = generatedKeys.getInt(1);
                     return Result.success(new CategoryEntity(generatedId, entity.name(), entity.color()));
                 } else {
-                    return Result.error(ErrorMessageFormatter.formatError("Insert succeeded, but no ID was obtained."));
+                    return logAndReturnError(new Error(new Exception("Insert succeeded, but no ID was obtained.")));
                 }
             }
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<CategoryEntity, String> update(CategoryEntity entity) {
+    public Result<CategoryEntity, Error> update(CategoryEntity entity) {
         final String updateSql = "UPDATE categories SET name = ?, color = ? WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -63,17 +62,17 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
             stmt.setInt(3, entity.id());
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("Update failed, no category found with the given ID."));
+                return logAndReturnError(new Error(new Exception("Update failed, no category found with the given ID.")));
             }
 
             return Result.success(new CategoryEntity(entity.id(), entity.name(), entity.color()));
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<Void, String> delete(int id) {
+    public Result<Void, Error> delete(int id) {
         final String deleteSql = "DELETE FROM categories WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -81,17 +80,17 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
             stmt.setInt(1, id);
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No category found with the given ID."));
+                return logAndReturnError(new Error(new Exception("No category found with the given ID.")));
             }
 
             return Result.success(null);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<CategoryEntity, String> getById(int id) {
+    public Result<CategoryEntity, Error> getById(int id) {
         final String selectSql = "SELECT * FROM categories WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -101,7 +100,7 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
             ResultSet rs = stmt.executeQuery();
 
             if (!WasOperationSuccessful(rs.next())) {
-                return Result.error(ErrorMessageFormatter.formatError(String.format("Category with id %d not found.", id)));
+                return logAndReturnError(new Error(new Exception(String.format("Category with id %d not found.", id))));
             }
             return Result.success(new CategoryEntity(
                     rs.getInt("id"),
@@ -109,12 +108,12 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
                     rs.getString("color")
             ));
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<CategoryEntity, String> getByName(String name) {
+    public Result<CategoryEntity, Error> getByName(String name) {
         final String selectSql = "SELECT * FROM categories WHERE name = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -124,7 +123,7 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
             ResultSet rs = stmt.executeQuery();
 
             if (!rs.next()) {
-                return Result.error(ErrorMessageFormatter.formatError(String.format("Category with name '%s' not found.", name)));
+                return new Result.Error<>(new Error(new Exception(String.format("Category with name '%s' not found.", name))));
             }
 
             return Result.success(new CategoryEntity(
@@ -133,12 +132,12 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
                     rs.getString("color")
             ));
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<List<CategoryEntity>, String> getAll() {
+    public Result<List<CategoryEntity>, Error> getAll() {
         final String query = "SELECT * FROM categories";
 
         try (Connection conn = dbContext.getConnection();
@@ -158,12 +157,12 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
 
             return Result.success(categories);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<Map<Integer, CategoryEntity>, String> getCategoriesByRecipeIds(List<Integer> recipeIds) {
+    public Result<Map<Integer, CategoryEntity>, Error> getCategoriesByRecipeIds(List<Integer> recipeIds) {
         if (recipeIds == null || recipeIds.isEmpty()) {
             return Result.success(new HashMap<>());
         }
@@ -195,7 +194,7 @@ public class CategoryRepositoryImpl extends BaseRepository implements CategoryRe
 
             return Result.success(recipeCategoryMap);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 

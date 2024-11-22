@@ -6,11 +6,10 @@ import gusto.business.models.IngredientModel;
 import gusto.business.models.RecipeDetailModel;
 import gusto.business.models.RecipeFilterModel;
 import gusto.business.models.RecipeListModel;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.entities.*;
 import gusto.persistence.repository.interfaces.*;
-import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
 import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
 import gusto.persistence.unitofwork.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,28 +38,20 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
             var recipeIngredientDeleteResult = recipeIngredientRepository.deleteByRecipeId(id);
-            if (!(recipeIngredientDeleteResult instanceof Result.Success<Void, String>)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error deleting RecipeIngredients by Recipe ID %d: %s", id, ((Result.Error<Void, String>) recipeIngredientDeleteResult).error())),
-                        userErrorMessage);
+            if (!(recipeIngredientDeleteResult instanceof Result.Success<Void, Error>)) {
+                return new Result.Error<>(userErrorMessage);
             }
 
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
             var recipeDeleteResult = recipeRepository.delete(id);
-            if (!(recipeDeleteResult instanceof Result.Success<Void, String>)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error deleting Recipe with ID %d: %s", id, ((Result.Error<Void, String>) recipeDeleteResult).error())),
-                        userErrorMessage);
+            if (!(recipeDeleteResult instanceof Result.Success<Void, Error>)) {
+                return new Result.Error<>(userErrorMessage);
             }
             unitOfWork.commit();
             return new Result.Success<>(null);
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage);
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error deleting Recipe with ID %d: %s", id, e.getMessage())),
+                    new Error(e),
                     userErrorMessage);
         }
     }
@@ -72,33 +63,21 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
             var recipeEntityResult = recipeRepository.getById(id);
-            if (!(recipeEntityResult instanceof Result.Success<RecipeEntity, String> success)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Recipe with ID %d: %s", id, ((Result.Error<RecipeEntity, String>) recipeEntityResult).error())),
-                        userErrorMessage
-                );
+            if (!(recipeEntityResult instanceof Result.Success<RecipeEntity, Error> success)) {
+                return new Result.Error<>(userErrorMessage);
             }
 
             var filledRecipeEntityResult = fillRecipeEntityWithAllData(unitOfWork, success.result());
 
             if (!(filledRecipeEntityResult instanceof Result.Success<RecipeEntity, String> filledRecipeEntity)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving filled Recipe with ID %d: %s", id, ((Result.Error<RecipeEntity, String>) filledRecipeEntityResult).error())),
-                        userErrorMessage
-                );
+                return new Result.Error<>(userErrorMessage);
             }
 
             return new Result.Success<>(recipeMapper.toDetailModel(filledRecipeEntity.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error getting Recipe with ID %d: %s", id, e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -110,44 +89,21 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
             var recipeEntityResult = recipeRepository.getByName(name);
 
-            if (!(recipeEntityResult instanceof Result.Success<RecipeEntity, String> success)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(
-                                String.format("Error retrieving Recipe with name '%s': %s",
-                                        name, ((Result.Error<RecipeEntity, String>) recipeEntityResult).error())
-                        ),
-                        userErrorMessage
-                );
+            if (!(recipeEntityResult instanceof Result.Success<RecipeEntity, Error> success)) {
+                return new Result.Error<>(userErrorMessage);
             }
 
             var filledRecipeEntityResult = fillRecipeEntityWithAllData(unitOfWork, success.result());
 
             if (!(filledRecipeEntityResult instanceof Result.Success<RecipeEntity, String> filledRecipeEntity)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(
-                                String.format("Error retrieving filled Recipe with name '%s': %s",
-                                        name, ((Result.Error<RecipeEntity, String>) filledRecipeEntityResult).error())
-                        ),
-                        userErrorMessage
-                );
+                return new Result.Error<>(userErrorMessage);
             }
 
             return new Result.Success<>(recipeMapper.toDetailModel(filledRecipeEntity.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(
-                            String.format("Error creating UnitOfWork: %s", e.getMessage())
-                    ),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(
-                            String.format("Error getting Recipe with name '%s': %s",
-                                    name, e.getMessage())
-                    ),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -158,11 +114,8 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         try (var unitOfWork = unitOfWorkFactory.Create()) {
             var recipeRepository = unitOfWork.getRepository(RecipeRepository.class);
             var recipeEntityResult = recipeRepository.getAll();
-            if (!(recipeEntityResult instanceof Result.Success<List<RecipeEntity>, String> result)) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Recipe list: %s", ((Result.Error<List<RecipeEntity>, String>) recipeEntityResult).error())),
-                        userErrorMessage
-                );
+            if (!(recipeEntityResult instanceof Result.Success<List<RecipeEntity>, Error> result)) {
+                return new Result.Error<>(userErrorMessage);
             }
 
             List<RecipeEntity> filled = new ArrayList<>();
@@ -177,16 +130,10 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
             }
 
             return new Result.Success<>(recipeMapper.toListModelList(filled));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving Recipe list: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -212,33 +159,21 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
             var recipeEntity = recipeMapper.toEntity(model);
             var saveResult = recipeRepository.add(recipeEntity);
 
-            if (!(saveResult instanceof Result.Success<RecipeEntity, String> result)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error saving Recipe: %s", ((Result.Error<RecipeEntity, String>) saveResult).error())),
-                        userErrorMessage
-                );
+            if (!(saveResult instanceof Result.Success<RecipeEntity, Error> result)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             var filledRecipeEntityResult = fillRecipeEntityWithAllData(unitOfWork, result.result());
             if (!(filledRecipeEntityResult instanceof Result.Success<RecipeEntity, String> filledRecipeEntity)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving filled Recipe with ID %d: %s", result.result().id(), ((Result.Error<RecipeEntity, String>) filledRecipeEntityResult).error())),
-                        userErrorMessage
-                );
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             unitOfWork.commit();
             return new Result.Success<>(recipeMapper.toDetailModel(filledRecipeEntity.result()));
-        } catch (UnitOfWorkException e) {
-            return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error saving Recipe: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -263,43 +198,28 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
 
             var getByIdResult = recipeRepository.getById(model.id());
 
-            if (!(getByIdResult instanceof Result.Success<RecipeEntity, String>)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving Recipe with ID %d: %s", model.id(), ((Result.Error<RecipeEntity, String>) getByIdResult).error())),
-                        userErrorMessage
-                );
+            if (!(getByIdResult instanceof Result.Success<RecipeEntity, Error>)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             var updateResult = recipeRepository.update(recipeMapper.toEntity(model));
-            if (!(updateResult instanceof Result.Success<RecipeEntity, String> updateResultInstance)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error updating Recipe: %s", ((Result.Error<RecipeEntity, String>) updateResult).error())),
-                        userErrorMessage
-                );
+            if (!(updateResult instanceof Result.Success<RecipeEntity, Error> updateResultInstance)) {
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             var filledRecipeEntityResult = fillRecipeEntityWithAllData(unitOfWork, updateResultInstance.result());
 
             if (!(filledRecipeEntityResult instanceof Result.Success<RecipeEntity, String> filledRecipeEntity)) {
-                return logAndReturnErrors(
-                        ErrorMessageFormatter.formatError(String.format("Error retrieving filled Recipe with ID %d: %s", updateResultInstance.result().id(), ((Result.Error<RecipeEntity, String>) filledRecipeEntityResult).error())),
-                        userErrorMessage
-                );
+                return new Result.Error<>(List.of(userErrorMessage));
             }
 
             unitOfWork.commit();
             return new Result.Success<>(recipeMapper.toDetailModel(filledRecipeEntity.result()));
 
-        } catch (UnitOfWorkException e) {
-            return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error creating UnitOfWork: %s", e.getMessage())),
-                    userErrorMessage
-            );
         } catch (Exception e) {
             return logAndReturnErrors(
-                    ErrorMessageFormatter.formatError(String.format("Error updating Recipe: %s", e.getMessage())),
-                    userErrorMessage
-            );
+                    new Error(e),
+                    userErrorMessage);
         }
     }
 
@@ -379,9 +299,9 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         List<Integer> recipeIds = recipeEntities.stream().map(RecipeEntity::id).toList();
 
         var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
-        Result<Map<Integer, CategoryEntity>, String> recipeCategoriesResult = categoryRepository.getCategoriesByRecipeIds(recipeIds);
+        var recipeCategoriesResult = categoryRepository.getCategoriesByRecipeIds(recipeIds);
 
-        if (!(recipeCategoriesResult instanceof Result.Success<Map<Integer, CategoryEntity>, String> recipeCategories)) {
+        if (!(recipeCategoriesResult instanceof Result.Success<Map<Integer, CategoryEntity>, Error> recipeCategories)) {
             return recipeEntities;
         }
 
@@ -410,13 +330,13 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         final var userErrorMessage = "Error getting Recipe";
         var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
         var recipeCategoryResult = categoryRepository.getById(categoryEntityId);
-        if (!(recipeCategoryResult instanceof Result.Success<CategoryEntity, String> categorySuccessResult)) {
+        if (!(recipeCategoryResult instanceof Result.Success<CategoryEntity, Error> categorySuccessResult)) {
             return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving Category of Recipe with ID %d: %s", categoryEntityId, ((Result.Error<CategoryEntity, String>) recipeCategoryResult).error())),
+                    ((Result.Error<CategoryEntity, Error>) recipeCategoryResult).error(),
                     userErrorMessage
             );
         }
-        return categorySuccessResult;
+        return Result.success(categorySuccessResult.result());
     }
 
     private Result<List<RecipeIngredientEntity>, String> getRecipeIngredientsOfRecipe(UnitOfWork unitOfWork, RecipeEntity recipeEntity) {
@@ -425,11 +345,8 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         var recipeIngredientRepository = unitOfWork.getRepository(RecipeIngredientRepository.class);
         var recipeIngredientResult = recipeIngredientRepository.getByRecipeId(recipeEntity.id());
 
-        if (!(recipeIngredientResult instanceof Result.Success<List<RecipeIngredientEntity>, String> recipeIngredientSuccessResult)) {
-            return logAndReturnError(
-                    ErrorMessageFormatter.formatError(String.format("Error retrieving RecipeIngredients of Recipe with ID %d: %s", recipeEntity.id(), ((Result.Error<List<RecipeIngredientEntity>, String>) recipeIngredientResult).error())),
-                    userErrorMessage
-            );
+        if (!(recipeIngredientResult instanceof Result.Success<List<RecipeIngredientEntity>, Error> recipeIngredientSuccessResult)) {
+            return new Result.Error<>(userErrorMessage);
         }
 
         var ingredientRepository = unitOfWork.getRepository(IngredientRepository.class);
@@ -437,12 +354,12 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
 
         List<RecipeIngredientEntity> filledRecipeIngredients = new ArrayList<>();
 
-        for (var recipeIngredient : ((Result.Success<List<RecipeIngredientEntity>, String>) recipeIngredientResult).result()) {
-            var ingredient = ingredientRepository.getById(recipeIngredient.ingredientId()) instanceof Result.Success<IngredientEntity, String> success
+        for (var recipeIngredient : recipeIngredientSuccessResult.result()) {
+            var ingredient = ingredientRepository.getById(recipeIngredient.ingredientId()) instanceof Result.Success<IngredientEntity, Error> success
                     ? success.result()
                     : null;
 
-            var unit = unitRepository.getById(recipeIngredient.unitId()) instanceof Result.Success<UnitEntity, String> success
+            var unit = unitRepository.getById(recipeIngredient.unitId()) instanceof Result.Success<UnitEntity, Error> success
                     ? success.result()
                     : null;
 
@@ -466,13 +383,11 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
     private Result<Void, String> guardIfRecipeNameAlreadyUsed(RecipeRepository recipeRepository, String recipeName, int recipeId) {
         var recipeFetchByNameResult = recipeRepository.getByName(recipeName);
 
-        if (recipeFetchByNameResult instanceof Result.Success<RecipeEntity, String> recipeWithIdenticalNameExists) {
+        if (recipeFetchByNameResult instanceof Result.Success<RecipeEntity, Error> recipeWithIdenticalNameExists) {
             final var userErrorMessage = String.format("Recipe with name %s exists", recipeName);
 
             if (recipeWithIdenticalNameExists.result().id() != recipeId) {
-                return logAndReturnError(
-                        ErrorMessageFormatter.formatError(String.format("Recipe with name %s exists", recipeName)),
-                        userErrorMessage);
+                return new Result.Error<>(userErrorMessage);
             }
         }
 

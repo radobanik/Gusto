@@ -2,11 +2,11 @@ package gusto.persistence;
 
 import com.github.sviperll.result4j.Result;
 import gusto.common.enums.BaseUnit;
+import gusto.common.utils.Error;
 import gusto.persistence.entities.*;
-import gusto.persistence.repository.CategoryRepositoryImpl;
-import gusto.persistence.repository.IngredientRepositoryImpl;
-import gusto.persistence.repository.RecipeRepositoryImpl;
-import gusto.persistence.repository.UnitRepositoryImpl;
+import gusto.persistence.repository.*;
+import gusto.persistence.repository.IngredientRepositoryBaseImpl;
+import gusto.persistence.repository.UnitRepositoryBaseImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,10 +40,10 @@ public class RecipeIngredientRepositoryTest extends DALTestsBase {
     }
 
     private void addSeedEntitiesToDatabase() {
-        new CategoryRepositoryImpl(dbContext).add(category);
-        new IngredientRepositoryImpl(dbContext).add(ingredient);
-        new RecipeRepositoryImpl(dbContext).add(recipe);
-        new UnitRepositoryImpl(dbContext).add(unit);
+        new CategoryRepositoryBaseImpl(dbContext, logger).add(category);
+        new IngredientRepositoryBaseImpl(dbContext, logger).add(ingredient);
+        new RecipeRepositoryBaseImpl(dbContext, logger).add(recipe);
+        new UnitRepositoryBaseImpl(dbContext, logger).add(unit);
     }
 
     @Test
@@ -78,7 +78,7 @@ public class RecipeIngredientRepositoryTest extends DALTestsBase {
         assertInstanceOf(Result.Success.class, addResult, "Original recipe ingredient should be added successfully.");
 
         var updatedRecipeIngredient = new RecipeIngredientEntity(
-                ((Result.Success<RecipeIngredientEntity, String>) addResult).result().id(),
+                ((Result.Success<RecipeIngredientEntity, Error>) addResult).result().id(),
                 ingredient,
                 ingredient.id(),
                 recipe,
@@ -91,9 +91,9 @@ public class RecipeIngredientRepositoryTest extends DALTestsBase {
         assertInstanceOf(Result.Success.class, updateResult, "Recipe ingredient should be updated successfully.");
 
         // Retrieve the updated recipe ingredient
-        var retrievedIngredient = recipeIngredientRepository.getById(((Result.Success<RecipeIngredientEntity, String>) addResult).result().id());
+        var retrievedIngredient = recipeIngredientRepository.getById(((Result.Success<RecipeIngredientEntity, Error>) addResult).result().id());
         assertInstanceOf(Result.Success.class, retrievedIngredient, "Recipe ingredient should be retrievable after update.");
-        assertEquals(250, ((Result.Success<RecipeIngredientEntity, String>) retrievedIngredient).result().quantity(), "Updated quantity should match.");
+        assertEquals(250, ((Result.Success<RecipeIngredientEntity, Error>) retrievedIngredient).result().quantity(), "Updated quantity should match.");
     }
 
     @Test
@@ -113,11 +113,11 @@ public class RecipeIngredientRepositoryTest extends DALTestsBase {
         assertInstanceOf(Result.Success.class, addResult, "Recipe ingredient should be added successfully.");
 
         // Now delete the recipe ingredient
-        var deleteResult = recipeIngredientRepository.delete(((Result.Success<RecipeIngredientEntity, String>) addResult).result().id());
+        var deleteResult = recipeIngredientRepository.delete(((Result.Success<RecipeIngredientEntity, Error>) addResult).result().id());
         assertInstanceOf(Result.Success.class, deleteResult, "Recipe ingredient should be deleted successfully.");
 
         // Try to retrieve the deleted recipe ingredient
-        var retrievedAfterDelete = recipeIngredientRepository.getById(((Result.Success<RecipeIngredientEntity, String>) addResult).result().id());
+        var retrievedAfterDelete = recipeIngredientRepository.getById(((Result.Success<RecipeIngredientEntity, Error>) addResult).result().id());
         assertInstanceOf(Result.Error.class, retrievedAfterDelete, "Retrieving deleted recipe ingredient should fail.");
     }
 
@@ -131,7 +131,7 @@ public class RecipeIngredientRepositoryTest extends DALTestsBase {
         // Retrieve all recipe ingredients
         var allIngredientsResult = recipeIngredientRepository.getAll();
         assertInstanceOf(Result.Success.class, allIngredientsResult, "Should retrieve all recipe ingredients successfully.");
-        assertEquals(2, ((Result.Success<List<RecipeIngredientEntity>, String>) allIngredientsResult).result().size(), "Should return two recipe ingredients.");
+        assertEquals(2, ((Result.Success<List<RecipeIngredientEntity>, Error>) allIngredientsResult).result().size(), "Should return two recipe ingredients.");
     }
 
     @Test

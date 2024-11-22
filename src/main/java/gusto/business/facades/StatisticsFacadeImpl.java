@@ -5,13 +5,12 @@ import gusto.business.mappers.RecipeMapper;
 import gusto.business.models.RecipeListModel;
 import gusto.business.models.StatisticsDetailModel;
 import gusto.business.models.StatisticsListModel;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.entities.CategoryEntity;
 import gusto.persistence.entities.RecipeEntity;
 import gusto.persistence.repository.interfaces.CategoryRepository;
 import gusto.persistence.repository.interfaces.RecipeRepository;
-import gusto.persistence.unitofwork.exceptions.UnitOfWorkException;
 import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
 import gusto.persistence.unitofwork.interfaces.UnitOfWork;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,12 +48,11 @@ public class StatisticsFacadeImpl extends FacadeBaseImpl implements gusto.busine
             var categoryCounts = countRecipesPerCategory(recipes);
 
             return generateCategoryStats(categoryRepository, categoryCounts, recipes.size());
-        } catch (UnitOfWorkException e) {
-            logger.logError(ErrorMessageFormatter.formatError("Error creating UnitOfWork: " + e.getMessage()));
         } catch (Exception e) {
-            logger.logError(ErrorMessageFormatter.formatError("Unexpected error in getRecipeCountByCategory: " + e.getMessage()));
+            var error = new Error(e);
+            logger.logError(error.getMessage());
+            return new ArrayList<>();
         }
-        return new ArrayList<>();
     }
 
     @Override
@@ -65,10 +63,11 @@ public class StatisticsFacadeImpl extends FacadeBaseImpl implements gusto.busine
 
     private List<RecipeEntity> fetchRecipes(RecipeRepository recipeRepository) {
         var recipeEntityResult = recipeRepository.getAll();
-        if (recipeEntityResult instanceof Result.Success<List<RecipeEntity>, String> success) {
+        if (recipeEntityResult instanceof Result.Success<List<RecipeEntity>, Error> success) {
             return success.result();
         }
-        logger.logError(ErrorMessageFormatter.formatError("Error fetching recipes"));
+        var error = new Error(new Exception());
+        logger.logError(error.getMessage());
         return new ArrayList<>();
     }
 
@@ -88,10 +87,11 @@ public class StatisticsFacadeImpl extends FacadeBaseImpl implements gusto.busine
 
     private CategoryEntity fetchCategory(CategoryRepository categoryRepository, Integer categoryId) {
         var categoryEntityResult = categoryRepository.getById(categoryId);
-        if (categoryEntityResult instanceof Result.Success<CategoryEntity, String> catSuccess) {
+        if (categoryEntityResult instanceof Result.Success<CategoryEntity, Error> catSuccess) {
             return catSuccess.result();
         }
-        logger.logError(ErrorMessageFormatter.formatError("Error fetching category with ID " + categoryId));
+        var error = new Error(new Exception());
+        logger.logError(error.getMessage());
         return null;
     }
 
@@ -108,9 +108,9 @@ public class StatisticsFacadeImpl extends FacadeBaseImpl implements gusto.busine
     private List<RecipeEntity> fillRecipeEntityCategoriesList(UnitOfWork unitOfWork, List<RecipeEntity> recipeEntities) {
         List<Integer> recipeIds = recipeEntities.stream().map(RecipeEntity::id).toList();
         var categoryRepository = unitOfWork.getRepository(CategoryRepository.class);
-        Result<Map<Integer, CategoryEntity>, String> recipeCategoriesResult = categoryRepository.getCategoriesByRecipeIds(recipeIds);
+        Result<Map<Integer, CategoryEntity>, Error> recipeCategoriesResult = categoryRepository.getCategoriesByRecipeIds(recipeIds);
 
-        if (!(recipeCategoriesResult instanceof Result.Success<Map<Integer, CategoryEntity>, String> recipeCategories)) {
+        if (!(recipeCategoriesResult instanceof Result.Success<Map<Integer, CategoryEntity>, Error> recipeCategories)) {
             return recipeEntities;
         }
 

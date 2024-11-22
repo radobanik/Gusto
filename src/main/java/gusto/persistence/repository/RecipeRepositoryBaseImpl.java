@@ -1,7 +1,8 @@
 package gusto.persistence.repository;
 
 import com.github.sviperll.result4j.Result;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
+import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.database.interfaces.DbContext;
 import gusto.persistence.entities.RecipeEntity;
 import gusto.persistence.repository.interfaces.RecipeRepository;
@@ -14,16 +15,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Repository
-public class RecipeRepositoryImpl extends BaseRepository implements RecipeRepository {
-    private final DbContext dbContext;
+public class RecipeRepositoryBaseImpl extends RepositoryBase implements RecipeRepository {
 
     @Autowired
-    public RecipeRepositoryImpl(DbContext dbContext) {
-        this.dbContext = dbContext;
+    public RecipeRepositoryBaseImpl(DbContext dbContext, Logger logger) {
+        super(dbContext, logger);
     }
 
     @Override
-    public Result<RecipeEntity, String> add(RecipeEntity recipe) {
+    public Result<RecipeEntity, Error> add(RecipeEntity recipe) {
         final String sql = "INSERT INTO recipes (name, description, category_id, instructions, portions, preparation_time, last_change) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection conn = dbContext.getConnection();
@@ -38,7 +38,7 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
             stmt.setTimestamp(7, Timestamp.valueOf(LocalDateTime.now()));
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));
+                return logAndReturnError(new Error(new Exception("No rows were inserted.")));
             }
 
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
@@ -46,15 +46,15 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
                     int generatedId = generatedKeys.getInt(1);
                     return Result.success(new RecipeEntity(generatedId, recipe.name(), recipe.description(), recipe.recipeIngredients(), recipe.category(), recipe.categoryId(), recipe.instructions(), recipe.portions(), recipe.preparationTime(), LocalDateTime.now()));
                 }
-                return Result.error(ErrorMessageFormatter.formatError("Insert succeeded, but no ID was obtained."));
+                return logAndReturnError(new Error(new Exception("Insert succeeded, but no ID was obtained.")));
             }
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<RecipeEntity, String> update(RecipeEntity recipe) {
+    public Result<RecipeEntity, Error> update(RecipeEntity recipe) {
         final String sql = "UPDATE recipes SET name = ?, description = ?, category_id = ?, instructions = ?, portions = ?, preparation_time = ? WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -69,17 +69,17 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
             stmt.setInt(7, recipe.id());
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("Update failed, no recipe found with the given ID."));
+                return logAndReturnError(new Error(new Exception("Update failed, no recipe found with the given ID.")));
             }
 
             return Result.success(recipe);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<Void, String> delete(int id) {
+    public Result<Void, Error> delete(int id) {
         final String sql = "DELETE FROM recipes WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -88,17 +88,17 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
             stmt.setInt(1, id);
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No recipe found with the given ID."));
+                return logAndReturnError(new Error(new Exception("No recipe found with the given ID.")));
             }
 
             return Result.success(null);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<RecipeEntity, String> getById(int id) {
+    public Result<RecipeEntity, Error> getById(int id) {
         final String sql = "SELECT * FROM recipes WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -107,18 +107,18 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
 
-            if (rs.next()) {
-                return Result.success(mapRowToRecipe(rs));
-            } else {
-                return Result.error(ErrorMessageFormatter.formatError(String.format("Recipe with id %d not found.", id)));
+            if (!rs.next()) {
+                return logAndReturnError(new Error(new Exception(String.format("Recipe with id %d not found.", id))));
             }
+
+            return Result.success(mapRowToRecipe(rs));
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<List<RecipeEntity>, String> getAll() {
+    public Result<List<RecipeEntity>, Error> getAll() {
         final String sql = "SELECT * FROM recipes";
         List<RecipeEntity> recipes = new ArrayList<>();
 
@@ -132,12 +132,12 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
 
             return Result.success(recipes);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<RecipeEntity, String> getByName(String name) {
+    public Result<RecipeEntity, Error> getByName(String name) {
         final String sql = "SELECT * FROM recipes WHERE name = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -147,17 +147,17 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
             ResultSet rs = stmt.executeQuery();
 
             if (!rs.next()) {
-                return Result.error(ErrorMessageFormatter.formatError(String.format("Recipe with name '%s' not found.", name)));
+                return new Result.Error<>(new Error(new Exception(String.format("Recipe with name '%s' not found.", name))));
             }
 
             return Result.success(mapRowToRecipe(rs));
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<List<RecipeEntity>, String> getAllByCategoryId(int categoryId) {
+    public Result<List<RecipeEntity>, Error> getAllByCategoryId(int categoryId) {
         final String sql = "SELECT * FROM recipes WHERE category_id = ?";
 
         List<RecipeEntity> recipes = new ArrayList<>();
@@ -175,7 +175,7 @@ public class RecipeRepositoryImpl extends BaseRepository implements RecipeReposi
 
             return Result.success(recipes);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
