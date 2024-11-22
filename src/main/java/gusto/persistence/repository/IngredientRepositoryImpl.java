@@ -1,7 +1,8 @@
 package gusto.persistence.repository;
 
 import com.github.sviperll.result4j.Result;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
+import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.database.interfaces.DbContext;
 import gusto.persistence.entities.IngredientEntity;
 import gusto.persistence.repository.interfaces.IngredientRepository;
@@ -14,15 +15,14 @@ import java.util.List;
 
 @Repository
 public class IngredientRepositoryImpl extends BaseRepository implements IngredientRepository {
-    private final DbContext dbContext;
 
     @Autowired
-    public IngredientRepositoryImpl(DbContext dbContext) {
-        this.dbContext = dbContext;
+    public IngredientRepositoryImpl(DbContext dbContext, Logger logger) {
+        super(dbContext, logger);
     }
 
     @Override
-    public Result<IngredientEntity, String> add(IngredientEntity ingredient) {
+    public Result<IngredientEntity, Error> add(IngredientEntity ingredient) {
         final String insertSql = "INSERT INTO ingredients (name, kcal) VALUES (?, ?)";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
@@ -31,7 +31,7 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
             stmt.setInt(2, ingredient.kcal());
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));
+                return logAndReturnError(new Error(new Exception("No rows were inserted.")));
             }
 
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
@@ -39,16 +39,16 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
                     int generatedId = generatedKeys.getInt(1);
                     return Result.success(new IngredientEntity(generatedId, ingredient.name(), ingredient.kcal()));
                 } else {
-                    return Result.error(ErrorMessageFormatter.formatError("Insert succeeded, but no ID was obtained."));
+                    return logAndReturnError(new Error(new Exception("Insert succeeded, but no ID was obtained.")));
                 }
             }
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<IngredientEntity, String> update(IngredientEntity ingredient) {
+    public Result<IngredientEntity, Error> update(IngredientEntity ingredient) {
         final String updateSql = "UPDATE ingredients SET name = ?, kcal = ? WHERE id = ?";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(updateSql)) {
@@ -58,17 +58,17 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
             stmt.setInt(3, ingredient.id());
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("Update failed, no ingredient found with the given ID."));
+                return logAndReturnError(new Error(new Exception("Update failed, no ingredient found with the given ID.")));
             }
 
             return Result.success(new IngredientEntity(ingredient.id(), ingredient.name(), ingredient.kcal()));
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<Void, String> delete(int id) {
+    public Result<Void, Error> delete(int id) {
         final String deleteSql = "DELETE FROM ingredients WHERE id = ?";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(deleteSql)) {
@@ -76,17 +76,17 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
             stmt.setInt(1, id);
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No ingredient found with the given ID."));
+                return logAndReturnError(new Error(new Exception("No ingredient found with the given ID.")));
             }
 
             return Result.success(null);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<IngredientEntity, String> getById(int id) {
+    public Result<IngredientEntity, Error> getById(int id) {
         final String selectSql = "SELECT * FROM ingredients WHERE id = ?";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(selectSql)) {
@@ -95,7 +95,7 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
             ResultSet rs = stmt.executeQuery();
 
             if (!WasOperationSuccessful(rs.next())) {
-                return Result.error(ErrorMessageFormatter.formatError(String.format("Ingredient with id %d not found.", id)));
+                return logAndReturnError(new Error(new Exception(String.format("Ingredient with id %d not found.", id))));
             }
 
             return Result.success(new IngredientEntity(
@@ -104,12 +104,12 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
                     rs.getInt("kcal")
             ));
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<IngredientEntity, String> getByName(String name) {
+    public Result<IngredientEntity, Error> getByName(String name) {
         final String selectSql = "SELECT * FROM ingredients WHERE name = ?";
         try (Connection conn = dbContext.getConnection();
              PreparedStatement stmt = conn.prepareStatement(selectSql)) {
@@ -118,8 +118,7 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
             ResultSet rs = stmt.executeQuery();
 
             if (!WasOperationSuccessful(rs.next())) {
-                return Result.error(ErrorMessageFormatter.formatError(
-                        String.format("Ingredient with name '%s' not found.", name)));
+                return logAndReturnError(new Error(new Exception(String.format("Ingredient with name '%s' not found.", name))));
             }
 
             return Result.success(new IngredientEntity(
@@ -128,13 +127,13 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
                     rs.getInt("kcal")
             ));
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 
 
     @Override
-    public Result<List<IngredientEntity>, String> getAll() {
+    public Result<List<IngredientEntity>, Error> getAll() {
         final String query = "SELECT * FROM ingredients";
         try (Connection conn = dbContext.getConnection();
              Statement stmt = conn.createStatement()) {
@@ -152,7 +151,7 @@ public class IngredientRepositoryImpl extends BaseRepository implements Ingredie
 
             return Result.success(ingredients);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError("Database error: " + e.getMessage()));
+            return logAndReturnError(new Error(e));
         }
     }
 }

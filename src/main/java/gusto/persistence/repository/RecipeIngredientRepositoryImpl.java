@@ -1,7 +1,8 @@
 package gusto.persistence.repository;
 
 import com.github.sviperll.result4j.Result;
-import gusto.common.utils.error_message_formatter.ErrorMessageFormatter;
+import gusto.common.utils.Error;
+import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.database.interfaces.DbContext;
 import gusto.persistence.entities.RecipeIngredientEntity;
 import gusto.persistence.repository.interfaces.RecipeIngredientRepository;
@@ -14,15 +15,14 @@ import java.util.List;
 
 @Repository
 public class RecipeIngredientRepositoryImpl extends BaseRepository implements RecipeIngredientRepository {
-    private final DbContext dbContext;
 
     @Autowired
-    public RecipeIngredientRepositoryImpl(DbContext dbContext) {
-        this.dbContext = dbContext;
+    public RecipeIngredientRepositoryImpl(DbContext dbContext, Logger logger) {
+        super(dbContext, logger);
     }
 
     @Override
-    public Result<RecipeIngredientEntity, String> add(RecipeIngredientEntity entity) {
+    public Result<RecipeIngredientEntity, Error> add(RecipeIngredientEntity entity) {
         final String sql = "INSERT INTO recipe_ingredients (ingredient_id, recipe_id, quantity, unit_id) VALUES (?, ?, ?, ?)";
 
         try (Connection conn = dbContext.getConnection();
@@ -34,7 +34,7 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
             stmt.setInt(4, entity.unitId());
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No rows were inserted."));
+                return logAndReturnError(new Error(new Exception("No rows were inserted.")));
             }
 
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
@@ -42,16 +42,16 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
                     int generatedId = generatedKeys.getInt(1);
                     return Result.success(new RecipeIngredientEntity(generatedId, entity.ingredient(), entity.ingredientId(), entity.recipe(), entity.recipeId(), entity.quantity(), entity.unit(), entity.unitId()));
                 } else {
-                    return Result.error(ErrorMessageFormatter.formatError("Insert succeeded, but no ID was obtained."));
+                    return logAndReturnError(new Error(new Exception("Insert succeeded, but no ID was obtained.")));
                 }
             }
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<RecipeIngredientEntity, String> update(RecipeIngredientEntity entity) {
+    public Result<RecipeIngredientEntity, Error> update(RecipeIngredientEntity entity) {
         final String sql = "UPDATE recipe_ingredients SET ingredient_id = ?, recipe_id = ?, quantity = ?, unit_id = ? WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -64,17 +64,17 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
             stmt.setInt(5, entity.id());
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("Update failed, no recipe ingredient found with the given ID."));
+                return logAndReturnError(new Error(new Exception("Update failed, no recipe ingredient found with the given ID.")));
             }
 
             return Result.success(entity);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<Void, String> delete(int id) {
+    public Result<Void, Error> delete(int id) {
         final String sql = "DELETE FROM recipe_ingredients WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -83,17 +83,17 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
             stmt.setInt(1, id);
 
             if (!WasOperationSuccessful(stmt.executeUpdate())) {
-                return Result.error(ErrorMessageFormatter.formatError("No recipe ingredient found with the given ID."));
+                return logAndReturnError(new Error(new Exception("No recipe ingredient found with the given ID.")));
             }
 
             return Result.success(null);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<RecipeIngredientEntity, String> getById(int id) {
+    public Result<RecipeIngredientEntity, Error> getById(int id) {
         final String sql = "SELECT * FROM recipe_ingredients WHERE id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -102,18 +102,18 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
             stmt.setInt(1, id);
             ResultSet rs = stmt.executeQuery();
 
-            if (rs.next()) {
-                RecipeIngredientEntity recipeIngredient = new RecipeIngredientEntity(id, null, rs.getInt("ingredient_id"), null, rs.getInt("recipe_id"), rs.getDouble("quantity"), null, rs.getInt("unit_id"));
-                return Result.success(recipeIngredient);
+            if (!rs.next()) {
+                return logAndReturnError(new Error(new Exception(String.format("Recipe ingredient with id %d not found.", id))));
             }
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Recipe ingredient with id %d not found.", id)));
+            RecipeIngredientEntity recipeIngredient = new RecipeIngredientEntity(id, null, rs.getInt("ingredient_id"), null, rs.getInt("recipe_id"), rs.getDouble("quantity"), null, rs.getInt("unit_id"));
+            return Result.success(recipeIngredient);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<List<RecipeIngredientEntity>, String> getAll() {
+    public Result<List<RecipeIngredientEntity>, Error> getAll() {
         final String sql = "SELECT * FROM recipe_ingredients";
 
         try (Connection conn = dbContext.getConnection();
@@ -129,12 +129,12 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
 
             return Result.success(ingredients);
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<List<RecipeIngredientEntity>, String> getByIngredientId(int ingredientId) {
+    public Result<List<RecipeIngredientEntity>, Error> getByIngredientId(int ingredientId) {
         final String sql = "SELECT * FROM recipe_ingredients WHERE ingredient_id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -162,12 +162,12 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
                 return Result.success(ingredients);
             }
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<List<RecipeIngredientEntity>, String> getByRecipeId(int recipeId) {
+    public Result<List<RecipeIngredientEntity>, Error> getByRecipeId(int recipeId) {
         final String sql = "SELECT * FROM recipe_ingredients WHERE recipe_id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -194,12 +194,12 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
                 return Result.success(ingredients);
             }
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<List<RecipeIngredientEntity>, String> getByUnitId(int unitId) {
+    public Result<List<RecipeIngredientEntity>, Error> getByUnitId(int unitId) {
         final String sql = "SELECT * FROM recipe_ingredients WHERE unit_id = ?";
 
         try (Connection conn = dbContext.getConnection();
@@ -227,12 +227,12 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
                 return Result.success(ingredients);
             }
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
     }
 
     @Override
-    public Result<Void, String> deleteByRecipeId(int recipeId) {
+    public Result<Void, Error> deleteByRecipeId(int recipeId) {
         final String sql = "DELETE FROM recipe_ingredients WHERE recipe_id = ?";
 
         try {
@@ -242,7 +242,7 @@ public class RecipeIngredientRepositoryImpl extends BaseRepository implements Re
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            return Result.error(ErrorMessageFormatter.formatError(String.format("Database error: %s", e.getMessage())));
+            return logAndReturnError(new Error(e));
         }
 
         return Result.success(null);
