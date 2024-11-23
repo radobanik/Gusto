@@ -4,6 +4,7 @@ import gusto.AppContext;
 import gusto.app.model.tableModels.StatisticsTableModel;
 import gusto.app.renderers.CategoryBaseRenderer;
 import gusto.app.renderers.PercentageRenderer;
+import gusto.app.view.interfaces.Refreshable;
 import gusto.business.facades.StatisticsFacadeImpl;
 
 import javax.swing.*;
@@ -11,7 +12,7 @@ import javax.swing.*;
 /**
  * Panel for Statistics tab
  */
-public class StatisticsPanel extends JPanel {
+public class StatisticsPanel extends JPanel implements Refreshable {
 
     private final StatisticsFacadeImpl facade;
     private StatisticsTableModel model;

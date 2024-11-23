@@ -1,11 +1,12 @@
 package gusto.app.model.tableModels;
 
 import gusto.app.controller.ModelDialogController;
+import gusto.app.view.interfaces.Refreshable;
 
 import javax.swing.table.AbstractTableModel;
 import java.util.List;
 
-public abstract class MainTableModel extends AbstractTableModel {
+public abstract class MainTableModel extends AbstractTableModel implements Refreshable {
 
     public abstract ModelDialogController<?, ?> getDialog(Object baseInstance);
 
@@ -16,6 +17,4 @@ public abstract class MainTableModel extends AbstractTableModel {
     public abstract void updateRow(int row, Object instance);
 
     public abstract void deleteRows(List<Object> instances);
-
-    public abstract void refresh();
 }

@@ -37,6 +37,6 @@ public final class EditAction extends AbstractAction {
         var dialog = tableModel.getDialog( instance);
         var updatedInstance = dialog.showDialog(null, "Edit");
         updatedInstance.ifPresent(o -> tableModel.updateRow(selectedRows[0], o));
-        this.mainPanel.updateFooter();
+        this.mainPanel.refreshFooter();
     }
 }

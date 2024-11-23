@@ -108,7 +108,7 @@ public class MainWindow {
 
             var panel = MainWindow.this.panels.get(tabbedPane.getSelectedIndex());
             if (panel instanceof MainPanel) {
-                ((MainPanel) panel).updateFooter();
+                ((MainPanel) panel).refreshFooter();
             }
         });
         return addItem;
@@ -116,12 +116,12 @@ public class MainWindow {
 
     public void refresh() {
         for (int i = 0; i < panels.size(); i++) {
-            if (panels.get(i) instanceof StatisticsPanel) {
+            if (i == panels.size() - 1) {
                 ((StatisticsPanel) panels.get(i)).refresh();
                 continue;
             }
             tabModels.get(i).refresh();
-            ((MainPanel) panels.get(i)).updateFooter();
+            ((MainPanel) panels.get(i)).refreshFooter();
         }
     }
 
