@@ -1,7 +1,12 @@
 package gusto.app.actions;
 
+import gusto.AppContext;
+import gusto.app.controller.RecipeDetailDialogController;
+import gusto.app.model.tableModels.MainTableModel;
 import gusto.app.utils.Icons;
 import gusto.app.view.panels.MainPanel;
+import gusto.business.facades.RecipeFacadeImpl;
+import gusto.business.models.RecipeListModel;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -25,6 +30,12 @@ public class RecipeDetailAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         int row = table.getSelectedRow();
-        System.out.println(row);
+        var rowIndex = table.convertRowIndexToModel(row);
+        RecipeListModel instance = (RecipeListModel) ((MainTableModel)table.getModel()).getEntity(rowIndex);
+
+        var detailInstance = AppContext.getClass(RecipeFacadeImpl.class).getByName(instance.name()).discardError().get();
+
+        var dialogController = new RecipeDetailDialogController(detailInstance);
+        dialogController.showDialog(null, "Detail");
     }
 }
