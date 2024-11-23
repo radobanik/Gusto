@@ -3,7 +3,9 @@ package gusto.app.view.panels;
 import gusto.app.actions.AddAction;
 import gusto.app.actions.DeleteAction;
 import gusto.app.actions.EditAction;
+import gusto.app.actions.RecipeDetailAction;
 import gusto.app.controller.FilterDialogController;
+import gusto.app.model.tableModels.MainTableModel;
 import gusto.app.model.tableModels.RecipeTableModel;
 import gusto.app.renderers.RecipeCategoryRenderer;
 import gusto.business.facades.CategoryFacadeImpl;
@@ -12,6 +14,8 @@ import gusto.business.models.CategoryModel;
 import gusto.business.models.RecipeFilterModel;
 
 import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Optional;
@@ -27,6 +31,15 @@ public class RecipePanel extends MainPanel {
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
         table.addMouseListener(new MouseAdapter() {
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (SwingUtilities.isRightMouseButton(e)) {
+                    table.clearSelection();
+                    int row = table.rowAtPoint(e.getPoint());
+                    table.setRowSelectionInterval(row, row);
+                }
+            }
 
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -49,6 +62,10 @@ public class RecipePanel extends MainPanel {
         this.deleteAction = new DeleteAction(this, table);
         this.deleteAction.setEnabled(false);
         toolBar.add(deleteAction);
+
+        this.popupMenu.addSeparator();
+        this.popupMenu.add(new RecipeDetailAction(table, this));
+
 
         table.setComponentPopupMenu(popupMenu);
 

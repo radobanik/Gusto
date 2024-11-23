@@ -56,7 +56,6 @@ public class MainPanel extends JPanel implements HasRefreshableFooter {
      * @param sl SpringLayout used in Panel
      */
     protected void organizeUI(SpringLayout sl) {
-        this.popupMenu.add(addAction);
         this.popupMenu.add(editAction);
         this.popupMenu.add(deleteAction);
 
