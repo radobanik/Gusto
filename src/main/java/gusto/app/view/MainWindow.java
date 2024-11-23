@@ -102,7 +102,7 @@ public class MainWindow {
     private JMenuItem createAddMenuItem(String name, MainTableModel model) {
         var addItem = new JMenuItem(name);
         addItem.addActionListener(e -> {
-            var dialog = model.getDialog(null, null);
+            var dialog = model.getDialog(null);
             var instance = dialog.showDialog(null, "Add");
             instance.ifPresent(model::addRow);
 

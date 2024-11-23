@@ -3,7 +3,6 @@ package gusto.app.model.tableModels;
 import gusto.app.controller.IngredientDialogController;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.model.Column;
-import gusto.app.utils.ModelGenerator;
 import gusto.business.facades.IngredientFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.IngredientModel;
@@ -59,7 +58,7 @@ public class IngredientTableModel extends MainTableModel {
     }
 
     @Override
-    public ModelDialogController<?, ?> getDialog(ModelGenerator modelGenerator, Object baseInstance) {
+    public ModelDialogController<?, ?> getDialog(Object baseInstance) {
         var instance = (IngredientModel) baseInstance;
         var controller = IngredientDialogController.build();
         if (instance != null) {
