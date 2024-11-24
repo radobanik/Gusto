@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class DbContextFactoryImpl implements DbContextFactory<DbContext> {
-    private ConfigLoader configLoader;
     private final DatabaseSeeder databaseSeeder;
+    private ConfigLoader configLoader;
 
     @Autowired
     public DbContextFactoryImpl(ConfigLoader configLoader, DatabaseSeeder databaseSeeder) {
