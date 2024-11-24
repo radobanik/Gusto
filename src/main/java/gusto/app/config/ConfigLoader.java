@@ -44,7 +44,8 @@ public class ConfigLoader {
         String jdbcUrl = properties.getProperty("jdbc.url");
         String user = properties.getProperty("jdbc.user");
         String password = properties.getProperty("jdbc.password");
+        String shouldSeedInitialData = properties.getProperty("shouldSeedInitialData");
 
-        return new DatabaseConfig(jdbcUrl, user, password);
+        return new DatabaseConfig(jdbcUrl, user, password, shouldSeedInitialData);
     }
 }

@@ -4,16 +4,20 @@ import gusto.app.config.ConfigLoader;
 import gusto.persistence.database.H2DbContext;
 import gusto.persistence.database.factories.interfaces.DbContextFactory;
 import gusto.persistence.database.interfaces.DbContext;
+import gusto.persistence.seeder.DatabaseSeeder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DbContextFactoryImpl implements DbContextFactory<DbContext> {
     private ConfigLoader configLoader;
+    private final DatabaseSeeder databaseSeeder;
 
     @Autowired
-    public DbContextFactoryImpl(ConfigLoader configLoader) {
+    public DbContextFactoryImpl(ConfigLoader configLoader, DatabaseSeeder databaseSeeder) {
         this.configLoader = configLoader;
+        this.databaseSeeder = databaseSeeder;
+        SeedDatabase();
     }
 
     public DbContext CreateDbContext() {
@@ -23,6 +27,16 @@ public class DbContextFactoryImpl implements DbContextFactory<DbContext> {
     @Autowired
     public void setConfigLoader(ConfigLoader configLoader) {
         this.configLoader = configLoader;
+    }
+
+    private void SeedDatabase() {
+        if (configLoader.getDatabaseConfig().shouldSeedInitialData()) {
+            var dbContext = CreateDbContext();
+
+            dbContext.initializeDatabase();
+
+            databaseSeeder.SeedDatabase();
+        }
     }
 }
 
