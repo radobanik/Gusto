@@ -17,10 +17,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Repository
-public class CategoryRepositoryBaseImpl extends RepositoryBase implements CategoryRepository {
+public class CategoryRepositoryImpl extends RepositoryBase implements CategoryRepository {
 
     @Autowired
-    public CategoryRepositoryBaseImpl(DbContext dbContext, Logger logger) {
+    public CategoryRepositoryImpl(DbContext dbContext, Logger logger) {
         super(dbContext, logger);
     }
 

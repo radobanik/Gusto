@@ -1,6 +1,7 @@
 package gusto.app.view.panels;
 
 import gusto.AppContext;
+import gusto.app.view.interfaces.HasRefreshableFooter;
 import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 
@@ -13,7 +14,7 @@ import java.awt.event.MouseEvent;
 /**
  * Main Panel used as a single tab inside JTabbedPane
  */
-public class MainPanel extends JPanel {
+public class MainPanel extends JPanel implements HasRefreshableFooter {
     public final JPopupMenu popupMenu;
     public final JToolBar toolBar;
     public final JLabel footerLabel;
@@ -39,13 +40,13 @@ public class MainPanel extends JPanel {
         this.setLayout(new SpringLayout());
 
         this.footerLabel = new JLabel();
-        updateFooter();
+        refreshFooter();
     }
 
     /**
      * Update number of Recipes present (called after execution of Add and Delete actions)
      */
-    public void updateFooter() {
+    public void refreshFooter() {
         this.footerLabel.setText("Number of Recipes: " + facadeFactory.createFacade(RecipeFacadeImpl.class).getAll().discardError().get().size());
     }
 
@@ -55,7 +56,6 @@ public class MainPanel extends JPanel {
      * @param sl SpringLayout used in Panel
      */
     protected void organizeUI(SpringLayout sl) {
-        this.popupMenu.add(addAction);
         this.popupMenu.add(editAction);
         this.popupMenu.add(deleteAction);
 

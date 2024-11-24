@@ -8,6 +8,7 @@ public final class Icons {
     public static final Icon ADD_ICON = createIcon("/images/add.png");
     public static final Icon EDIT_ICON = createIcon("/images/edit.png");
     public static final Icon DELETE_ICON = createIcon("/images/delete.png");
+    public static final Icon RECIPE_DETAIL_ICON = createIcon("/images/detail.png");
 
     public static final Icon IMPORT_ICON = createIcon("/images/import.png");
     public static final Icon EXPORT_ICON = createIcon("/images/export.png");

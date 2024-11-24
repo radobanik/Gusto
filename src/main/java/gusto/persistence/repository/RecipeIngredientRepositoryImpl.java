@@ -14,10 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Repository
-public class RecipeIngredientRepositoryBaseImpl extends RepositoryBase implements RecipeIngredientRepository {
+public class RecipeIngredientRepositoryImpl extends RepositoryBase implements RecipeIngredientRepository {
 
     @Autowired
-    public RecipeIngredientRepositoryBaseImpl(DbContext dbContext, Logger logger) {
+    public RecipeIngredientRepositoryImpl(DbContext dbContext, Logger logger) {
         super(dbContext, logger);
     }
 
