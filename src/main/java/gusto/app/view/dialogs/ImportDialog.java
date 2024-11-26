@@ -1,5 +1,6 @@
 package gusto.app.view.dialogs;
 
+import gusto.app.model.ImportMode;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -13,7 +14,8 @@ public class ImportDialog extends EntityDialog {
     private final JButton openFileChooser = new JButton("Select file");
     private final JFileChooser fileChooser = new JFileChooser();
     private final JRadioButton overwrite = new JRadioButton("Overwrite conflicting entities");
-    private final JRadioButton ignore = new JRadioButton("Skip conflicting entities");
+    private final JRadioButton skip = new JRadioButton("Skip conflicting entities");
+    private final JRadioButton abort = new JRadioButton("Abort entire import on any conflict");
     private File file = null;
 
     public ImportDialog() {
@@ -37,13 +39,14 @@ public class ImportDialog extends EntityDialog {
         fileChooser.setApproveButtonText("Open");
 
         panel.add(overwrite, "grow, wrap");
-        panel.add(ignore, "grow, wrap");
-
+        panel.add(skip, "grow, wrap");
+        panel.add(abort, "grow, wrap");
         add(panel);
 
         ButtonGroup bg = new ButtonGroup();
         bg.add(overwrite);
-        bg.add(ignore);
+        bg.add(skip);
+        bg.add(abort);
         overwrite.setSelected(true);
     }
 
@@ -51,7 +54,13 @@ public class ImportDialog extends EntityDialog {
         return file;
     }
 
-    public boolean overwrite() {
-        return overwrite.isSelected();
+    public ImportMode getImportMode() {
+        if (overwrite.isSelected()) {
+            return ImportMode.OVERWRITE;
+        } else if (skip.isSelected()) {
+            return ImportMode.SKIP;
+        }
+
+        return ImportMode.ABORT;
     }
 }
