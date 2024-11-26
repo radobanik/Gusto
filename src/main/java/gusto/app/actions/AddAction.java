@@ -35,5 +35,6 @@ public final class AddAction extends AbstractAction {
         var instance = dialog.showDialog(frame, "Add");
         instance.ifPresent(tableModel::addRow);
         this.panel.refreshFooter();
+        panel.lastSelectedIndex = -1;
     }
 }

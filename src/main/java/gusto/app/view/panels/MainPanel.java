@@ -24,7 +24,7 @@ public class MainPanel extends JPanel implements HasRefreshableFooter {
     public Action editAction;
     public Action deleteAction;
     public JScrollPane tableScrollPane;
-    protected int lastSelectedIndex = -1;
+    public int lastSelectedIndex = -1;
 
     public MainPanel(JFrame frame) {
         this.frame = frame;

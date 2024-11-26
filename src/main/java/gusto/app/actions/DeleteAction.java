@@ -35,5 +35,7 @@ public final class DeleteAction extends AbstractAction {
         var instances = Arrays.stream(table.getSelectedRows()).map(table::convertRowIndexToModel).mapToObj(tableModel::getEntity).toList();
         tableModel.deleteRows(instances);
         this.panel.refreshFooter();
+        table.changeSelection(-1, -1, false, false);
+        panel.lastSelectedIndex = -1;
     }
 }
