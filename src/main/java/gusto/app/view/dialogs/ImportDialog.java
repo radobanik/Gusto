@@ -1,6 +1,7 @@
 package gusto.app.view.dialogs;
 
 import gusto.app.model.ImportMode;
+import gusto.app.utils.utils;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -37,6 +38,8 @@ public class ImportDialog extends EntityDialog {
 
         fileChooser.setDialogTitle("Select file");
         fileChooser.setApproveButtonText("Open");
+        fileChooser.setAcceptAllFileFilterUsed(false);
+        fileChooser.setFileFilter(utils.createFileFilter(".json"));
 
         panel.add(overwrite, "grow, wrap");
         panel.add(skip, "grow, wrap");

@@ -32,7 +32,11 @@ public class ExportController extends ModelDialogController<Boolean, ExportDialo
 
         var loader = AppContext.getClass(RecipeLoader.class);
         try {
-            loader.exportRecipes(file.getAbsolutePath(), exportFilteredOnly ? filterModel : null);
+            String path = file.getAbsolutePath();
+            if (!path.endsWith(".json")) {
+                path = path + ".json";
+            }
+            loader.exportRecipes(path, exportFilteredOnly ? filterModel : null);
         } catch (IllegalArgumentException e) {
             showWarning(e.getMessage());
             return false;

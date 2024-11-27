@@ -1,6 +1,9 @@
 package gusto.app.utils;
 
 import java.awt.*;
+import javax.swing.filechooser.FileFilter;
+import java.io.File;
+import java.util.Collection;
 import java.util.Optional;
 
 import static java.lang.Math.pow;
@@ -18,7 +21,6 @@ public class utils {
         double lightLuminance = calculateLuminance(Color.white);
         double darkLuminance = calculateLuminance(Color.black);
         double currentColorLuminance = calculateLuminance(backgroundColor);
-
 
         double currentLight = (lightLuminance + 0.05) / (currentColorLuminance + 0.05);
         double currentDark = (currentColorLuminance + 0.05) / (darkLuminance + 0.05);
@@ -72,5 +74,51 @@ public class utils {
         }
 
         return optional.get().toString();
+    }
+
+    public static FileFilter createFileFilter(String extension) {
+        return new FileFilter() {
+            @Override
+            public boolean accept(File file) {
+                if (file.isDirectory()) {
+                    return true;
+                }
+
+                return file.getName().toLowerCase().endsWith(extension);
+            }
+
+            @Override
+            public String getDescription() {
+                return String.format("Allowed extension: %s", extension);
+            }
+        };
+    }
+
+    public static FileFilter createFileFilter(Collection<String> extensions) {
+        return new FileFilter() {
+            @Override
+            public boolean accept(File file) {
+                if (file.isDirectory()) {
+                    return true;
+                }
+
+                String fileName = file.getName().toLowerCase();
+                return extensions.stream().anyMatch(fileName::endsWith);
+            }
+
+            @Override
+            public String getDescription() {
+                StringBuilder sb = new StringBuilder("Allowed extensions");
+                boolean isStart = true;
+                for (String e : extensions) {
+                    if (!isStart) {
+                        sb.append(", ");
+                    }
+                    sb.append(e);
+                }
+
+                return sb.toString();
+            }
+        };
     }
 }
