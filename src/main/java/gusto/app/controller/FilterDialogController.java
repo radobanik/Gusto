@@ -36,7 +36,7 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
         super(new FilterDialog());
         this.factory = factory;
 
-        JButton clearFilterButton = new JButton("Cancel filter");
+        JButton clearFilterButton = new JButton("Clear filter");
         clearFilterButton.addActionListener(e -> clearFilter());
         super.addButton(clearFilterButton);
     }
