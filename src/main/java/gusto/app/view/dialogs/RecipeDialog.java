@@ -33,7 +33,7 @@ public class RecipeDialog extends EntityDialog {
     private final ActionContainer add = new ActionContainer("Add", Icons.ADD_ICON);
     private final ActionContainer edit = new ActionContainer("Edit", Icons.EDIT_ICON);
     private final ActionContainer delete = new ActionContainer("Delete", Icons.DELETE_ICON);
-    private final JCheckBox calculateToBaseUnits = new JCheckBox("Calculate to base units");
+    private final JCheckBox calculateToBaseUnits = new JCheckBox("Convert to base units");
     private int lastSelectedRowIndex = -1;
 
 
@@ -77,6 +77,7 @@ public class RecipeDialog extends EntityDialog {
         toolBar.add(delete);
         delete.setEnabled(false);
         toolBar.add(calculateToBaseUnits);
+        toolBar.add(new JLabel("Convert to base units"));
 
         panel.add(toolBar, "wrap, grow, w 400!");
 
