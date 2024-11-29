@@ -2,10 +2,7 @@ package gusto.business.facades;
 
 import com.github.sviperll.result4j.Result;
 import gusto.business.mappers.RecipeMapper;
-import gusto.business.models.IngredientModel;
-import gusto.business.models.RecipeDetailModel;
-import gusto.business.models.RecipeFilterModel;
-import gusto.business.models.RecipeListModel;
+import gusto.business.models.*;
 import gusto.common.utils.Error;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.entities.*;
@@ -221,6 +218,29 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
                     new Error(e),
                     userErrorMessage);
         }
+    }
+
+    @Override
+    public Result<Double, String> getOverallNutritionValue(int id) {
+        final String userErrorMessage = "Error getting Recipe";
+
+        Result<RecipeDetailModel, String> recipeGetResult = get(id);
+        if (recipeGetResult instanceof Result.Success<RecipeDetailModel, String> success) {
+            RecipeDetailModel recipe = success.result();
+            return new Result.Success<>(getOverallNutritionValue(recipe.recipeIngredients()));
+        }
+
+        return new Result.Error<>(userErrorMessage);
+    }
+
+    @Override
+    public Double getOverallNutritionValue(List<RecipeIngredientModel> ingredients) {
+        double total = 0;
+        for (RecipeIngredientModel ing : ingredients) {
+            total += ing.quantity() * ing.ingredient().kcal();
+        }
+
+        return total;
     }
 
     public Result<List<RecipeDetailModel>, String> getFiltered(RecipeFilterModel filter) {
