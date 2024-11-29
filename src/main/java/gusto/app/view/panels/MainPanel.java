@@ -9,6 +9,7 @@ import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import java.awt.*;
 import java.awt.event.InputEvent;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 /**
@@ -61,6 +62,7 @@ public class MainPanel extends JPanel implements HasRefreshableFooter {
 
         this.add(toolBar);
         this.add(tableScrollPane);
+
         this.add(footerLabel);
 
         var tableWidth = ((JTable) tableScrollPane.getViewport().getView()).getColumnCount() * 200;
@@ -112,5 +114,18 @@ public class MainPanel extends JPanel implements HasRefreshableFooter {
 
         this.editAction.setEnabled(selectionModel.getSelectedItemsCount() == 1);
         this.deleteAction.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
+    }
+
+    protected void setTableUnselect(JTable table) {
+        tableScrollPane.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int clickedRow = table.rowAtPoint(e.getPoint());
+                if (clickedRow == -1 || clickedRow >= table.getRowCount()) {
+                    table.clearSelection();
+                    lastSelectedIndex = -1;
+                }
+            }
+        });
     }
 }

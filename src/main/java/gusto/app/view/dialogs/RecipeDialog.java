@@ -88,6 +88,7 @@ public class RecipeDialog extends EntityDialog {
                 int clickedRow = ingredientsTable.rowAtPoint(e.getPoint());
                 if (clickedRow == -1 || clickedRow >= ingredientsTable.getRowCount()) {
                     ingredientsTable.clearSelection();
+                    lastSelectedRowIndex = -1;
                 }
             }
         });

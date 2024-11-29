@@ -31,6 +31,7 @@ public class UnitPanel extends MainPanel {
         table.setDefaultRenderer(Double.class, new DoubleRenderer());
         table.setDefaultRenderer(BaseUnit.class, new BaseUnitRenderer(true));
         this.tableScrollPane = new JScrollPane(table);
+        setTableUnselect(table);
 
         this.addAction = new AddAction(this, model, frame);
         toolBar.add(this.addAction);

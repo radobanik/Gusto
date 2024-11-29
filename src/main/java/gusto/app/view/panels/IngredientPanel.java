@@ -28,6 +28,7 @@ public class IngredientPanel extends MainPanel {
         });
         table.setDefaultRenderer(Integer.class, new IngredientNutritionValueRenderer<>(Integer.class));
         this.tableScrollPane = new JScrollPane(table);
+        setTableUnselect(table);
 
         this.addAction = new AddAction(this, model, frame);
         toolBar.add(this.addAction);
