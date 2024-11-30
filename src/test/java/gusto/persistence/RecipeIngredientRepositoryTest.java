@@ -4,9 +4,10 @@ import com.github.sviperll.result4j.Result;
 import gusto.common.enums.BaseUnit;
 import gusto.common.utils.Error;
 import gusto.persistence.entities.*;
-import gusto.persistence.repository.*;
-import gusto.persistence.repository.IngredientRepositoryBaseImpl;
-import gusto.persistence.repository.UnitRepositoryBaseImpl;
+import gusto.persistence.repository.CategoryRepositoryImpl;
+import gusto.persistence.repository.IngredientRepositoryImpl;
+import gusto.persistence.repository.RecipeRepositoryImpl;
+import gusto.persistence.repository.UnitRepositoryImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,10 +41,10 @@ public class RecipeIngredientRepositoryTest extends DALTestsBase {
     }
 
     private void addSeedEntitiesToDatabase() {
-        new CategoryRepositoryBaseImpl(dbContext, logger).add(category);
-        new IngredientRepositoryBaseImpl(dbContext, logger).add(ingredient);
-        new RecipeRepositoryBaseImpl(dbContext, logger).add(recipe);
-        new UnitRepositoryBaseImpl(dbContext, logger).add(unit);
+        new CategoryRepositoryImpl(dbContext, logger).add(category);
+        new IngredientRepositoryImpl(dbContext, logger).add(ingredient);
+        new RecipeRepositoryImpl(dbContext, logger).add(recipe);
+        new UnitRepositoryImpl(dbContext, logger).add(unit);
     }
 
     @Test
