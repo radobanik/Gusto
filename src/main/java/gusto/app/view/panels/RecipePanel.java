@@ -5,8 +5,8 @@ import gusto.app.actions.DeleteAction;
 import gusto.app.actions.EditAction;
 import gusto.app.actions.RecipeDetailAction;
 import gusto.app.controller.FilterDialogController;
-import gusto.app.model.tableModels.MainTableModel;
 import gusto.app.model.tableModels.RecipeTableModel;
+import gusto.app.renderers.DoubleRenderer;
 import gusto.app.renderers.RecipeCategoryRenderer;
 import gusto.business.facades.CategoryFacadeImpl;
 import gusto.business.facades.IngredientFacadeImpl;
@@ -14,8 +14,6 @@ import gusto.business.models.CategoryModel;
 import gusto.business.models.RecipeFilterModel;
 
 import javax.swing.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Optional;
@@ -52,6 +50,7 @@ public class RecipePanel extends MainPanel {
             }
         });
         table.setDefaultRenderer(CategoryModel.class, new RecipeCategoryRenderer());
+        table.setDefaultRenderer(Double.class, new DoubleRenderer());
         this.tableScrollPane = new JScrollPane(table);
         setTableUnselect(table);
 

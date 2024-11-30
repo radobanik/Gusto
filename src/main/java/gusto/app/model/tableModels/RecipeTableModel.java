@@ -19,7 +19,7 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Name", String.class, RecipeListModel::name),
             Column.readonly("Preparation time", Integer.class, RecipeListModel::preparationTime),
             Column.readonly("Portions", Integer.class, RecipeListModel::portions),
-            Column.readonly("Nutrition value", Double.class, rlm -> this.computeNutritionValue(rlm)),
+            Column.readonly("Nutrition value", Double.class, this::computeNutritionValue),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
     private final RecipeFacadeImpl facade;
