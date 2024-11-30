@@ -40,7 +40,7 @@ public class DatabaseSeeder {
 
     private void seedUnits() {
         for (var unit : seeds.getUnits()) {
-            if (unitRepository.getById(unit.id()).isError()) {
+            if (unitRepository.getByName(unit.name()).isError()) {
                 unitRepository.add(unit);
             }
         }
@@ -48,7 +48,7 @@ public class DatabaseSeeder {
 
     private void seedIngredients() {
         for (var ingredient : seeds.getIngredients()) {
-            if (ingredientRepository.getById(ingredient.id()).isError()) {
+            if (ingredientRepository.getByName(ingredient.name()).isError()) {
                 ingredientRepository.add(ingredient);
             }
 
@@ -57,7 +57,7 @@ public class DatabaseSeeder {
 
     private void seedCategories() {
         for (var category : seeds.getCategories()) {
-            if (categoryRepository.getById(category.id()).isError()) {
+            if (categoryRepository.getByName(category.name()).isError()) {
                 categoryRepository.add(category);
             }
         }
@@ -65,7 +65,7 @@ public class DatabaseSeeder {
 
     private void seedRecipes() {
         for (var recipe : seeds.getRecipes()) {
-            if (recipeRepository.getById(recipe.id()).isError()) {
+            if (recipeRepository.getByName(recipe.name()).isError()) {
                 recipeRepository.add(recipe);
             }
         }
@@ -73,7 +73,7 @@ public class DatabaseSeeder {
 
     private void seedRecipeIngredients() {
         for (var recipeIngredient : seeds.getRecipeIngredients()) {
-            if (recipeIngredientRepository.getById(recipeIngredient.id()).isError()) {
+            if (recipeIngredientRepository.getById(recipeIngredient.id()).isError() && !recipeIngredientRepository.getByIngredientId(recipeIngredient.ingredientId()).isError() && !recipeIngredientRepository.getByRecipeId(recipeIngredient.recipeId()).isError() && !recipeIngredientRepository.getByUnitId(recipeIngredient.unitId()).isError()) {
                 recipeIngredientRepository.add(recipeIngredient);
             }
         }
