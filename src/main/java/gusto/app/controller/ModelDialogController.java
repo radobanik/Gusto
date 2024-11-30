@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public abstract class ModelDialogController<E, D extends EntityDialog> {
     protected final D dialog;
+    protected JFrame parentFrame;
     private final JPanel dialogButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     private Optional<E> modelToReturn = Optional.empty();
 
@@ -16,7 +17,7 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
     }
 
     public Optional<E> showDialog(JFrame parentFrame, String title) {
-
+        this.parentFrame = parentFrame;
 
         JButton ok = new JButton("OK");
         JButton cancel = new JButton("Cancel");
@@ -41,7 +42,6 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
         cancel.addActionListener(ea -> dialogContainer.dispose());
         dialogContainer.pack();
 
-//        var position = new Point(parentFrame.getX() + parentFrame.getWidth() / 2 - dialogContainer.getWidth() / 2, parentFrame.getY());
         dialogContainer.setLocationRelativeTo(parentFrame);
         dialogContainer.setResizable(false);
         dialogContainer.setModal(true);
@@ -60,7 +60,7 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
     protected abstract E getEntity();
 
     protected void showWarning(String warning) {
-        JOptionPane.showMessageDialog(null, warning, "Warning", JOptionPane.WARNING_MESSAGE);
+        JOptionPane.showMessageDialog(this.parentFrame, warning, "Warning", JOptionPane.WARNING_MESSAGE);
     }
 
     public abstract boolean validateAndSave();

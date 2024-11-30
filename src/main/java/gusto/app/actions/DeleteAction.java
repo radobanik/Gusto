@@ -33,7 +33,7 @@ public final class DeleteAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         var instances = Arrays.stream(table.getSelectedRows()).map(table::convertRowIndexToModel).mapToObj(tableModel::getEntity).toList();
-        tableModel.deleteRows(instances);
+        tableModel.deleteRows(instances, this.panel.frame);
         this.panel.refreshFooter();
         table.changeSelection(-1, -1, false, false);
         panel.lastSelectedIndex = -1;

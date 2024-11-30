@@ -2,6 +2,7 @@ package gusto.app.actions;
 
 import gusto.app.controller.ExportController;
 import gusto.app.utils.Icons;
+import gusto.app.view.MainWindow;
 import gusto.business.models.RecipeFilterModel;
 
 import javax.swing.*;
@@ -11,9 +12,12 @@ import java.util.ArrayList;
 import java.util.Optional;
 
 public class ExportAction extends AbstractAction {
+    private final MainWindow mainWindow;
 
-    public ExportAction() {
+    public ExportAction(MainWindow window) {
         super("Export", Icons.EXPORT_ICON);
+
+        this.mainWindow = window;
         putValue(SHORT_DESCRIPTION, "Export a file");
         putValue(MNEMONIC_KEY, KeyEvent.VK_I);
     }
@@ -29,6 +33,6 @@ public class ExportAction extends AbstractAction {
                 Optional.empty())
         );
 
-        exportController.showDialog(null, "Export");
+        exportController.showDialog(mainWindow.frame, "Export");
     }
 }

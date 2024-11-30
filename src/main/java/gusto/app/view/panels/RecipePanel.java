@@ -1,15 +1,18 @@
 package gusto.app.view.panels;
 
+import gusto.AppContext;
 import gusto.app.actions.AddAction;
 import gusto.app.actions.DeleteAction;
 import gusto.app.actions.EditAction;
 import gusto.app.actions.RecipeDetailAction;
 import gusto.app.controller.FilterDialogController;
+import gusto.app.controller.RecipeDetailDialogController;
 import gusto.app.model.tableModels.RecipeTableModel;
 import gusto.app.renderers.DoubleRenderer;
 import gusto.app.renderers.RecipeCategoryRenderer;
 import gusto.business.facades.CategoryFacadeImpl;
 import gusto.business.facades.IngredientFacadeImpl;
+import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.models.CategoryModel;
 import gusto.business.models.RecipeFilterModel;
 
@@ -42,8 +45,10 @@ public class RecipePanel extends MainPanel {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2 && table.getSelectionModel().getSelectedItemsCount() == 1) {
-                    // var recipeDetail = new RecipeDetailDialogController(model.getRecipe(table.convertRowIndexToModel(table.getSelectedRow())));
-                    // recipeDetail.showDialog(null, "Recipe detail");
+                    var instance = model.getRecipe(table.convertRowIndexToModel(table.getSelectedRow()));
+                    var detailInstance = AppContext.getClass(RecipeFacadeImpl.class).getByName(instance.name()).discardError().get();
+                     var recipeDetail = new RecipeDetailDialogController(detailInstance);
+                     recipeDetail.showDialog(frame, "Recipe detail");
                 } else {
                     RecipePanel.this.rowClicked(e, table);
                 }

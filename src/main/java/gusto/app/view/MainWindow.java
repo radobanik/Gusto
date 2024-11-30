@@ -37,7 +37,7 @@ public class MainWindow {
 
         quitAction = new QuitAction();
         importAction = new ImportAction(this);
-        exportAction = new ExportAction();
+        exportAction = new ExportAction(this);
 
         frame.setJMenuBar(createMenuBar());
         frame.pack();
