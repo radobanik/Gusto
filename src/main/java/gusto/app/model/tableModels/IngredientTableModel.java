@@ -1,5 +1,6 @@
 package gusto.app.model.tableModels;
 
+import com.github.sviperll.result4j.Result;
 import gusto.app.controller.IngredientDialogController;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.model.Column;
@@ -90,14 +91,13 @@ public class IngredientTableModel extends MainTableModel {
             IngredientModel instance = (IngredientModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format("Error deleting ingredient %s: %s", instance.name(), response);
+                var message = ((Result.Error<Void,String>) response).error();
                 JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
         }
-        Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((IngredientModel) instance).id()));
-        ingredients = facade.getAll().discardError().get();
-        fireTableDataChanged();
+
+        refresh();
     }
 
     @Override
