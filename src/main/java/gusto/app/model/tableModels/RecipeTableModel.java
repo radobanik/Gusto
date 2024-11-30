@@ -99,7 +99,7 @@ public class RecipeTableModel extends MainTableModel {
             RecipeListModel instance = (RecipeListModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format("Error deleting recipe %s: %s", instance.name(), response);
+                var message = String.format(((Result.Error<Void,String>) response).error());
                 JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }

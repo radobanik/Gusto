@@ -1,5 +1,6 @@
 package gusto.app.model.tableModels;
 
+import com.github.sviperll.result4j.Result;
 import gusto.app.controller.CategoryDialogController;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.model.Column;
@@ -94,7 +95,7 @@ public class CategoryTableModel extends MainTableModel {
             CategoryModel instance = (CategoryModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format("Error deleting category %s: %s", instance.name(), response);
+                var message = String.format(((Result.Error<Void,String>) response).error());
                 JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }

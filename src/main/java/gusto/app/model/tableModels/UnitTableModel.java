@@ -1,5 +1,6 @@
 package gusto.app.model.tableModels;
 
+import com.github.sviperll.result4j.Result;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.controller.UnitDialogController;
 import gusto.app.model.Column;
@@ -100,7 +101,7 @@ public class UnitTableModel extends MainTableModel {
             }
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format("Error deleting unit %s: %s", instance.name(), response);
+                var message = String.format(((Result.Error<Void,String>) response).error());
                 JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
