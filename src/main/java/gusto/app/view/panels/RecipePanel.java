@@ -47,8 +47,8 @@ public class RecipePanel extends MainPanel {
                 if (e.getClickCount() == 2 && table.getSelectionModel().getSelectedItemsCount() == 1) {
                     var instance = model.getRecipe(table.convertRowIndexToModel(table.getSelectedRow()));
                     var detailInstance = AppContext.getClass(RecipeFacadeImpl.class).getByName(instance.name()).discardError().get();
-                     var recipeDetail = new RecipeDetailDialogController(detailInstance);
-                     recipeDetail.showDialog(frame, "Recipe detail");
+                    var recipeDetail = new RecipeDetailDialogController(detailInstance);
+                    recipeDetail.showDialog(frame, "Recipe detail");
                 } else {
                     RecipePanel.this.rowClicked(e, table);
                 }
