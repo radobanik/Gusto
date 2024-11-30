@@ -25,9 +25,11 @@ import java.util.Optional;
  * Panel for Recipe tab
  */
 public class RecipePanel extends MainPanel {
+    private RecipeTableModel recipeTableModel;
 
     public RecipePanel(RecipeTableModel model, JFrame frame) {
         super(frame);
+        this.recipeTableModel = model;
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
@@ -82,7 +84,7 @@ public class RecipePanel extends MainPanel {
 
         var cancelFilterButton = new JButton("Cancel Filter");
         cancelFilterButton.addActionListener(e -> {
-            // Code to execute when user cancels filtering
+            this.recipeTableModel.resetFilter();
         });
         toolBar.add(cancelFilterButton);
 
@@ -93,16 +95,15 @@ public class RecipePanel extends MainPanel {
     private JButton getFilterButton() {
         var filterButton = new JButton("Filter recipes");
         filterButton.addActionListener(e -> {
-            var fModel = new RecipeFilterModel(
-                    facadeFactory.createFacade(IngredientFacadeImpl.class).getAll().discardError().get(),
-                    facadeFactory.createFacade(CategoryFacadeImpl.class).getAll().discardError().get().get(0),
-                    Optional.of(1), Optional.empty(),
-                    Optional.of(1), Optional.empty()
-            );
-
             var dialogController = FilterDialogController.build();
-            dialogController.setModel(fModel);
-            dialogController.showDialog(frame, "Filter");
+            dialogController.setModel(this.recipeTableModel.filterModel);
+            Optional<RecipeFilterModel> newFilterModel = dialogController.showDialog(frame, "Filter");
+
+            if (newFilterModel.isPresent()) {
+                this.recipeTableModel.filterModel = newFilterModel.get();
+                this.recipeTableModel.hasFilter = true;
+                this.recipeTableModel.refresh();
+            }
         });
         return filterButton;
     }

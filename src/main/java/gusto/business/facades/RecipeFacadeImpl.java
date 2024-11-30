@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
@@ -282,15 +283,17 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
                     .collect(Collectors.toList());
         }
 
+        Set<String> filterIngredientNames = filter.ingredients().stream()
+                .map(IngredientModel::name)
+                .collect(Collectors.toSet());
+
         recipes = recipes.stream()
-                .filter(r -> r.recipeIngredients().stream()
-                        .map(i -> i.ingredient().name())
-                        .collect(Collectors.toSet())
-                        .containsAll(filter.ingredients().stream()
-                                .map(IngredientModel::name)
-                                .collect(Collectors.toSet())
-                        )
-                )
+                .filter(r -> {
+                    Set<String> recipeIngredientNames = r.recipeIngredients().stream()
+                            .map(i -> i.ingredient().name())
+                            .collect(Collectors.toSet());
+                    return recipeIngredientNames.stream().anyMatch(filterIngredientNames::contains);
+                })
                 .collect(Collectors.toList());
 
         return new Result.Success<>(recipes);

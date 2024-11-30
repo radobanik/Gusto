@@ -1,17 +1,23 @@
 package gusto.app.model.tableModels;
 
 import com.github.sviperll.result4j.Result;
+import gusto.AppContext;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.controller.RecipeDialogController;
 import gusto.app.model.Column;
+import gusto.business.facades.IngredientFacadeImpl;
 import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.CategoryModel;
+import gusto.business.models.RecipeDetailModel;
+import gusto.business.models.RecipeFilterModel;
 import gusto.business.models.RecipeListModel;
 
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class RecipeTableModel extends MainTableModel {
 
@@ -25,6 +31,9 @@ public class RecipeTableModel extends MainTableModel {
     private final RecipeFacadeImpl facade;
     private List<RecipeListModel> recipes;
 
+    public RecipeFilterModel filterModel;
+    public boolean hasFilter;
+
     public RecipeTableModel(FacadeFactory facadeFactory) {
         this.facade = facadeFactory.createFacade(RecipeFacadeImpl.class);
         var recipes = facade.getAll();
@@ -33,6 +42,14 @@ public class RecipeTableModel extends MainTableModel {
         } else {
             this.recipes = new ArrayList<>();
         }
+
+        this.filterModel = new RecipeFilterModel(
+                new ArrayList<>(),
+                null,
+                Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty()
+        );
+        hasFilter = false;
     }
 
     @Override
@@ -110,8 +127,23 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public void refresh() {
+        List<String> recipeDetails =  facade.getFiltered(this.filterModel).discardError().get().stream().map(RecipeDetailModel::name).toList();
         recipes = facade.getAll().discardError().get();
+        if (hasFilter) {
+            recipes = recipes.stream().filter(r -> recipeDetails.contains(r.name())).collect(Collectors.toList());
+        }
         fireTableDataChanged();
+    }
+
+    public void resetFilter() {
+        this.filterModel = new RecipeFilterModel(
+                new ArrayList<>(),
+                null,
+                Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty()
+        );
+        hasFilter = false;
+        this.refresh();
     }
 
     double computeNutritionValue(RecipeListModel rlm) {
