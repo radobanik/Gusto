@@ -1,11 +1,9 @@
 package gusto.app.model.tableModels;
 
 import com.github.sviperll.result4j.Result;
-import gusto.AppContext;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.controller.RecipeDialogController;
 import gusto.app.model.Column;
-import gusto.business.facades.IngredientFacadeImpl;
 import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.CategoryModel;

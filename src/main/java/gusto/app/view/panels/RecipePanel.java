@@ -10,8 +10,6 @@ import gusto.app.controller.RecipeDetailDialogController;
 import gusto.app.model.tableModels.RecipeTableModel;
 import gusto.app.renderers.DoubleRenderer;
 import gusto.app.renderers.RecipeCategoryRenderer;
-import gusto.business.facades.CategoryFacadeImpl;
-import gusto.business.facades.IngredientFacadeImpl;
 import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.models.CategoryModel;
 import gusto.business.models.RecipeFilterModel;
