@@ -1,6 +1,7 @@
 package gusto.business.loaders;
 
 import com.github.sviperll.result4j.Result;
+import gusto.AppContext;
 import gusto.business.converters.DtoToModelConverter;
 import gusto.business.converters.ModelToDtoConverter;
 import gusto.business.dtos.RecipeDataDto;
@@ -11,6 +12,8 @@ import gusto.business.services.interfaces.DataExporterService;
 import gusto.business.services.interfaces.DataImporterService;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.app.model.ImportMode;
+import gusto.persistence.database.exceptions.BackupException;
+import gusto.persistence.database.interfaces.DbBackupManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -42,9 +45,12 @@ public class RecipeLoader {
 
     }
 
-    public RecipeDataModel importRecipes(String path, ImportMode options) throws Exception {
+    public RecipeDataModel importRecipes(String path, ImportMode options, boolean backup) throws Exception {
         Init();
-
+        DbBackupManager backupManager = AppContext.getClass(DbBackupManager.class);
+        if (!backup && options == ImportMode.ABORT) {
+            backupManager.backup();
+        }
         try {
             var data = importer.importData(path, RecipeDataDto.class);
 
@@ -54,8 +60,11 @@ public class RecipeLoader {
                     data.ingredients()
             );
 
-            return insertIntoDb(converter.convertRecipeData(data), options);
-
+            RecipeDataModel res = insertIntoDb(converter.convertRecipeData(data), options);
+            if (res == null && !backup) {
+                backupManager.restore();
+            }
+            return res;
         } catch (Exception e) {
             logger.logError(e.getMessage());
             throw e;
@@ -90,13 +99,21 @@ public class RecipeLoader {
         Map<Integer, Integer> unitsIdMap = insertIntoDbUnit(recipeData.units(), options);
         Map<Integer, Integer> ingredientsIdMap = insertIntoDbIngredient(recipeData.ingredients(), options);
 
-        insertIntoDbRecipe(
+        if (categoriesIdMap == null || unitsIdMap == null || ingredientsIdMap == null) {
+            return null;
+        }
+
+        boolean res = insertIntoDbRecipe(
                 recipeData.recipes(),
                 options,
                 categoriesIdMap,
                 unitsIdMap,
                 ingredientsIdMap
         );
+
+        if (!res) {
+            return null;
+        }
 
         // todo fetch db
         return recipeData;
@@ -112,6 +129,9 @@ public class RecipeLoader {
             if (exists instanceof Result.Success<CategoryModel, String> success) {
                 var existing = success.result();
 
+                if (options == ImportMode.ABORT) {
+                    return null;
+                }
                 if (options == ImportMode.OVERWRITE) {
                     var updatedModel = new CategoryModel(
                             existing.id(),
@@ -150,6 +170,10 @@ public class RecipeLoader {
 
             if (exists instanceof Result.Success<UnitModel, String> success) {
                 var existing = success.result();
+
+                if (options == ImportMode.ABORT) {
+                    return null;
+                }
 
                 if (options == ImportMode.OVERWRITE) {
                     var updatedModel = new UnitModel(
@@ -192,6 +216,10 @@ public class RecipeLoader {
             if (exists instanceof Result.Success<IngredientModel, String> success) {
                 var existing = success.result();
 
+                if (options == ImportMode.ABORT) {
+                    return null;
+                }
+
                 if (options == ImportMode.OVERWRITE) {
                     var updatedModel = new IngredientModel(
                             existing.id(),
@@ -221,7 +249,7 @@ public class RecipeLoader {
         return idMap;
     }
 
-    private void insertIntoDbRecipe(List<RecipeDetailModel> recipes, ImportMode options,
+    private boolean insertIntoDbRecipe(List<RecipeDetailModel> recipes, ImportMode options,
                                     Map<Integer, Integer> categoriesIdMap, Map<Integer, Integer> unitsIdMap,
                                     Map<Integer, Integer> ingredientsIdMap) {
 
@@ -230,6 +258,10 @@ public class RecipeLoader {
 
             if (exists instanceof Result.Success<RecipeDetailModel, String> success) {
                 var existing = success.result();
+
+                if (options == ImportMode.ABORT) {
+                    return false;
+                }
 
                 if (options == ImportMode.OVERWRITE) {
 
@@ -338,6 +370,8 @@ public class RecipeLoader {
                 }
             }
         }
+
+        return true;
     }
 
     private RecipeDataModel fetchFromDb(RecipeFilterModel filter) {
