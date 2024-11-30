@@ -28,6 +28,7 @@ public class RecipeDialog extends EntityDialog {
     private final JComboBox<CategoryModel> categoryComboBox = new JComboBox<>();
     private final JSpinner portions = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JSpinner timeToPrepare = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
+    private final JLabel totalKcal = new JLabel();
     private final JTable ingredientsTable = new JTable();
     private final JTextArea recipeInstructions = new JTextArea();
     private final ActionContainer add = new ActionContainer("Add", Icons.ADD_ICON);
@@ -77,7 +78,11 @@ public class RecipeDialog extends EntityDialog {
         toolBar.add(delete);
         delete.setEnabled(false);
         toolBar.add(calculateToBaseUnits);
-        toolBar.add(new JLabel("Convert to base units"));
+        toolBar.add(new JLabel("Convert to base units   "));
+        toolBar.add(new JSeparator(SwingConstants.VERTICAL));
+        toolBar.add(new JLabel("   Total kcal: "));
+        totalKcal.setPreferredSize(totalKcal.getPreferredSize());
+        toolBar.add(totalKcal);
 
         panel.add(toolBar, "wrap, grow, w 400!");
 
@@ -199,6 +204,10 @@ public class RecipeDialog extends EntityDialog {
 
     public void setTimeToPrepare(int time) {
         timeToPrepare.getModel().setValue(time);
+    }
+
+    public void setTotalNutritionValue(double totalKcal) {
+        this.totalKcal.setText(Double.toString(totalKcal));
     }
 
     public void setAddAction(Action action) {

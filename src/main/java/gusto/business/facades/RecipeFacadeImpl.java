@@ -233,11 +233,10 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         return new Result.Error<>(userErrorMessage);
     }
 
-    @Override
-    public Double getOverallNutritionValue(List<RecipeIngredientModel> ingredients) {
+    public static Double getOverallNutritionValue(List<RecipeIngredientModel> ingredients) {
         double total = 0;
         for (RecipeIngredientModel ing : ingredients) {
-            total += ing.quantity() * ing.ingredient().kcal();
+            total += ing.quantity() * ing.unit().quantityBaseUnit() * ing.ingredient().kcal();
         }
 
         return total;

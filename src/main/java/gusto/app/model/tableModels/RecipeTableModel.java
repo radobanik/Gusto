@@ -1,5 +1,6 @@
 package gusto.app.model.tableModels;
 
+import com.github.sviperll.result4j.Result;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.controller.RecipeDialogController;
 import gusto.app.model.Column;
@@ -18,6 +19,7 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Name", String.class, RecipeListModel::name),
             Column.readonly("Preparation time", Integer.class, RecipeListModel::preparationTime),
             Column.readonly("Portions", Integer.class, RecipeListModel::portions),
+            Column.readonly("Nutrition value", Double.class, rlm -> this.computeNutritionValue(rlm)),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
     private final RecipeFacadeImpl facade;
@@ -110,5 +112,14 @@ public class RecipeTableModel extends MainTableModel {
     public void refresh() {
         recipes = facade.getAll().discardError().get();
         fireTableDataChanged();
+    }
+
+    double computeNutritionValue(RecipeListModel rlm) {
+        Result<Double, String> result = facade.getOverallNutritionValue(rlm.id());
+        if (result instanceof Result.Success<Double, String> success) {
+            return success.result();
+        }
+
+        return 0;
     }
 }

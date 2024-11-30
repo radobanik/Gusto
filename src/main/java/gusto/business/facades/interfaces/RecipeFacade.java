@@ -11,5 +11,4 @@ public interface RecipeFacade extends FacadeBase<RecipeListModel, RecipeDetailMo
     Result<RecipeDetailModel, String> getByName(String name);
 
     Result<Double, String> getOverallNutritionValue(int id);
-    Double getOverallNutritionValue(List<RecipeIngredientModel> ingredients);
 }
