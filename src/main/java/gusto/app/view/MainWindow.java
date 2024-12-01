@@ -37,7 +37,7 @@ public class MainWindow {
 
         quitAction = new QuitAction();
         importAction = new ImportAction(this);
-        exportAction = new ExportAction(this);
+        exportAction = new ExportAction(this, (RecipeTableModel) tabModels.get(0));
 
         frame.setJMenuBar(createMenuBar());
         frame.pack();
