@@ -16,6 +16,7 @@ public class BasePanelTable extends JTable {
         this.setModel(tableModel);
         this.setDefaultRenderer(String.class, new BaseRenderer<>(String.class));
         this.setDefaultRenderer(Integer.class, new BaseRenderer<>(Integer.class));
+        this.setDefaultRenderer(Double.class, new BaseRenderer<>(Double.class));
         this.setAutoCreateRowSorter(true);
 
         this.getTableHeader().setResizingAllowed(false);

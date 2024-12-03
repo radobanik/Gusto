@@ -5,13 +5,16 @@ import gusto.business.models.UnitModel;
 
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
+import java.lang.reflect.Method;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class RecipeIngredientsTableModel extends AbstractTableModel implements TableModel {
     private final List<RecipeIngredientModel> recipeIngredients = new ArrayList<>();
     private final List<Column<RecipeIngredientModel, ?>> columns = new ArrayList<>();
     private Function<RecipeIngredientModel, Boolean> inlineEditListener = null;
+    private Runnable successfulInlineEditListener = null;
 
     public RecipeIngredientsTableModel(Collection<RecipeIngredientModel> ingredients, boolean editable, boolean computeInBaseUnits) {
         this.recipeIngredients.addAll(ingredients);
@@ -37,6 +40,9 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
                     RecipeIngredientModel rim = new RecipeIngredientModel(e.id(), e.ingredient(), e.ingredientId(), e.recipe(), e.recipeId(), newValue, e.unit(), e.unitId());
                     if (Objects.isNull(inlineEditListener) || inlineEditListener.apply(rim)) {
                         updateRow(rim, idx);
+                        if (successfulInlineEditListener != null) {
+                            successfulInlineEditListener.run();
+                        }
                     }
                 }),
                 Column.editable("Unit", UnitModel.class, RecipeIngredientModel::unit, (e, t) -> {
@@ -45,6 +51,9 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
                     RecipeIngredientModel rim = new RecipeIngredientModel(e.id(), e.ingredient(), e.ingredientId(), e.recipe(), e.recipeId(), e.quantity(), um, um.id());
                     if (Objects.isNull(inlineEditListener) || inlineEditListener.apply(rim)) {
                         updateRow(rim, idx);
+                        if (successfulInlineEditListener != null) {
+                            successfulInlineEditListener.run();
+                        }
                     }
                 })
         ));
@@ -60,6 +69,10 @@ public class RecipeIngredientsTableModel extends AbstractTableModel implements T
 
     public void setInlineEditListener(Function<RecipeIngredientModel, Boolean> function) {
         this.inlineEditListener = function;
+    }
+
+    public void setSuccessfulInlineEditListener(Runnable runnable) {
+        this.successfulInlineEditListener = runnable;
     }
 
     @Override

@@ -28,12 +28,13 @@ public class RecipeDialog extends EntityDialog {
     private final JComboBox<CategoryModel> categoryComboBox = new JComboBox<>();
     private final JSpinner portions = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
     private final JSpinner timeToPrepare = new JSpinner(new SpinnerNumberModel(0, 0, Integer.MAX_VALUE, 1));
+    private final JLabel totalKcal = new JLabel();
     private final JTable ingredientsTable = new JTable();
     private final JTextArea recipeInstructions = new JTextArea();
     private final ActionContainer add = new ActionContainer("Add", Icons.ADD_ICON);
     private final ActionContainer edit = new ActionContainer("Edit", Icons.EDIT_ICON);
     private final ActionContainer delete = new ActionContainer("Delete", Icons.DELETE_ICON);
-    private final JCheckBox calculateToBaseUnits = new JCheckBox("Calculate to base units");
+    private final JCheckBox calculateToBaseUnits = new JCheckBox("Convert to base units");
     private int lastSelectedRowIndex = -1;
 
 
@@ -77,6 +78,11 @@ public class RecipeDialog extends EntityDialog {
         toolBar.add(delete);
         delete.setEnabled(false);
         toolBar.add(calculateToBaseUnits);
+        toolBar.add(new JLabel("Convert to base units   "));
+        toolBar.add(new JSeparator(SwingConstants.VERTICAL));
+        toolBar.add(new JLabel("   Total kcal: "));
+        totalKcal.setPreferredSize(totalKcal.getPreferredSize());
+        toolBar.add(totalKcal);
 
         panel.add(toolBar, "wrap, grow, w 400!");
 
@@ -87,6 +93,7 @@ public class RecipeDialog extends EntityDialog {
                 int clickedRow = ingredientsTable.rowAtPoint(e.getPoint());
                 if (clickedRow == -1 || clickedRow >= ingredientsTable.getRowCount()) {
                     ingredientsTable.clearSelection();
+                    lastSelectedRowIndex = -1;
                 }
             }
         });
@@ -197,6 +204,10 @@ public class RecipeDialog extends EntityDialog {
 
     public void setTimeToPrepare(int time) {
         timeToPrepare.getModel().setValue(time);
+    }
+
+    public void setTotalNutritionValue(double totalKcal) {
+        this.totalKcal.setText(Double.toString(totalKcal));
     }
 
     public void setAddAction(Action action) {

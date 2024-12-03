@@ -1,5 +1,6 @@
 package gusto.app.model.tableModels;
 
+import com.github.sviperll.result4j.Result;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.controller.UnitDialogController;
 import gusto.app.model.Column;
@@ -92,7 +93,7 @@ public class UnitTableModel extends MainTableModel {
     }
 
     @Override
-    public void deleteRows(List<Object> instances) {
+    public void deleteRows(List<Object> instances, JFrame parentFrame) {
         for (Object o : instances) {
             UnitModel instance = (UnitModel) o;
             if (instance.isBaseUnit()) {
@@ -100,8 +101,8 @@ public class UnitTableModel extends MainTableModel {
             }
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format("Error deleting unit %s: %s", instance.name(), response);
-                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                var message = String.format(((Result.Error<Void,String>) response).error());
+                JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
         }

@@ -2,6 +2,7 @@ package gusto.app.controller;
 
 import gusto.app.model.RecipeIngredientsTableModel;
 import gusto.app.view.dialogs.RecipeDetailDialog;
+import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.models.RecipeDetailModel;
 
 public class RecipeDetailDialogController extends ModelDialogController<RecipeDetailModel, RecipeDetailDialog> {
@@ -24,6 +25,7 @@ public class RecipeDetailDialogController extends ModelDialogController<RecipeDe
 
         dialog.setPortions(recipe.portions());
         dialog.setTimeToPrepare(recipe.preparationTime());
+        dialog.setTotalNutritionValue(RecipeFacadeImpl.getOverallNutritionValue(recipe.recipeIngredients()));
 
         dialog.setIngredientsTableModel(ingredientsTableModel);
 

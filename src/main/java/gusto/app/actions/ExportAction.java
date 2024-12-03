@@ -1,34 +1,31 @@
 package gusto.app.actions;
 
 import gusto.app.controller.ExportController;
+import gusto.app.model.tableModels.RecipeTableModel;
 import gusto.app.utils.Icons;
-import gusto.business.models.RecipeFilterModel;
+import gusto.app.view.MainWindow;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import java.util.ArrayList;
-import java.util.Optional;
 
 public class ExportAction extends AbstractAction {
+    private final RecipeTableModel tableModel;
+    private final MainWindow mainWindow;
 
-    public ExportAction() {
+    public ExportAction(MainWindow window, RecipeTableModel tableModel) {
         super("Export", Icons.EXPORT_ICON);
+
+        this.mainWindow = window;
+        this.tableModel = tableModel;
         putValue(SHORT_DESCRIPTION, "Export a file");
         putValue(MNEMONIC_KEY, KeyEvent.VK_I);
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        var exportController = new ExportController(new RecipeFilterModel(
-                new ArrayList<>(),
-                null,
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty())
-        );
+        var exportController = new ExportController(tableModel.filterModel);
 
-        exportController.showDialog(null, "Export");
+        exportController.showDialog(mainWindow.frame, "Export");
     }
 }

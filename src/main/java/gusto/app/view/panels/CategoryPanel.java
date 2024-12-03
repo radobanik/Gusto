@@ -27,6 +27,7 @@ public class CategoryPanel extends MainPanel {
             }
         });
         this.tableScrollPane = new JScrollPane(table);
+        setTableUnselect(table);
 
         this.addAction = new AddAction(this, model, frame);
         toolBar.add(this.addAction);

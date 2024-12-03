@@ -2,10 +2,7 @@ package gusto.business.facades;
 
 import com.github.sviperll.result4j.Result;
 import gusto.business.mappers.RecipeMapper;
-import gusto.business.models.IngredientModel;
-import gusto.business.models.RecipeDetailModel;
-import gusto.business.models.RecipeFilterModel;
-import gusto.business.models.RecipeListModel;
+import gusto.business.models.*;
 import gusto.common.utils.Error;
 import gusto.common.utils.logger.interfaces.Logger;
 import gusto.persistence.entities.*;
@@ -18,6 +15,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
@@ -223,6 +221,28 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         }
     }
 
+    @Override
+    public Result<Double, String> getOverallNutritionValue(int id) {
+        final String userErrorMessage = "Error getting Recipe";
+
+        Result<RecipeDetailModel, String> recipeGetResult = get(id);
+        if (recipeGetResult instanceof Result.Success<RecipeDetailModel, String> success) {
+            RecipeDetailModel recipe = success.result();
+            return new Result.Success<>(getOverallNutritionValue(recipe.recipeIngredients()));
+        }
+
+        return new Result.Error<>(userErrorMessage);
+    }
+
+    public static Double getOverallNutritionValue(List<RecipeIngredientModel> ingredients) {
+        double total = 0;
+        for (RecipeIngredientModel ing : ingredients) {
+            total += ing.quantity() * ing.unit().quantityBaseUnit() * ing.ingredient().kcal();
+        }
+
+        return total;
+    }
+
     public Result<List<RecipeDetailModel>, String> getFiltered(RecipeFilterModel filter) {
         List<RecipeDetailModel> recipes = getAll() instanceof Result.Success<List<RecipeListModel>, String> success
                 ? success.result().stream()
@@ -263,15 +283,17 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
                     .collect(Collectors.toList());
         }
 
+        Set<String> filterIngredientNames = filter.ingredients().stream()
+                .map(IngredientModel::name)
+                .collect(Collectors.toSet());
+
         recipes = recipes.stream()
-                .filter(r -> r.recipeIngredients().stream()
-                        .map(i -> i.ingredient().name())
-                        .collect(Collectors.toSet())
-                        .containsAll(filter.ingredients().stream()
-                                .map(IngredientModel::name)
-                                .collect(Collectors.toSet())
-                        )
-                )
+                .filter(r -> {
+                    Set<String> recipeIngredientNames = r.recipeIngredients().stream()
+                            .map(i -> i.ingredient().name())
+                            .collect(Collectors.toSet());
+                    return recipeIngredientNames.stream().anyMatch(filterIngredientNames::contains);
+                })
                 .collect(Collectors.toList());
 
         return new Result.Success<>(recipes);

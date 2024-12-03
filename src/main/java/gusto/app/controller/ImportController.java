@@ -21,7 +21,7 @@ public class ImportController extends ModelDialogController<Boolean, ImportDialo
     @Override
     public boolean validateAndSave() {
         File file = dialog.getFile();
-        boolean overwrite = dialog.overwrite();
+        boolean overwrite = true;
         if (Objects.isNull(file)) {
             showWarning("Select some file");
             return false;
@@ -34,7 +34,7 @@ public class ImportController extends ModelDialogController<Boolean, ImportDialo
 
         var loader = AppContext.getClass(RecipeLoader.class);
         try {
-            loader.importRecipes(file.getAbsolutePath(), new RecipeImportOptionsModel(overwrite));
+            loader.importRecipes(file.getAbsolutePath(), dialog.getImportMode());
         } catch (Exception e) {
             showWarning(e.getMessage());
             return false;

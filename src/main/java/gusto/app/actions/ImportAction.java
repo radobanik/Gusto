@@ -21,7 +21,7 @@ public class ImportAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         var importController = new ImportController();
-        importController.showDialog(null, "Import");
+        importController.showDialog(this.mainWindow.frame, "Import");
         mainWindow.refresh();
     }
 }

@@ -86,13 +86,13 @@ public class IngredientTableModel extends MainTableModel {
     }
 
     @Override
-    public void deleteRows(List<Object> instances) {
+    public void deleteRows(List<Object> instances, JFrame parentFrame) {
         for (Object o : instances) {
             IngredientModel instance = (IngredientModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = ((Result.Error<Void,String>) response).error();
-                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                var message = String.format(((Result.Error<Void,String>) response).error());
+                JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
         }

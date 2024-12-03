@@ -44,6 +44,7 @@ public class FilterDialog extends EntityDialog {
             }
         });
 
+
         availableIngredients.addMouseMotionListener(new MouseAdapter() {
             @Override
             public void mouseMoved(MouseEvent e) {
@@ -53,7 +54,8 @@ public class FilterDialog extends EntityDialog {
             }
         });
         innerPanel.add(scrollPane, "grow, w 150!, h 200!, wrap");
-
+        innerPanel.add(new JSeparator(SwingConstants.VERTICAL), "grow, wrap, w 150!");
+        innerPanel.add(new JLabel("Selected ingredients:"), "grow, wrap");
         scrollPane = new JScrollPane(selectedIngredients);
         innerPanel.add(scrollPane, "grow, w 150!, h 200!");
         panel.add(innerPanel, "aligny top");

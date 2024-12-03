@@ -1,5 +1,6 @@
 package gusto.app.view.dialogs;
 
+import gusto.app.utils.utils;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -12,7 +13,8 @@ public class ExportDialog extends EntityDialog {
     private final JLabel fileName = new JLabel(NO_FILE_SELECTED);
     private final JButton openFileChooser = new JButton("Select file");
     private final JFileChooser fileChooser = new JFileChooser();
-    private final JCheckBox exportAssociatedOnly = new JCheckBox("Export only associated entities");
+    private final JRadioButton all = new JRadioButton("Export all");
+    private final JRadioButton filteredOnly = new JRadioButton("Export filtered recipes with associated entities");
     private File file = null;
 
     public ExportDialog() {
@@ -34,8 +36,16 @@ public class ExportDialog extends EntityDialog {
 
         fileChooser.setDialogTitle("Select file");
         fileChooser.setApproveButtonText("Open");
+        fileChooser.setAcceptAllFileFilterUsed(false);
+        fileChooser.setFileFilter(utils.createFileFilter(".json"));
 
-        panel.add(exportAssociatedOnly);
+        panel.add(all, "grow, wrap");
+        panel.add(filteredOnly, "grow, wrap");
+        all.setSelected(true);
+
+        ButtonGroup bg = new ButtonGroup();
+        bg.add(all);
+        bg.add(filteredOnly);
         add(panel);
     }
 
@@ -43,7 +53,7 @@ public class ExportDialog extends EntityDialog {
         return file;
     }
 
-    public boolean getExportAssociatedOnly() {
-        return exportAssociatedOnly.isSelected();
+    public boolean getExportFilteredOnly() {
+        return filteredOnly.isSelected();
     }
 }

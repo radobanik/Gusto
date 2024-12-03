@@ -6,6 +6,7 @@ import gusto.app.model.ComboBoxModelAdapter;
 import gusto.app.model.RecipeIngredientsTableModel;
 import gusto.app.utils.utils;
 import gusto.app.view.dialogs.RecipeDialog;
+import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.facades.interfaces.*;
 import gusto.business.models.*;
@@ -177,6 +178,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         dialog.setTimeToPrepare(recipeModel.preparationTime());
 
         setTableModel(recipeModel.recipeIngredients(), true, false);
+        dialog.setTotalNutritionValue(RecipeFacadeImpl.getOverallNutritionValue(ingredientsTableModel.getList()));
 
         dialog.setInstructions(recipeModel.instructions());
         return true;
@@ -208,6 +210,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
 
         RecipeIngredientModel recipeIngredient = result.get();
         ingredientsTableModel.addRow(recipeIngredient);
+        dialog.setTotalNutritionValue(RecipeFacadeImpl.getOverallNutritionValue(ingredientsTableModel.getList()));
     }
 
     public boolean updateInlineEdit(RecipeIngredientModel recipeIngredient) {
@@ -237,6 +240,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         }
 
         ingredientsTableModel.updateRow(result.get(), ingredientsTableModel.getRowIndex(recipeIngredientModel));
+        dialog.setTotalNutritionValue(RecipeFacadeImpl.getOverallNutritionValue(ingredientsTableModel.getList()));
     }
 
     private void deleteAction() {
@@ -253,6 +257,8 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
 
             ingredientsTableModel.deleteRow(rowIdx);
         }
+
+        dialog.setTotalNutritionValue(RecipeFacadeImpl.getOverallNutritionValue(ingredientsTableModel.getList()));
     }
 
     private void setTableModel(List<RecipeIngredientModel> recipeIngredients, boolean editable, boolean computeToBaseUnits) {
@@ -260,6 +266,9 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         if (editable) {
             ingredientsTableModel.setInlineEditListener(this::updateInlineEdit);
         }
+        ingredientsTableModel.setSuccessfulInlineEditListener(() -> {
+            dialog.setTotalNutritionValue(RecipeFacadeImpl.getOverallNutritionValue(ingredientsTableModel.getList()));
+        });
         dialog.setIngredientsTableModel(ingredientsTableModel);
     }
 

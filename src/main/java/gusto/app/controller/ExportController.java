@@ -24,7 +24,7 @@ public class ExportController extends ModelDialogController<Boolean, ExportDialo
     @Override
     public boolean validateAndSave() {
         File file = dialog.getFile();
-        boolean exportAssociatedOnly = dialog.getExportAssociatedOnly();
+        boolean exportFilteredOnly = dialog.getExportFilteredOnly();
         if (Objects.isNull(file)) {
             showWarning("Select some file");
             return false;
@@ -32,7 +32,11 @@ public class ExportController extends ModelDialogController<Boolean, ExportDialo
 
         var loader = AppContext.getClass(RecipeLoader.class);
         try {
-            loader.exportRecipes(file.getAbsolutePath(), exportAssociatedOnly ? filterModel : null);
+            String path = file.getAbsolutePath();
+            if (!path.endsWith(".json")) {
+                path = path + ".json";
+            }
+            loader.exportRecipes(path, exportFilteredOnly ? filterModel : null);
         } catch (IllegalArgumentException e) {
             showWarning(e.getMessage());
             return false;

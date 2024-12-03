@@ -20,6 +20,7 @@ public class RecipeDetailDialog extends EntityDialog {
     private final JLabel categoryName = new JLabel();
     private final JLabel portions = new JLabel();
     private final JLabel timeToPrepare = new JLabel();
+    private final JLabel totalKcal = new JLabel();
     private final JTable ingredientsTable = new JTable();
     private final JTextArea recipeInstructions = new JTextArea();
 
@@ -51,6 +52,8 @@ public class RecipeDetailDialog extends EntityDialog {
         innerPanel.add(new JLabel("Time to prepare(minutes):"), "grow");
         innerPanel.add(timeToPrepare, "grow, wrap");
 
+        innerPanel.add(new JLabel("Total nutrition value(kcal):"));
+        innerPanel.add(totalKcal, "grow, wrap");
         panel.add(innerPanel, "wrap");
 
         panel.add(new JLabel("Ingredients:"), "wrap");
@@ -103,5 +106,8 @@ public class RecipeDetailDialog extends EntityDialog {
 
     public void setTimeToPrepare(int timeToPrepare) {
         this.timeToPrepare.setText(Integer.toString(timeToPrepare));
+    }
+    public void setTotalNutritionValue(double totalKcal) {
+        this.totalKcal.setText(Double.toString(totalKcal));
     }
 }

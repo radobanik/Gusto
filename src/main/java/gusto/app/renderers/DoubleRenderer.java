@@ -10,7 +10,7 @@ public class DoubleRenderer extends ModelRenderer<Double> {
 
     @Override
     protected void updateLabel(JLabel label, Double value) {
-        var format = new DecimalFormat("0.##");
+        var format = new DecimalFormat("###,##0.##");
         label.setText(format.format((double) value));
     }
 }

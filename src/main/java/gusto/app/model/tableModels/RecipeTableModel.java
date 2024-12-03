@@ -1,16 +1,21 @@
 package gusto.app.model.tableModels;
 
+import com.github.sviperll.result4j.Result;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.controller.RecipeDialogController;
 import gusto.app.model.Column;
 import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.CategoryModel;
+import gusto.business.models.RecipeDetailModel;
+import gusto.business.models.RecipeFilterModel;
 import gusto.business.models.RecipeListModel;
 
 import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class RecipeTableModel extends MainTableModel {
 
@@ -18,10 +23,14 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Name", String.class, RecipeListModel::name),
             Column.readonly("Preparation time", Integer.class, RecipeListModel::preparationTime),
             Column.readonly("Portions", Integer.class, RecipeListModel::portions),
+            Column.readonly("Nutrition value", Double.class, this::computeNutritionValue),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
     private final RecipeFacadeImpl facade;
     private List<RecipeListModel> recipes;
+
+    public RecipeFilterModel filterModel;
+    public boolean hasFilter;
 
     public RecipeTableModel(FacadeFactory facadeFactory) {
         this.facade = facadeFactory.createFacade(RecipeFacadeImpl.class);
@@ -31,6 +40,14 @@ public class RecipeTableModel extends MainTableModel {
         } else {
             this.recipes = new ArrayList<>();
         }
+
+        this.filterModel = new RecipeFilterModel(
+                new ArrayList<>(),
+                null,
+                Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty()
+        );
+        hasFilter = false;
     }
 
     @Override
@@ -92,13 +109,13 @@ public class RecipeTableModel extends MainTableModel {
     }
 
     @Override
-    public void deleteRows(List<Object> instances) {
+    public void deleteRows(List<Object> instances, JFrame parentFrame) {
         for (Object o : instances) {
             RecipeListModel instance = (RecipeListModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format("Error deleting recipe %s: %s", instance.name(), response);
-                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                var message = String.format(((Result.Error<Void,String>) response).error());
+                JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
         }
@@ -108,7 +125,31 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public void refresh() {
+        List<String> recipeDetails =  facade.getFiltered(this.filterModel).discardError().get().stream().map(RecipeDetailModel::name).toList();
         recipes = facade.getAll().discardError().get();
+        if (hasFilter) {
+            recipes = recipes.stream().filter(r -> recipeDetails.contains(r.name())).collect(Collectors.toList());
+        }
         fireTableDataChanged();
+    }
+
+    public void resetFilter() {
+        this.filterModel = new RecipeFilterModel(
+                new ArrayList<>(),
+                null,
+                Optional.empty(), Optional.empty(),
+                Optional.empty(), Optional.empty()
+        );
+        hasFilter = false;
+        this.refresh();
+    }
+
+    double computeNutritionValue(RecipeListModel rlm) {
+        Result<Double, String> result = facade.getOverallNutritionValue(rlm.id());
+        if (result instanceof Result.Success<Double, String> success) {
+            return success.result();
+        }
+
+        return 0;
     }
 }

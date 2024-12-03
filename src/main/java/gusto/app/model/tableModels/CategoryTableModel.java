@@ -1,5 +1,6 @@
 package gusto.app.model.tableModels;
 
+import com.github.sviperll.result4j.Result;
 import gusto.app.controller.CategoryDialogController;
 import gusto.app.controller.ModelDialogController;
 import gusto.app.model.Column;
@@ -89,13 +90,13 @@ public class CategoryTableModel extends MainTableModel {
     }
 
     @Override
-    public void deleteRows(List<Object> instances) {
+    public void deleteRows(List<Object> instances, JFrame parentFrame) {
         for (Object o : instances) {
             CategoryModel instance = (CategoryModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format("Error deleting category %s: %s", instance.name(), response);
-                JOptionPane.showMessageDialog(null, message, "Error", JOptionPane.WARNING_MESSAGE);
+                var message = String.format(((Result.Error<Void,String>) response).error());
+                JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
         }
