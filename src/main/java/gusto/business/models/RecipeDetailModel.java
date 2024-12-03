@@ -18,7 +18,6 @@ public record RecipeDetailModel(
         String name,
 
         @NotNull
-        @NotBlank(message = "Description must not be blank")
         @Size(max = 150, message = "Description must not exceed 100 characters")
         String description,
         List<RecipeIngredientModel> recipeIngredients,
@@ -26,7 +25,6 @@ public record RecipeDetailModel(
         int categoryId,
 
         @NotNull
-        @NotBlank(message = "Instructions must not be blank")
         @Size(max = 1000, message = "Instructions must not exceed 100 characters")
         String instructions,
 
