@@ -1,8 +1,10 @@
 package gusto.app.controller;
 
 import gusto.AppContext;
+import gusto.app.model.ImportMode;
 import gusto.app.view.dialogs.ImportDialog;
 import gusto.business.loaders.RecipeLoader;
+import gusto.business.models.RecipeDataModel;
 import gusto.business.models.RecipeImportOptionsModel;
 
 import java.io.File;
@@ -21,7 +23,6 @@ public class ImportController extends ModelDialogController<Boolean, ImportDialo
     @Override
     public boolean validateAndSave() {
         File file = dialog.getFile();
-        boolean overwrite = true;
         if (Objects.isNull(file)) {
             showWarning("Select some file");
             return false;
@@ -34,7 +35,10 @@ public class ImportController extends ModelDialogController<Boolean, ImportDialo
 
         var loader = AppContext.getClass(RecipeLoader.class);
         try {
-            loader.importRecipes(file.getAbsolutePath(), dialog.getImportMode());
+            RecipeDataModel res = loader.importRecipes(file.getAbsolutePath(), dialog.getImportMode(), false);
+            if (dialog.getImportMode() == ImportMode.ABORT && res == null) {
+                showWarning("Import aborted, conflicting entities");
+            }
         } catch (Exception e) {
             showWarning(e.getMessage());
             return false;
