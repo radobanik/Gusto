@@ -287,15 +287,18 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
                 .map(IngredientModel::name)
                 .collect(Collectors.toSet());
 
-        recipes = recipes.stream()
-                .filter(r -> {
-                    Set<String> recipeIngredientNames = r.recipeIngredients().stream()
-                            .map(i -> i.ingredient().name())
-                            .collect(Collectors.toSet());
-                    return recipeIngredientNames.stream().anyMatch(filterIngredientNames::contains);
-                })
-                .collect(Collectors.toList());
+        if (!filterIngredientNames.isEmpty()) {
 
+                recipes = recipes.stream()
+                        .filter(r -> {
+                            Set<String> recipeIngredientNames = r.recipeIngredients().stream()
+                                .map(i -> i.ingredient().name())
+                                .collect(Collectors.toSet());
+                return recipeIngredientNames.stream().anyMatch(filterIngredientNames::contains);
+            })
+                        .collect(Collectors.toList());
+
+        }
         return new Result.Success<>(recipes);
     }
 
