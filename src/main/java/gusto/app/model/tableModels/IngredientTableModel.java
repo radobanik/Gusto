@@ -96,9 +96,8 @@ public class IngredientTableModel extends MainTableModel {
                 return;
             }
         }
-        Arrays.stream(instances.toArray()).forEach(instance -> facade.delete(((IngredientModel) instance).id()));
-        ingredients = facade.getAll().discardError().get();
-        fireTableDataChanged();
+
+        refresh();
     }
 
     @Override
