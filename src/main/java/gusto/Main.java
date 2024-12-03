@@ -1,24 +1,14 @@
 package gusto;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import gusto.app.config.ConfigLoader;
 import gusto.app.view.MainWindow;
-import gusto.business.facades.*;
-import gusto.business.facades.factories.interfaces.FacadeFactory;
-import gusto.business.facades.interfaces.RecipeFacade;
-import gusto.business.loaders.RecipeLoader;
-import gusto.business.models.RecipeImportOptionsModel;
-import gusto.persistence.database.H2DbContext;
-import gusto.persistence.database.interfaces.DbBackupManager;
+import gusto.business.facades.interfaces.UnitFacade;
+import gusto.business.models.UnitModel;
+import gusto.common.enums.BaseUnit;
 import gusto.persistence.database.interfaces.DbContext;
-import gusto.persistence.unitofwork.UnitOfWorkImpl;
-import gusto.persistence.unitofwork.factories.interfaces.UnitOfWorkFactory;
-import gusto.persistence.unitofwork.interfaces.UnitOfWork;
 
 import javax.swing.*;
 import java.awt.*;
-import java.nio.file.Path;
-import java.sql.Savepoint;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -30,6 +20,17 @@ public class Main {
     public static void main(String[] args) {
 
         initFlatLafLookAndFeel();
+
+        var facade = AppContext.getClass(UnitFacade.class);
+        if (facade.getByName("Mililiter").discardError().isEmpty()) {
+            facade.save(new UnitModel("Mililiter", BaseUnit.MILLILITER, 1, true));
+        }
+        if (facade.getByName("Gram").discardError().isEmpty()) {
+            facade.save(new UnitModel("Gram", BaseUnit.GRAM, 1, true));
+        }
+        if (facade.getByName("Pieces").discardError().isEmpty()) {
+            facade.save(new UnitModel("Pieces", BaseUnit.PIECES, 1, true));
+        }
 
         EventQueue.invokeLater(() -> new MainWindow().show());
     }

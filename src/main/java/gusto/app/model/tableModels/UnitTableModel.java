@@ -8,7 +8,6 @@ import gusto.business.facades.UnitFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 import gusto.business.models.IngredientModel;
 import gusto.business.models.UnitModel;
-import gusto.common.enums.BaseUnit;
 
 import javax.swing.*;
 import java.util.ArrayList;
@@ -19,7 +18,7 @@ public class UnitTableModel extends MainTableModel {
     private final List<Column<UnitModel, ?>> columns = List.of(
             Column.readonly("Name", String.class, UnitModel::name),
             Column.readonly("Unit amount", Double.class, UnitModel::quantityBaseUnit),
-            Column.readonly("Base unit", BaseUnit.class, UnitModel::baseUnit)
+            Column.readonly("Base unit", String.class, x -> x.baseUnit().getAbbreviation())
     );
     private final UnitFacadeImpl facade;
     private List<UnitModel> units;

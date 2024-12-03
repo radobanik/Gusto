@@ -171,6 +171,11 @@ public class RecipeLoader {
             if (exists instanceof Result.Success<UnitModel, String> success) {
                 var existing = success.result();
 
+                if (unit.isBaseUnit() && options == ImportMode.ABORT) {
+                    idMap.put(unit.id(), existing.id());
+                    continue;
+                }
+
                 if (options == ImportMode.ABORT) {
                     return null;
                 }

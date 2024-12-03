@@ -17,7 +17,7 @@ public class UnitRenderer extends ModelRenderer<UnitModel> {
         if (unit == null) {
             label.setText("---");
         } else {
-            label.setText(convertToBase ? unit.baseUnit().getAbbreviation() : unit.name());
+            label.setText(convertToBase ? unit.baseUnit().capitalizedName() : unit.name());
         }
     }
 }
