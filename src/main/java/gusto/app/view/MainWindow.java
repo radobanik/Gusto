@@ -106,7 +106,7 @@ public class MainWindow {
             var instance = dialog.showDialog(null, "Add");
             instance.ifPresent(model::addRow);
 
-            var panel = MainWindow.this.panels.get(tabbedPane.getSelectedIndex());
+            var panel = panels.get(tabbedPane.getSelectedIndex());
             if (panel instanceof MainPanel) {
                 ((MainPanel) panel).refreshFooter();
             }
