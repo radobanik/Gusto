@@ -5,6 +5,7 @@ import gusto.app.actions.ImportAction;
 import gusto.app.actions.QuitAction;
 import gusto.app.model.tableModels.*;
 import gusto.app.utils.Icons;
+import gusto.app.view.interfaces.Refreshable;
 import gusto.app.view.panels.*;
 import gusto.business.facades.factories.FacadeFactoryImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
@@ -106,22 +107,15 @@ public class MainWindow {
             var instance = dialog.showDialog(null, "Add");
             instance.ifPresent(model::addRow);
 
-            var panel = panels.get(tabbedPane.getSelectedIndex());
-            if (panel instanceof MainPanel) {
-                ((MainPanel) panel).refreshFooter();
-            }
+            Refreshable panel = (Refreshable) panels.get(tabbedPane.getSelectedIndex());
+            panel.refresh();
         });
         return addItem;
     }
 
     public void refresh() {
-        for (int i = 0; i < panels.size(); i++) {
-            if (i == panels.size() - 1) {
-                ((StatisticsPanel) panels.get(i)).refresh();
-                continue;
-            }
-            tabModels.get(i).refresh();
-            ((MainPanel) panels.get(i)).refreshFooter();
+        for (JPanel panel : panels) {
+            ((Refreshable) panel).refresh();
         }
     }
 
