@@ -266,9 +266,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         if (editable) {
             ingredientsTableModel.setInlineEditListener(this::updateInlineEdit);
         }
-        ingredientsTableModel.setSuccessfulInlineEditListener(() -> {
-            dialog.setTotalNutritionValue(RecipeFacadeImpl.getOverallNutritionValue(ingredientsTableModel.getList()));
-        });
+        ingredientsTableModel.setSuccessfulInlineEditListener(() -> dialog.setTotalNutritionValue(RecipeFacadeImpl.getOverallNutritionValue(ingredientsTableModel.getList())));
         dialog.setIngredientsTableModel(ingredientsTableModel);
     }
 

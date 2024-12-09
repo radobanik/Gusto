@@ -81,9 +81,7 @@ public class RecipePanel extends MainPanel {
         toolBar.add(filterButton);
 
         var cancelFilterButton = new JButton("Cancel Filter");
-        cancelFilterButton.addActionListener(e -> {
-            this.recipeTableModel.resetFilter();
-        });
+        cancelFilterButton.addActionListener(e -> this.recipeTableModel.resetFilter());
         toolBar.add(cancelFilterButton);
 
         SpringLayout sl = (SpringLayout) this.getLayout();
