@@ -21,9 +21,9 @@ import java.util.Optional;
 @Component
 @Scope("prototype")
 public class CategoryDialogController extends DatabaseModelDialogController<CategoryModel, CategoryDialog> {
+    private final FacadeFactory factory;
     private CategoryModel categoryModel = null;
     private CategoryFacade categoryFacade;
-    private final FacadeFactory factory;
 
     @Autowired
     private CategoryDialogController(FacadeFactory factory) {

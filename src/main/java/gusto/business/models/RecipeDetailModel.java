@@ -12,7 +12,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@GroupSequence({RecipeDetailModel.class, NameValidation.class, DescriptionValidation.class, InstructionsValidation.class,CategoryValidation.class, PortionValidation.class, PreparationTimeValidation.class})
+@GroupSequence({RecipeDetailModel.class, NameValidation.class, DescriptionValidation.class, InstructionsValidation.class, CategoryValidation.class, PortionValidation.class, PreparationTimeValidation.class})
 public record RecipeDetailModel(
         int id,
 

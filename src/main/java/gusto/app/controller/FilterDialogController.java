@@ -27,9 +27,9 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
     private final Set<IngredientModel> allIngredients = new TreeSet<>(Comparator.comparing(IngredientModel::name));
     private final SortedListModel<IngredientModel> availableItemsListModel = new SortedListModel<>(Comparator.comparing(IngredientModel::name));
     private final ArrayList<IngredientModel> selectedIngredients = new ArrayList<>();
+    private final FacadeFactory factory;
     private RecipeFilterModel filterModel = null;
     private ComboBoxModelAdapter<CategoryModel> categoryAdapter;
-    private final FacadeFactory factory;
 
     @Autowired
     private FilterDialogController(FacadeFactory factory) {

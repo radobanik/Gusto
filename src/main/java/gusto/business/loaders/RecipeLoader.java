@@ -25,14 +25,12 @@ public class RecipeLoader {
 
     private final DataImporterService importer;
     private final DataExporterService exporter;
-
+    private final FacadeFactory facadeFactory;
     private UnitFacadeImpl unitFacadeImpl;
     private CategoryFacadeImpl categoryFacadeImpl;
     private IngredientFacadeImpl ingredientFacadeImpl;
     private RecipeFacadeImpl recipeFacadeImpl;
     private RecipeIngredientFacadeImpl recipeIngredientFacadeImpl;
-
-    private final FacadeFactory facadeFactory;
 
     @Autowired
     public RecipeLoader(Logger logger, DataImporterService importer, DataExporterService exporter, FacadeFactory facadeFactory) {

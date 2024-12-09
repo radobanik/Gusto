@@ -20,10 +20,10 @@ import java.util.Objects;
 @Controller
 @Scope("prototype")
 public class RecipeIngredientDialogController extends DatabaseModelDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
+    private final FacadeFactory factory;
     private RecipeIngredientModel recipeIngredientModel = null;
     private RecipeListModel recipe = null;
     private RecipeIngredientFacade recipeIngredientFacade;
-    private final FacadeFactory factory;
     private DefaultComboBoxModel<IngredientModel> ingredientListModel;
     private ComboBoxModel<UnitModel> unitListModel;
 

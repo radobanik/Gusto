@@ -19,9 +19,9 @@ import java.util.Objects;
 @Scope("prototype")
 public class UnitDialogController extends DatabaseModelDialogController<UnitModel, UnitDialog> {
     private final ComboBoxModel<BaseUnit> baseUnitModel = new DefaultComboBoxModel<>(BaseUnit.values());
+    private final FacadeFactory factory;
     private UnitModel unitModel = null;
     private UnitFacade unitFacade;
-    private final FacadeFactory factory;
 
     @Autowired
     private UnitDialogController(FacadeFactory factory) {
