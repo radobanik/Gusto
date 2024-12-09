@@ -141,7 +141,7 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
         values.add(null);
         values.add(null);
         values.add(null);
-        String names[] = {"Portion from", "Portion to", "Preparation time from", "Preparation time to"};
+        String[] names = {"Portion from", "Portion to", "Preparation time from", "Preparation time to"};
         List<Supplier<String>> calls = List.of(dialog::getPortionsFrom, dialog::getPortionsTo, dialog::getPreparationTimeFrom, dialog::getPreparationTimeTo);
 
         for (int i = 0; i < calls.size(); i++) {
