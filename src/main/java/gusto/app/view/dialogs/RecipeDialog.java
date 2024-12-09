@@ -138,7 +138,7 @@ public class RecipeDialog extends EntityDialog {
     }
 
     public void setUnitInlineEditor(ListModel<UnitModel> unitListModel) {
-        var editorComboBox = new JComboBox<UnitModel>(new ComboBoxModelAdapter<>(unitListModel));
+        var editorComboBox = new JComboBox<>(new ComboBoxModelAdapter<>(unitListModel));
         editorComboBox.setRenderer(new UnitRenderer(false));
         ingredientsTable.setDefaultEditor(UnitModel.class, new DefaultCellEditor(editorComboBox));
     }
