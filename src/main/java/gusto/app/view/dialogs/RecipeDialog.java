@@ -22,7 +22,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class RecipeDialog extends EntityDialog {
-    private final JPanel panel = new JPanel();
     private final JTextField recipeName = new JTextField();
     private final JTextArea description = new JTextArea();
     private final JComboBox<CategoryModel> categoryComboBox = new JComboBox<>();
@@ -39,6 +38,7 @@ public class RecipeDialog extends EntityDialog {
 
 
     public RecipeDialog() {
+        JPanel panel = new JPanel();
         panel.setLayout(new MigLayout());
 
         JPanel innerPanel = new JPanel(new MigLayout());

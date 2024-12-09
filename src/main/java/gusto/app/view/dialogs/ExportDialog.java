@@ -8,12 +8,9 @@ import java.io.File;
 import java.util.Objects;
 
 public class ExportDialog extends EntityDialog {
-    private final JPanel panel = new JPanel(new MigLayout());
     private final String NO_FILE_SELECTED = "<no file selected>";
     private final JLabel fileName = new JLabel(NO_FILE_SELECTED);
-    private final JButton openFileChooser = new JButton("Select file");
     private final JFileChooser fileChooser = new JFileChooser();
-    private final JRadioButton all = new JRadioButton("Export all");
     private final JRadioButton filteredOnly = new JRadioButton("Export filtered recipes with associated entities");
     private File file = null;
 
@@ -21,7 +18,9 @@ public class ExportDialog extends EntityDialog {
         JPanel selectFilePanel = new JPanel(new MigLayout());
         selectFilePanel.add(new JLabel("Selected file:"), "grow");
         selectFilePanel.add(fileName, "w 200!, grow, wrap");
+        JButton openFileChooser = new JButton("Select file");
         selectFilePanel.add(openFileChooser, "grow");
+        JPanel panel = new JPanel(new MigLayout());
         panel.add(selectFilePanel, "wrap");
         openFileChooser.addActionListener(e -> {
             int r = fileChooser.showOpenDialog(this.getMainPanel());
@@ -39,6 +38,7 @@ public class ExportDialog extends EntityDialog {
         fileChooser.setAcceptAllFileFilterUsed(false);
         fileChooser.setFileFilter(utils.createFileFilter(".json"));
 
+        JRadioButton all = new JRadioButton("Export all");
         panel.add(all, "grow, wrap");
         panel.add(filteredOnly, "grow, wrap");
         all.setSelected(true);

@@ -14,7 +14,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class FilterDialog extends EntityDialog {
-    private final JPanel panel = new JPanel(new MigLayout());
     private final JList availableIngredients = new BoundedList();
     private final JPanel selectedIngredients = new JPanel(new MigLayout("wrap 1, , gapy 0, insets 0"));
     private final JComboBox<CategoryModel> categories = new JComboBox<>();
@@ -58,6 +57,7 @@ public class FilterDialog extends EntityDialog {
         innerPanel.add(new JLabel("Selected ingredients:"), "grow, wrap");
         scrollPane = new JScrollPane(selectedIngredients);
         innerPanel.add(scrollPane, "grow, w 150!, h 200!");
+        JPanel panel = new JPanel(new MigLayout());
         panel.add(innerPanel, "aligny top");
 
         innerPanel = new JPanel(new MigLayout());

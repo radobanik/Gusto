@@ -4,7 +4,6 @@ import gusto.AppContext;
 import gusto.app.controller.RecipeDetailDialogController;
 import gusto.app.model.tableModels.MainTableModel;
 import gusto.app.utils.Icons;
-import gusto.app.view.panels.MainPanel;
 import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.models.RecipeListModel;
 
@@ -15,12 +14,10 @@ import java.awt.event.KeyEvent;
 public class RecipeDetailAction extends AbstractAction {
 
     private final JTable table;
-    private final MainPanel mainPanel;
 
-    public RecipeDetailAction(JTable table, MainPanel mainPanel) {
+    public RecipeDetailAction(JTable table) {
         super("Detail", Icons.RECIPE_DETAIL_ICON);
         this.table = table;
-        this.mainPanel = mainPanel;
 
         putValue(SHORT_DESCRIPTION, "Add");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);

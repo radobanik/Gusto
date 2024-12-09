@@ -9,21 +9,20 @@ import java.io.File;
 import java.util.Objects;
 
 public class ImportDialog extends EntityDialog {
-    private final JPanel panel = new JPanel(new MigLayout());
     private final String NO_FILE_SELECTED = "<no file selected>";
     private final JLabel fileName = new JLabel(NO_FILE_SELECTED);
-    private final JButton openFileChooser = new JButton("Select file");
     private final JFileChooser fileChooser = new JFileChooser();
     private final JRadioButton overwrite = new JRadioButton("Overwrite conflicting entities");
     private final JRadioButton skip = new JRadioButton("Skip conflicting entities");
-    private final JRadioButton abort = new JRadioButton("Abort entire import on any conflict");
     private File file = null;
 
     public ImportDialog() {
         JPanel selectFilePanel = new JPanel(new MigLayout());
         selectFilePanel.add(new JLabel("Selected file:"), "grow");
         selectFilePanel.add(fileName, "w 200!, grow, wrap");
+        JButton openFileChooser = new JButton("Select file");
         selectFilePanel.add(openFileChooser, "grow");
+        JPanel panel = new JPanel(new MigLayout());
         panel.add(selectFilePanel, "wrap");
         openFileChooser.addActionListener(e -> {
             int r = fileChooser.showOpenDialog(this.getMainPanel());
@@ -43,6 +42,7 @@ public class ImportDialog extends EntityDialog {
 
         panel.add(overwrite, "grow, wrap");
         panel.add(skip, "grow, wrap");
+        JRadioButton abort = new JRadioButton("Abort entire import on any conflict");
         panel.add(abort, "grow, wrap");
         add(panel);
 

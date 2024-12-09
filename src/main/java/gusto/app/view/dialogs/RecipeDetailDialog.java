@@ -13,7 +13,6 @@ import javax.swing.table.TableModel;
 import java.awt.*;
 
 public class RecipeDetailDialog extends EntityDialog {
-    private final JPanel panel = new JPanel();
     private final JLabel recipeName = new JLabel();
     private final JTextArea description = new JTextArea();
     private final JPanel categoryColorPanel = new JPanel();
@@ -25,6 +24,7 @@ public class RecipeDetailDialog extends EntityDialog {
     private final JTextArea recipeInstructions = new JTextArea();
 
     public RecipeDetailDialog() {
+        JPanel panel = new JPanel();
         panel.setLayout(new MigLayout());
 
         JPanel innerPanel = new JPanel(new MigLayout());

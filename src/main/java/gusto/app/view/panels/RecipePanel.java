@@ -69,7 +69,7 @@ public class RecipePanel extends MainPanel {
         toolBar.add(deleteAction);
 
         this.popupMenu.addSeparator();
-        this.popupMenu.add(new RecipeDetailAction(table, this));
+        this.popupMenu.add(new RecipeDetailAction(table));
 
 
         table.setComponentPopupMenu(popupMenu);
