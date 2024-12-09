@@ -23,7 +23,7 @@ public class SortedListModel<E> extends AbstractListModel<E> {
     }
 
     public void addAll(Collection<E> collection) {
-        collection.stream().forEach(this::addElement);
+        collection.forEach(this::addElement);
     }
 
     public void removeElement(E element) {
