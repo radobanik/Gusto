@@ -18,7 +18,7 @@ public abstract class BLTestsBase {
 
     protected void dropDatabase() {
         try {
-            DbContext dbContext = (DbContext) dbContextFactory.CreateDbContext();
+            DbContext dbContext = (DbContext) dbContextFactory.createDbContext();
             dbContext.dropAllTables();
         } catch (Exception e) {
             logger.logError("Error dropping database");
@@ -27,7 +27,7 @@ public abstract class BLTestsBase {
 
     protected void cleanDatabase() {
         try {
-            DbContext dbContext = (DbContext) dbContextFactory.CreateDbContext();
+            DbContext dbContext = (DbContext) dbContextFactory.createDbContext();
             dbContext.cleanDatabase();
         } catch (Exception e) {
             logger.logError("Error dropping database");
