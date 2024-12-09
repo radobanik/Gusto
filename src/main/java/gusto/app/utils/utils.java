@@ -63,9 +63,8 @@ public class utils {
     }
 
     public static String colorToHexConvertor(Color color) {
-        String hex = String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
 
-        return hex;
+        return String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
     }
 
     public static <E> String optionalToString(Optional<E> optional) {
