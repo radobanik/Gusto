@@ -136,7 +136,7 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
 
     @Override
     public boolean validateAndSave() {
-        List<Optional<Integer>> values = new ArrayList();
+        List<Optional<Integer>> values = new ArrayList<>();
         values.add(null);
         values.add(null);
         values.add(null);
