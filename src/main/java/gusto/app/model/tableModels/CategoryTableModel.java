@@ -95,7 +95,7 @@ public class CategoryTableModel extends MainTableModel {
             CategoryModel instance = (CategoryModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format(((Result.Error<Void,String>) response).error());
+                var message = String.format(((Result.Error<Void, String>) response).error());
                 JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }

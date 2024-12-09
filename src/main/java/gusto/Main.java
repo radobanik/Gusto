@@ -5,7 +5,6 @@ import gusto.app.view.MainWindow;
 import gusto.business.facades.interfaces.UnitFacade;
 import gusto.business.models.UnitModel;
 import gusto.common.enums.BaseUnit;
-import gusto.persistence.database.interfaces.DbContext;
 
 import javax.swing.*;
 import java.awt.*;

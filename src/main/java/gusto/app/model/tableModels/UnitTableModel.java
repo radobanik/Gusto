@@ -100,7 +100,7 @@ public class UnitTableModel extends MainTableModel {
             }
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format(((Result.Error<Void,String>) response).error());
+                var message = String.format(((Result.Error<Void, String>) response).error());
                 JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }

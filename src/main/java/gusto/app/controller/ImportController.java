@@ -5,7 +5,6 @@ import gusto.app.model.ImportMode;
 import gusto.app.view.dialogs.ImportDialog;
 import gusto.business.loaders.RecipeLoader;
 import gusto.business.models.RecipeDataModel;
-import gusto.business.models.RecipeImportOptionsModel;
 
 import java.io.File;
 import java.util.Objects;

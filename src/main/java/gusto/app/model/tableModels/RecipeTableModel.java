@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 
 public class RecipeTableModel extends MainTableModel {
 
+    private final RecipeFacadeImpl facade;
     private final List<Column<RecipeListModel, ?>> columns = List.of(
             Column.readonly("Name", String.class, RecipeListModel::name),
             Column.readonly("Preparation time", Integer.class, RecipeListModel::preparationTime),
@@ -26,11 +27,9 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Nutrition value", Double.class, this::computeNutritionValue),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
-    private final RecipeFacadeImpl facade;
-    private List<RecipeListModel> recipes;
-
     public RecipeFilterModel filterModel;
     public boolean hasFilter;
+    private List<RecipeListModel> recipes;
 
     public RecipeTableModel(FacadeFactory facadeFactory) {
         this.facade = facadeFactory.createFacade(RecipeFacadeImpl.class);
@@ -114,7 +113,7 @@ public class RecipeTableModel extends MainTableModel {
             RecipeListModel instance = (RecipeListModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format(((Result.Error<Void,String>) response).error());
+                var message = String.format(((Result.Error<Void, String>) response).error());
                 JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
@@ -125,7 +124,7 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public void refresh() {
-        List<String> recipeDetails =  facade.getFiltered(this.filterModel).discardError().get().stream().map(RecipeDetailModel::name).toList();
+        List<String> recipeDetails = facade.getFiltered(this.filterModel).discardError().get().stream().map(RecipeDetailModel::name).toList();
         recipes = facade.getAll().discardError().get();
         if (hasFilter) {
             recipes = recipes.stream().filter(r -> recipeDetails.contains(r.name())).collect(Collectors.toList());

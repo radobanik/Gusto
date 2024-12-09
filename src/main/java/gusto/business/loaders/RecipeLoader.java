@@ -2,6 +2,7 @@ package gusto.business.loaders;
 
 import com.github.sviperll.result4j.Result;
 import gusto.AppContext;
+import gusto.app.model.ImportMode;
 import gusto.business.converters.DtoToModelConverter;
 import gusto.business.converters.ModelToDtoConverter;
 import gusto.business.dtos.RecipeDataDto;
@@ -11,8 +12,6 @@ import gusto.business.models.*;
 import gusto.business.services.interfaces.DataExporterService;
 import gusto.business.services.interfaces.DataImporterService;
 import gusto.common.utils.logger.interfaces.Logger;
-import gusto.app.model.ImportMode;
-import gusto.persistence.database.exceptions.BackupException;
 import gusto.persistence.database.interfaces.DbBackupManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -255,8 +254,8 @@ public class RecipeLoader {
     }
 
     private boolean insertIntoDbRecipe(List<RecipeDetailModel> recipes, ImportMode options,
-                                    Map<Integer, Integer> categoriesIdMap, Map<Integer, Integer> unitsIdMap,
-                                    Map<Integer, Integer> ingredientsIdMap) {
+                                       Map<Integer, Integer> categoriesIdMap, Map<Integer, Integer> unitsIdMap,
+                                       Map<Integer, Integer> ingredientsIdMap) {
 
         for (var recipe : recipes) {
             var exists = recipeFacadeImpl.getByName(recipe.name());

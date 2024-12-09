@@ -2,8 +2,6 @@ package gusto.persistence.database.interfaces;
 
 import gusto.persistence.database.exceptions.BackupException;
 
-import java.sql.SQLException;
-
 public interface DbBackupManager {
     /**
      * Creates a backup of the database.

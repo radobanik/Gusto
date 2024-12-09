@@ -5,9 +5,7 @@ import gusto.business.models.UnitModel;
 
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
-import java.lang.reflect.Method;
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class RecipeIngredientsTableModel extends AbstractTableModel implements TableModel {

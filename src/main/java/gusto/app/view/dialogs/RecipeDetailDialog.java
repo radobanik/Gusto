@@ -107,6 +107,7 @@ public class RecipeDetailDialog extends EntityDialog {
     public void setTimeToPrepare(int timeToPrepare) {
         this.timeToPrepare.setText(Integer.toString(timeToPrepare));
     }
+
     public void setTotalNutritionValue(double totalKcal) {
         this.totalKcal.setText(Double.toString(totalKcal));
     }

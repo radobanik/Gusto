@@ -8,8 +8,8 @@ import java.util.Optional;
 
 public abstract class ModelDialogController<E, D extends EntityDialog> {
     protected final D dialog;
-    protected JFrame parentFrame;
     private final JPanel dialogButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    protected JFrame parentFrame;
     private Optional<E> modelToReturn = Optional.empty();
 
     public ModelDialogController(D dialog) {

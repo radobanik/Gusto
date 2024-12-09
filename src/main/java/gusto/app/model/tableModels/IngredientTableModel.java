@@ -10,7 +10,6 @@ import gusto.business.models.IngredientModel;
 
 import javax.swing.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class IngredientTableModel extends MainTableModel {
@@ -91,7 +90,7 @@ public class IngredientTableModel extends MainTableModel {
             IngredientModel instance = (IngredientModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format(((Result.Error<Void,String>) response).error());
+                var message = String.format(((Result.Error<Void, String>) response).error());
                 JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }

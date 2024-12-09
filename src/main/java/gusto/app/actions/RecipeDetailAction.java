@@ -31,7 +31,7 @@ public class RecipeDetailAction extends AbstractAction {
     public void actionPerformed(ActionEvent e) {
         int row = table.getSelectedRow();
         var rowIndex = table.convertRowIndexToModel(row);
-        RecipeListModel instance = (RecipeListModel) ((MainTableModel)table.getModel()).getEntity(rowIndex);
+        RecipeListModel instance = (RecipeListModel) ((MainTableModel) table.getModel()).getEntity(rowIndex);
 
         var detailInstance = AppContext.getClass(RecipeFacadeImpl.class).getByName(instance.name()).discardError().get();
 
