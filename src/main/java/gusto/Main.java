@@ -20,17 +20,6 @@ public class Main {
 
         initFlatLafLookAndFeel();
 
-        var facade = AppContext.getClass(UnitFacade.class);
-        if (facade.getByName("Mililiter").discardError().isEmpty()) {
-            facade.save(new UnitModel("Mililiter", BaseUnit.MILLILITER, 1, true));
-        }
-        if (facade.getByName("Gram").discardError().isEmpty()) {
-            facade.save(new UnitModel("Gram", BaseUnit.GRAM, 1, true));
-        }
-        if (facade.getByName("Pieces").discardError().isEmpty()) {
-            facade.save(new UnitModel("Pieces", BaseUnit.PIECES, 1, true));
-        }
-
         EventQueue.invokeLater(() -> new MainWindow().show());
     }
 
