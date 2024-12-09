@@ -23,7 +23,7 @@ import java.util.Optional;
  * Panel for Recipe tab
  */
 public class RecipePanel extends MainPanel {
-    private RecipeTableModel recipeTableModel;
+    private final RecipeTableModel recipeTableModel;
 
     public RecipePanel(RecipeTableModel model, JFrame frame) {
         super(frame);

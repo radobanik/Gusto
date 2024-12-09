@@ -18,7 +18,7 @@ import java.util.Objects;
 public class IngredientDialogController extends DatabaseModelDialogController<IngredientModel, IngredientDialog> {
     private IngredientModel ingredientModel = null;
     private IngredientFacade ingredientFacade;
-    private FacadeFactory factory;
+    private final FacadeFactory factory;
 
     @Autowired
     private IngredientDialogController(FacadeFactory factory) {

@@ -23,7 +23,7 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
     private RecipeIngredientModel recipeIngredientModel = null;
     private RecipeListModel recipe = null;
     private RecipeIngredientFacade recipeIngredientFacade;
-    private FacadeFactory factory;
+    private final FacadeFactory factory;
     private DefaultComboBoxModel<IngredientModel> ingredientListModel;
     private ComboBoxModel<UnitModel> unitListModel;
 

@@ -32,7 +32,7 @@ public class RecipeLoader {
     private RecipeFacadeImpl recipeFacadeImpl;
     private RecipeIngredientFacadeImpl recipeIngredientFacadeImpl;
 
-    private FacadeFactory facadeFactory;
+    private final FacadeFactory facadeFactory;
 
     @Autowired
     public RecipeLoader(Logger logger, DataImporterService importer, DataExporterService exporter, FacadeFactory facadeFactory) {

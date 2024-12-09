@@ -21,7 +21,7 @@ public class UnitDialogController extends DatabaseModelDialogController<UnitMode
     private final ComboBoxModel<BaseUnit> baseUnitModel = new DefaultComboBoxModel<>(BaseUnit.values());
     private UnitModel unitModel = null;
     private UnitFacade unitFacade;
-    private FacadeFactory factory;
+    private final FacadeFactory factory;
 
     @Autowired
     private UnitDialogController(FacadeFactory factory) {

@@ -29,7 +29,7 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
     private final ArrayList<IngredientModel> selectedIngredients = new ArrayList<>();
     private RecipeFilterModel filterModel = null;
     private ComboBoxModelAdapter<CategoryModel> categoryAdapter;
-    private FacadeFactory factory;
+    private final FacadeFactory factory;
 
     @Autowired
     private FilterDialogController(FacadeFactory factory) {

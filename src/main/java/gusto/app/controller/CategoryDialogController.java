@@ -23,7 +23,7 @@ import java.util.Optional;
 public class CategoryDialogController extends DatabaseModelDialogController<CategoryModel, CategoryDialog> {
     private CategoryModel categoryModel = null;
     private CategoryFacade categoryFacade;
-    private FacadeFactory factory;
+    private final FacadeFactory factory;
 
     @Autowired
     private CategoryDialogController(FacadeFactory factory) {

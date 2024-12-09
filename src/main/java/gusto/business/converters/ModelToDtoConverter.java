@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class ModelToDtoConverter {
-    private IdManager unitIdMgr;
-    private IdManager categoryIdMgr;
-    private IdManager ingredientIdMgr;
-    private IdManager recipeIdMgr;
-    private IdManager recipeIngredientIdMgr;
+    private final IdManager unitIdMgr;
+    private final IdManager categoryIdMgr;
+    private final IdManager ingredientIdMgr;
+    private final IdManager recipeIdMgr;
+    private final IdManager recipeIngredientIdMgr;
 
     public ModelToDtoConverter() {
         unitIdMgr = new IdManager();
