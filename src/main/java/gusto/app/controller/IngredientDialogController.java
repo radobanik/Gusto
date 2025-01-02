@@ -57,10 +57,23 @@ public class IngredientDialogController extends DatabaseModelDialogController<In
     @Override
     public boolean validateAndSave() {
         String name = dialog.getName();
-        int nutritionValue = dialog.getNutritionValue().intValue();
+        String nutritionStringValue = dialog.getNutritionValue();
 
         if (name.isEmpty()) {
             showWarning("Ingredient name can not be empty");
+            return false;
+        }
+
+        if (nutritionStringValue.isEmpty()) {
+            showWarning("Nutrition value must be entered");
+            return false;
+        }
+
+        int nutritionValue;
+        try {
+            nutritionValue = Integer.parseInt(nutritionStringValue);
+        } catch (NumberFormatException e) {
+            showWarning("Nutrition value must be number");
             return false;
         }
 

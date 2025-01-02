@@ -36,7 +36,7 @@ public class ImportController extends ModelDialogController<Boolean, ImportDialo
         try {
             RecipeDataModel res = loader.importRecipes(file.getAbsolutePath(), dialog.getImportMode(), false);
             if (dialog.getImportMode() == ImportMode.ABORT && res == null) {
-                showWarning("Import aborted, conflicting entities");
+                showError("Import aborted, conflicting entities");
             }
         } catch (Exception e) {
             showWarning(e.getMessage());
