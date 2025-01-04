@@ -41,6 +41,7 @@ public class MainPanel extends JPanel implements Refreshable {
         this.setLayout(new SpringLayout());
 
         this.footerLabel = new JLabel();
+
         refresh();
     }
 
@@ -118,6 +119,14 @@ public class MainPanel extends JPanel implements Refreshable {
                     table.clearSelection();
                     lastSelectedIndex = -1;
                 }
+            }
+        });
+
+        this.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                table.clearSelection();
+                lastSelectedIndex = -1;
             }
         });
     }

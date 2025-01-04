@@ -35,10 +35,10 @@ public class RecipeDialog extends EntityDialog {
     private final ActionContainer delete = new ActionContainer("Delete", Icons.DELETE_ICON);
     private final JCheckBox calculateToBaseUnits = new JCheckBox("Convert to base units");
     private int lastSelectedRowIndex = -1;
+    private final JPanel panel = new JPanel();
 
 
     public RecipeDialog() {
-        JPanel panel = new JPanel();
         panel.setLayout(new MigLayout());
 
         JPanel innerPanel = new JPanel(new MigLayout());
@@ -128,6 +128,14 @@ public class RecipeDialog extends EntityDialog {
             }
         });
 
+        panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                ingredientsTable.clearSelection();
+                lastSelectedRowIndex = -1;
+            }
+        });
+
         panel.add(new JLabel("Instructions:"), "grow, wrap");
 
         panel.add(new JScrollPane(recipeInstructions), "w 400lp!, h 150!");
@@ -135,6 +143,10 @@ public class RecipeDialog extends EntityDialog {
         recipeInstructions.setWrapStyleWord(true);
 
         add(panel);
+    }
+
+    public JPanel getPanel() {
+        return panel;
     }
 
     public void setUnitInlineEditor(ListModel<UnitModel> unitListModel) {
