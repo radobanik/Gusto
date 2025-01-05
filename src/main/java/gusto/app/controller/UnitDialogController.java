@@ -29,9 +29,10 @@ public class UnitDialogController extends DatabaseModelDialogController<UnitMode
         this.factory = factory;
     }
 
-    public static UnitDialogController build() {
+    public static UnitDialogController build(boolean blockedUpdate) {
         UnitDialogController unitController = AppContext.getClass(UnitDialogController.class);
         unitController.init();
+        unitController.ok.setEnabled(!blockedUpdate);
         return unitController;
     }
 

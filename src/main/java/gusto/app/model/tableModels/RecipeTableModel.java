@@ -80,9 +80,9 @@ public class RecipeTableModel extends MainTableModel {
     }
 
     @Override
-    public ModelDialogController<?, ?> getDialog(Object baseInstance) {
+    public ModelDialogController<?, ?> getDialog(Object baseInstance, boolean blockedUpdate) {
         var instance = (RecipeListModel) baseInstance;
-        var controller = RecipeDialogController.build();
+        var controller = RecipeDialogController.build(blockedUpdate);
         if (instance != null) {
             controller.setModel(instance.id());
         }

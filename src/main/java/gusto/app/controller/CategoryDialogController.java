@@ -32,9 +32,10 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
         this.factory = factory;
     }
 
-    public static CategoryDialogController build() {
+    public static CategoryDialogController build(boolean blockedUpdate) {
         CategoryDialogController categoryController = AppContext.getClass(CategoryDialogController.class);
         categoryController.init();
+        categoryController.ok.setEnabled(!blockedUpdate);
         return categoryController;
     }
 
@@ -52,6 +53,11 @@ public class CategoryDialogController extends DatabaseModelDialogController<Cate
         categoryModel = success.result();
         setViewValues();
         return true;
+    }
+
+    public void setModel(CategoryModel categoryModel) {
+        this.categoryModel = categoryModel;
+        setViewValues();
     }
 
     private void setViewValues() {

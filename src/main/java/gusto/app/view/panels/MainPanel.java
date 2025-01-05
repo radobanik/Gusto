@@ -24,6 +24,7 @@ public class MainPanel extends JPanel implements Refreshable {
     public Action addAction;
     public Action editAction;
     public Action deleteAction;
+    private boolean blockedUpdate = false;
     public JScrollPane tableScrollPane;
     public int lastSelectedIndex = -1;
 
@@ -107,7 +108,7 @@ public class MainPanel extends JPanel implements Refreshable {
         var selectionModel = (DefaultListSelectionModel) e.getSource();
 
         this.editAction.setEnabled(selectionModel.getSelectedItemsCount() == 1);
-        this.deleteAction.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
+        this.deleteAction.setEnabled(selectionModel.getSelectedItemsCount() >= 1 && !blockedUpdate);
     }
 
     protected void setTableUnselect(JTable table) {
@@ -134,5 +135,16 @@ public class MainPanel extends JPanel implements Refreshable {
     @Override
     public void refresh() {
         this.footerLabel.setText("Number of Recipes: " + facadeFactory.createFacade(RecipeFacadeImpl.class).getAll().discardError().get().size());
+    }
+
+    public void blockUpdate(boolean block) {
+        blockedUpdate = block;
+
+        addAction.setEnabled(!block);
+        deleteAction.setEnabled(!block);
+    }
+
+    public boolean isBlockedUpdate() {
+        return blockedUpdate;
     }
 }

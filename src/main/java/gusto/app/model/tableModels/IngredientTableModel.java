@@ -58,9 +58,9 @@ public class IngredientTableModel extends MainTableModel {
     }
 
     @Override
-    public ModelDialogController<?, ?> getDialog(Object baseInstance) {
+    public ModelDialogController<?, ?> getDialog(Object baseInstance, boolean blockedUpdate) {
         var instance = (IngredientModel) baseInstance;
-        var controller = IngredientDialogController.build();
+        var controller = IngredientDialogController.build(blockedUpdate);
         if (instance != null) {
             controller.setModel(instance.id());
         }

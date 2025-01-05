@@ -28,9 +28,11 @@ public class MainWindow {
     public final Action quitAction;
     public final Action importAction;
     public final Action exportAction;
+    private boolean importExportActive = false;
 
     private final Map<Integer, MainTableModel> tabModels = new HashMap<>();
     private final FacadeFactory facadeFactory;
+    private final JMenu addMenu = new JMenu("Add");
 
     public MainWindow() {
         facadeFactory = new FacadeFactoryImpl();
@@ -81,7 +83,6 @@ public class MainWindow {
 
         menuBar.add(fileMenu);
 
-        var addMenu = new JMenu("Add");
         addMenu.setMnemonic('A');
         var addRecipe = createAddMenuItem("Add Recipe", tabModels.get(0));
         addRecipe.setIcon(Icons.ADD_RECIPE);
@@ -103,7 +104,7 @@ public class MainWindow {
     private JMenuItem createAddMenuItem(String name, MainTableModel model) {
         var addItem = new JMenuItem(name);
         addItem.addActionListener(e -> {
-            var dialog = model.getDialog(null);
+            var dialog = model.getDialog(null, false);
             var instance = dialog.showDialog(null, "Add");
             instance.ifPresent(model::addRow);
 
@@ -114,6 +115,11 @@ public class MainWindow {
     }
 
     public void refresh() {
+        // On active import/export user can work only with old entities - on export we can come up with better solution
+        if (importExportActive) {
+            return;
+        }
+
         for (JPanel panel : panels) {
             ((Refreshable) panel).refresh();
         }
@@ -124,5 +130,39 @@ public class MainWindow {
         frame.setLocationRelativeTo(null);
         frame.setResizable(false);
         frame.setVisible(true);
+    }
+
+    public void startImportExport() {
+        importExportActive = true;
+
+        importAction.setEnabled(false);
+        exportAction.setEnabled(false);
+        addMenu.setEnabled(false);
+
+        for (JPanel panel : panels) {
+            if (panel instanceof StatisticsPanel) {
+                continue;
+            }
+            ((MainPanel) panel).blockUpdate(true);
+        }
+    }
+
+    public void finishImportExport() {
+        importExportActive = false;
+
+        importAction.setEnabled(true);
+        exportAction.setEnabled(true);
+        addMenu.setEnabled(true);
+
+        for (JPanel panel : panels) {
+            if (panel instanceof StatisticsPanel) {
+                continue;
+            }
+            ((MainPanel) panel).blockUpdate(false);
+        }
+    }
+
+    public boolean getImportExportActivity() {
+        return importExportActive;
     }
 }

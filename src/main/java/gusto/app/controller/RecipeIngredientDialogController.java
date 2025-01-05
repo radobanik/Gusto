@@ -150,7 +150,7 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
     }
 
     private void addAction() {
-        IngredientDialogController idc = IngredientDialogController.build();
+        IngredientDialogController idc = IngredientDialogController.build(false);
         var result = idc.showDialog(null, "New ingredient");
         if (result.isEmpty()) {
             return;

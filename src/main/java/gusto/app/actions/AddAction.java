@@ -31,7 +31,7 @@ public final class AddAction extends AbstractAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        var dialogController = tableModel.getDialog(null);
+        var dialogController = tableModel.getDialog(null, false);
         var instance = dialogController.showDialog(frame, "Add");
         instance.ifPresent(tableModel::addRow);
         this.panel.refresh();

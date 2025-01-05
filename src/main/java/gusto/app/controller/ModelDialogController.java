@@ -11,6 +11,7 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
     private final JPanel dialogButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     protected JFrame parentFrame;
     private Optional<E> modelToReturn = Optional.empty();
+    protected JButton ok = new JButton("OK");
 
     public ModelDialogController(D dialog) {
         this.dialog = dialog;
@@ -19,7 +20,6 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
     public Optional<E> showDialog(JFrame parentFrame, String title) {
         this.parentFrame = parentFrame;
 
-        JButton ok = new JButton("OK");
         JButton cancel = new JButton("Cancel");
         addButton(ok);
         addButton(cancel);

@@ -33,6 +33,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
     private RecipeIngredientFacade recipeIngredientFacade;
     private ComboBoxModel<CategoryModel> categoryListModel;
     private RecipeIngredientsTableModel ingredientsTableModel;
+    private boolean updateBlocked = false;
 
     @Autowired
     private RecipeDialogController(FacadeFactory factory) {
@@ -67,9 +68,16 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
         });
     }
 
-    public static RecipeDialogController build() {
+    public static RecipeDialogController build(boolean blockedUpdate) {
         RecipeDialogController recipeController = AppContext.getClass(RecipeDialogController.class);
         recipeController.init();
+        recipeController.ok.setEnabled(!blockedUpdate);
+        if (blockedUpdate) {
+            recipeController.dialog.blockUpdate();
+        }
+
+        recipeController.updateBlocked = blockedUpdate;
+        recipeController.setTableModel(recipeController.ingredientsTableModel.getList(), !blockedUpdate, false);
         return recipeController;
     }
 
@@ -275,7 +283,7 @@ public class RecipeDialogController extends DatabaseModelDialogController<Recipe
             setTableModel(ingredientsTableModel.getList(), false, true);
             dialog.setUnitRenderer(true);
         } else {
-            setTableModel(ingredientsTableModel.getList(), true, false);
+            setTableModel(ingredientsTableModel.getList(), !updateBlocked, false);
             dialog.setUnitRenderer(false);
         }
     }

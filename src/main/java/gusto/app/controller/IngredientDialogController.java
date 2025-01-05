@@ -26,9 +26,10 @@ public class IngredientDialogController extends DatabaseModelDialogController<In
         this.factory = factory;
     }
 
-    public static IngredientDialogController build() {
+    public static IngredientDialogController build(boolean blockedUpdate) {
         IngredientDialogController ingredientController = AppContext.getClass(IngredientDialogController.class);
         ingredientController.init();
+        ingredientController.ok.setEnabled(!blockedUpdate);
         return ingredientController;
     }
 

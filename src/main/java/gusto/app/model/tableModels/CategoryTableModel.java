@@ -62,9 +62,9 @@ public class CategoryTableModel extends MainTableModel {
     }
 
     @Override
-    public ModelDialogController<?, ?> getDialog(Object baseInstance) {
+    public ModelDialogController<?, ?> getDialog(Object baseInstance, boolean blockedUpdate) {
         var instance = (CategoryModel) baseInstance;
-        var controller = CategoryDialogController.build();
+        var controller = CategoryDialogController.build(blockedUpdate);
         if (instance != null) {
             controller.setModel(instance.id());
         }

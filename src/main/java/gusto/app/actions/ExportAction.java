@@ -25,7 +25,7 @@ public class ExportAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         var exportController = new ExportController(tableModel.filterModel);
-
+        mainWindow.startImportExport();
         exportController.showDialog(mainWindow.frame, "Export");
     }
 }

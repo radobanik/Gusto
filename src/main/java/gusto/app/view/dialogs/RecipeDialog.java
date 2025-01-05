@@ -36,6 +36,7 @@ public class RecipeDialog extends EntityDialog {
     private final JCheckBox calculateToBaseUnits = new JCheckBox("Convert to base units");
     private int lastSelectedRowIndex = -1;
     private final JPanel panel = new JPanel();
+    private boolean blockedUpdate = false;
 
 
     public RecipeDialog() {
@@ -253,7 +254,14 @@ public class RecipeDialog extends EntityDialog {
     private void rowSelectionChanged(ListSelectionEvent e) {
         var selectionModel = (DefaultListSelectionModel) e.getSource();
 
-        edit.setEnabled(selectionModel.getSelectedItemsCount() == 1);
-        delete.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
+        edit.setEnabled(selectionModel.getSelectedItemsCount() == 1 && !blockedUpdate);
+        delete.setEnabled(selectionModel.getSelectedItemsCount() >= 1 && !blockedUpdate);
+    }
+
+    public void blockUpdate() {
+        this.blockedUpdate = true;
+        add.setEnabled(false);
+        edit.setEnabled(false);
+        delete.setEnabled(false);
     }
 }
