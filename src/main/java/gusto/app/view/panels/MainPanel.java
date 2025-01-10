@@ -25,6 +25,7 @@ public class MainPanel extends JPanel implements Refreshable {
     public Action editAction;
     public Action deleteAction;
     private boolean blockedUpdate = false;
+    private boolean wasEdit = false;
     public JScrollPane tableScrollPane;
     public int lastSelectedIndex = -1;
 
@@ -147,4 +148,16 @@ public class MainPanel extends JPanel implements Refreshable {
     public boolean isBlockedUpdate() {
         return blockedUpdate;
     }
+
+    public void notifyEdit() {
+        wasEdit = true;
+    }
+
+    public boolean consumeEdit() {
+        boolean temp = wasEdit;
+        wasEdit = false;
+        return temp;
+    }
+
+
 }

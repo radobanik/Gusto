@@ -56,7 +56,6 @@ public class ImportAction extends AbstractAction {
                     }
 
                     mainWindow.finishImportExport();
-                    mainWindow.refresh();
                 }
             }.execute();
         } catch (Exception exception) {

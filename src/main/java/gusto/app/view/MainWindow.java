@@ -30,7 +30,6 @@ public class MainWindow {
     public final Action importAction;
     public final Action exportAction;
     private boolean importExportActive = false;
-
     private final Map<Integer, MainTableModel> tabModels = new HashMap<>();
     private final FacadeFactory facadeFactory;
     private final JMenu addMenu = new JMenu("Add");
@@ -121,12 +120,17 @@ public class MainWindow {
             return;
         }
 
+        int selectedPanelIdx = tabbedPane.getSelectedIndex();
+        boolean toRefresh = false;
         for (JPanel panel : panels) {
-            ((Refreshable) panel).refresh();
+            if (panel instanceof MainPanel p) {
+                toRefresh = toRefresh || p.consumeEdit();
+            }
         }
 
-        for (MainTableModel tabModel : tabModels.entrySet().stream().map(e -> e.getValue()).collect(Collectors.toSet())) {
-            tabModel.refresh();
+        if (selectedPanelIdx >= 0 && selectedPanelIdx < tabModels.size() && (toRefresh || !(selectedPanelIdx == 0))) {
+            tabModels.get(selectedPanelIdx).refresh();
+            ((MainPanel) tabbedPane.getComponent(selectedPanelIdx)).refresh();
         }
     }
 
@@ -165,9 +169,11 @@ public class MainWindow {
             }
             ((MainPanel) panel).blockUpdate(false);
         }
-    }
 
-    public boolean getImportExportActivity() {
-        return importExportActive;
+        int selectedPanelIdx = tabbedPane.getSelectedIndex();
+        if (selectedPanelIdx >= 0 && selectedPanelIdx < tabModels.size()) {
+            tabModels.get(selectedPanelIdx).refresh();
+            ((MainPanel) tabbedPane.getComponent(selectedPanelIdx)).refresh();
+        }
     }
 }
