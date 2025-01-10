@@ -128,9 +128,11 @@ public class MainWindow {
             }
         }
 
-        if (selectedPanelIdx >= 0 && selectedPanelIdx < tabModels.size() && (toRefresh || !(selectedPanelIdx == 0))) {
-            tabModels.get(selectedPanelIdx).refresh();
-            ((MainPanel) tabbedPane.getComponent(selectedPanelIdx)).refresh();
+        if (selectedPanelIdx >= 0 && selectedPanelIdx < panels.size() && (toRefresh || !(selectedPanelIdx == 0))) {
+            if (selectedPanelIdx < tabModels.size()) {
+                tabModels.get(selectedPanelIdx).refresh();
+            }
+            ((Refreshable) tabbedPane.getComponent(selectedPanelIdx)).refresh();
         }
     }
 
