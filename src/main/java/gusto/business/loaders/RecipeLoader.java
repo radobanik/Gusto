@@ -308,7 +308,7 @@ public class RecipeLoader {
                             recipe.description(),
                             allNewIngredients,
                             null,
-                            recipe.categoryId(),
+                            categoryId,
                             recipe.instructions(),
                             recipe.portions(),
                             recipe.preparationTime(),

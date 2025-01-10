@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Main window of CookBook app.
@@ -122,6 +123,10 @@ public class MainWindow {
 
         for (JPanel panel : panels) {
             ((Refreshable) panel).refresh();
+        }
+
+        for (MainTableModel tabModel : tabModels.entrySet().stream().map(e -> e.getValue()).collect(Collectors.toSet())) {
+            tabModel.refresh();
         }
     }
 

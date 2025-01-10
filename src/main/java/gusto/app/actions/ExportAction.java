@@ -42,7 +42,7 @@ public class ExportAction extends AbstractAction {
                 @Override
                 protected Void doInBackground() throws Exception {
                     loader.exportRecipes(exportModel.path(), exportModel.filterModel());
-                    Thread.sleep(5000); // simulate 5 sec export - for development purposes
+                    // Thread.sleep(5000); // simulate 5 sec export - for development purposes
                     return null;
                 }
 

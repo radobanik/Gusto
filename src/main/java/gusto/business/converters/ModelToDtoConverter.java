@@ -24,7 +24,7 @@ public class ModelToDtoConverter {
 
     public UnitDto convertUnit(UnitModel unitModel) {
         return new UnitDto(
-                unitIdMgr.getOrCreateId(unitModel),
+                unitIdMgr.getOrCreateId(unitModel.id()),
                 unitModel.name(),
                 unitModel.baseUnit().getAbbreviation(),
                 unitModel.quantityBaseUnit()
@@ -33,7 +33,7 @@ public class ModelToDtoConverter {
 
     public CategoryDto convertCategory(CategoryModel categoryModel) {
         return new CategoryDto(
-                categoryIdMgr.getOrCreateId(categoryModel),
+                categoryIdMgr.getOrCreateId(categoryModel.id()),
                 categoryModel.name(),
                 categoryModel.color()
         );
@@ -41,7 +41,7 @@ public class ModelToDtoConverter {
 
     public IngredientDto convertIngredient(IngredientModel ingredientModel) {
         return new IngredientDto(
-                ingredientIdMgr.getOrCreateId(ingredientModel),
+                ingredientIdMgr.getOrCreateId(ingredientModel.id()),
                 ingredientModel.name(),
                 ingredientModel.kcal()
         );
@@ -49,7 +49,7 @@ public class ModelToDtoConverter {
 
     public RecipeIngredientDto convertRecipeIngredient(RecipeIngredientModel recipeIngredientModel) {
         return new RecipeIngredientDto(
-                recipeIngredientIdMgr.getOrCreateId(recipeIngredientModel),
+                recipeIngredientIdMgr.getOrCreateId(recipeIngredientModel.id()),
                 convertIngredient(recipeIngredientModel.ingredient()).id(),
                 recipeIngredientModel.quantity(),
                 convertUnit(recipeIngredientModel.unit()).id()
@@ -58,11 +58,11 @@ public class ModelToDtoConverter {
 
     public RecipeDto convertRecipe(RecipeDetailModel recipeModel) {
         return new RecipeDto(
-                recipeIdMgr.getOrCreateId(recipeModel),
+                recipeIdMgr.getOrCreateId(recipeModel.id()),
                 recipeModel.name(),
                 recipeModel.description(),
                 getRecipeIngredientsByRecipe(recipeModel),
-                recipeModel.categoryId(),
+                convertCategory(recipeModel.category()).id(),
                 recipeModel.instructions(),
                 recipeModel.portions(),
                 recipeModel.preparationTime()

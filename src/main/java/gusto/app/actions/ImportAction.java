@@ -37,27 +37,31 @@ public class ImportAction extends AbstractAction {
         var loader = AppContext.getClass(RecipeLoader.class);
         try {
             new SwingWorker<Void, Integer>() {
+                private boolean successfulImport = true;
                 @Override
                 protected Void doInBackground() throws Exception {
-                    Thread.sleep(5000);
+                    // Thread.sleep(5000);
                     RecipeDataModel res = loader.importRecipes(importModel.path(), importModel.mode(), false);
                     if (importModel.mode() == ImportMode.ABORT && res == null) {
                         JOptionPane.showMessageDialog(mainWindow.frame, "Import aborted, conflicting entities", "Error", JOptionPane.ERROR_MESSAGE);
+                        successfulImport = false;
                     }
                     return null;
                 }
 
                 @Override
                 protected void done() {
-                    JOptionPane.showMessageDialog(mainWindow.frame, "Import completed!", "Info", JOptionPane.INFORMATION_MESSAGE);
+                    if (successfulImport) {
+                        JOptionPane.showMessageDialog(mainWindow.frame, "Import completed!", "Info", JOptionPane.INFORMATION_MESSAGE);
+                    }
+
                     mainWindow.finishImportExport();
+                    mainWindow.refresh();
                 }
             }.execute();
         } catch (Exception exception) {
             JOptionPane.showMessageDialog(mainWindow.frame, exception.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             mainWindow.finishImportExport();
         }
-
-        mainWindow.refresh();
     }
 }
