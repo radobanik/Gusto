@@ -168,7 +168,7 @@ public class RecipeLoader {
             if (exists instanceof Result.Success<UnitModel, String> success) {
                 var existing = success.result();
 
-                if (unit.isBaseUnit() && options == ImportMode.ABORT) {
+                if (existing.isBaseUnit() && options == ImportMode.ABORT) {
                     idMap.put(unit.id(), existing.id());
                     continue;
                 }
@@ -177,7 +177,7 @@ public class RecipeLoader {
                     return null;
                 }
 
-                if (options == ImportMode.OVERWRITE) {
+                if (options == ImportMode.OVERWRITE && !existing.isBaseUnit()) {
                     var updatedModel = new UnitModel(
                             existing.id(),
                             unit.name(),

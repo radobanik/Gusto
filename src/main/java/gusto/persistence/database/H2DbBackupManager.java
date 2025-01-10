@@ -1,10 +1,12 @@
 package gusto.persistence.database;
 
+import gusto.AppContext;
 import gusto.app.model.ImportMode;
 import gusto.business.loaders.RecipeLoader;
 import gusto.persistence.database.exceptions.BackupException;
 import gusto.persistence.database.interfaces.DbBackupManager;
 import gusto.persistence.database.interfaces.DbContext;
+import gusto.persistence.seeder.DatabaseSeeder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -36,6 +38,8 @@ public class H2DbBackupManager implements DbBackupManager {
         try {
             dbContext.dropAllTables();
             dbContext.initializeDatabase();
+            var seeder = AppContext.getClass(DatabaseSeeder.class);
+            seeder.SeedMandatory();
             loader.importRecipes(backupPath, ImportMode.OVERWRITE, true);
         } catch (Exception e) {
             throw new BackupException("Failed to restore database", e);

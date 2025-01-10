@@ -1,9 +1,14 @@
 package gusto.persistence.seeder;
 
+import gusto.business.models.UnitModel;
+import gusto.common.enums.BaseUnit;
 import gusto.common.utils.logger.interfaces.Logger;
+import gusto.persistence.entities.UnitEntity;
 import gusto.persistence.repository.interfaces.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 public class DatabaseSeeder {
@@ -36,6 +41,15 @@ public class DatabaseSeeder {
         seedRecipes();
         seedRecipeIngredients();
         logger.logInfo("Finished seeding database");
+    }
+
+    public void SeedMandatory() {
+        List<UnitEntity> units = List.of(
+                new UnitEntity(1, "Milliliter", BaseUnit.MILLILITER, 1, true),
+                new UnitEntity(2, "Gram", BaseUnit.GRAM, 1, true),
+                new UnitEntity(3, "Pieces", BaseUnit.PIECES, 1, true));
+
+        units.forEach(u -> unitRepository.add(u));
     }
 
     private void seedUnits() {
