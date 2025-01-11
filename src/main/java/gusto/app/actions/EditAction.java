@@ -23,7 +23,7 @@ public final class EditAction extends AbstractAction {
 
         putValue(SHORT_DESCRIPTION, "Add");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);
-        putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke("ctrl N"));
+        putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke("ctrl E"));
     }
 
     @Override

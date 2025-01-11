@@ -27,7 +27,7 @@ public final class DeleteAction extends AbstractAction {
 
         putValue(SHORT_DESCRIPTION, "Delete");
         putValue(MNEMONIC_KEY, KeyEvent.VK_A);
-        putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke("ctrl N"));
+        putValue(ACCELERATOR_KEY, KeyStroke.getKeyStroke("ctrl D"));
     }
 
     @Override
