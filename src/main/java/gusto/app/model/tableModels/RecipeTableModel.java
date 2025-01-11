@@ -104,7 +104,7 @@ public class RecipeTableModel extends MainTableModel {
     @Override
     public void updateRow(int row, Object instance) {
         recipes = facade.getAll().discardError().get();
-        fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
+        fireTableCellUpdated(recipes.size() - 1, columns.size() - 1);
     }
 
     @Override
