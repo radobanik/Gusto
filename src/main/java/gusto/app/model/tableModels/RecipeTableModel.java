@@ -15,6 +15,7 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class RecipeTableModel extends MainTableModel {
@@ -124,10 +125,19 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public void refresh() {
-        List<String> recipeDetails = facade.getFiltered(this.filterModel).discardError().get().stream().map(RecipeDetailModel::name).toList();
+        Set<String> recipeDetailNames = facade.getFiltered(this.filterModel)
+                .discardError()
+                .get()
+                .parallelStream()
+                .map(RecipeDetailModel::name)
+                .collect(Collectors.toSet());
+
         recipes = facade.getAll().discardError().get();
+
         if (hasFilter) {
-            recipes = recipes.stream().filter(r -> recipeDetails.contains(r.name())).collect(Collectors.toList());
+            recipes = recipes.parallelStream()
+                    .filter(r -> recipeDetailNames.contains(r.name()))
+                    .collect(Collectors.toList());
         }
         fireTableDataChanged();
     }

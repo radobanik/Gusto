@@ -65,7 +65,7 @@ public class MainWindow {
         tabbedPane.add("Categories", panels.get(2));
         tabbedPane.add("Units", panels.get(3));
         tabbedPane.add("Statistics", panels.get(4));
-        tabbedPane.addChangeListener(e -> refresh());
+//        tabbedPane.addChangeListener(e -> refresh());
         frame.add(tabbedPane);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -120,20 +120,24 @@ public class MainWindow {
             return;
         }
 
-        int selectedPanelIdx = tabbedPane.getSelectedIndex();
-        boolean toRefresh = false;
+//        int selectedPanelIdx = tabbedPane.getSelectedIndex();
+//        boolean toRefresh = false;
+//        for (JPanel panel : panels) {
+//            if (panel instanceof MainPanel p) {
+//                toRefresh = toRefresh || p.consumeEdit();
+//            }
+//        }
+
+//        if (toRefresh) {
         for (JPanel panel : panels) {
-            if (panel instanceof MainPanel p) {
-                toRefresh = toRefresh || p.consumeEdit();
-            }
+            Refreshable panelRef = (Refreshable) panel;
+            panelRef.refresh();
         }
 
-        if (selectedPanelIdx >= 0 && selectedPanelIdx < panels.size() && (toRefresh || !(selectedPanelIdx == 0))) {
-            if (selectedPanelIdx < tabModels.size()) {
-                tabModels.get(selectedPanelIdx).refresh();
-            }
-            ((Refreshable) tabbedPane.getComponent(selectedPanelIdx)).refresh();
+        for (MainTableModel model : tabModels.values()) {
+            model.refresh();
         }
+//        }
     }
 
     public void show() {

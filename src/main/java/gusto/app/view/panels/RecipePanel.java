@@ -104,4 +104,12 @@ public class RecipePanel extends MainPanel {
         return filterButton;
     }
 
+    @Override
+    public void refresh() {
+        super.refresh();
+
+        if (recipeTableModel != null) {
+            this.recipeTableModel.refresh();
+        }
+    }
 }

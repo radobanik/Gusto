@@ -14,8 +14,11 @@ import java.awt.event.MouseEvent;
  * Panel for Category tab
  */
 public class CategoryPanel extends MainPanel {
+    private CategoryTableModel categoryTableModel;
+
     public CategoryPanel(CategoryTableModel model, JFrame frame) {
         super(frame);
+        categoryTableModel = model;
 
         var table = new BasePanelTable(model);
         table.getColumnModel().getColumn(1).setCellRenderer(new CategoryColorRenderer());
@@ -45,5 +48,14 @@ public class CategoryPanel extends MainPanel {
 
         SpringLayout sl = (SpringLayout) this.getLayout();
         organizeUI(sl);
+    }
+
+    @Override
+    public void refresh() {
+        super.refresh();
+
+        if (categoryTableModel != null) {
+            categoryTableModel.refresh();
+        }
     }
 }

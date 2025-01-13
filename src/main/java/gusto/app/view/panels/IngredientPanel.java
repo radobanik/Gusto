@@ -14,8 +14,11 @@ import java.awt.event.MouseEvent;
  * Panel for Ingredients tab
  */
 public class IngredientPanel extends MainPanel {
+    private IngredientTableModel ingredientTableModel;
+
     public IngredientPanel(IngredientTableModel model, JFrame frame) {
         super(frame);
+        ingredientTableModel = model;
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
@@ -48,4 +51,12 @@ public class IngredientPanel extends MainPanel {
         organizeUI(sl);
     }
 
+    @Override
+    public void refresh() {
+        super.refresh();
+
+        if (ingredientTableModel != null) {
+            ingredientTableModel.refresh();
+        }
+    }
 }
