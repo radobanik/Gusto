@@ -22,10 +22,14 @@ public class FileLogger implements Logger {
 
     public void init(String filePath) {
         try {
-            new File(filePath).getParentFile().mkdirs();
+            if (new File(filePath).getParentFile().mkdirs()) {
+                logger.addHandler(new ConsoleHandler());
+                return;
+            }
             fileHandler = new FileHandler(filePath, true);
             fileHandler.setFormatter(new SimpleFormatter());
             logger.addHandler(fileHandler);
+
         } catch (IOException e) {
             e.printStackTrace();
 

@@ -5,7 +5,7 @@ import gusto.business.models.UnitModel;
 import javax.swing.*;
 
 public class UnitRenderer extends ModelRenderer<UnitModel> {
-    private boolean convertToBase;
+    private final boolean convertToBase;
 
     public UnitRenderer(boolean convertToBase) {
         super(UnitModel.class);

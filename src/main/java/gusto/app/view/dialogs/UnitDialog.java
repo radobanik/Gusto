@@ -7,12 +7,12 @@ import net.miginfocom.swing.MigLayout;
 import javax.swing.*;
 
 public class UnitDialog extends EntityDialog {
-    private final JPanel panel = new JPanel(new MigLayout());
     private final JTextField unitName = new JTextField();
     private final JTextField unitBaseQuantity = new JTextField();
     private final JComboBox<BaseUnit> baseUnitsComboBox = new JComboBox<>();
 
     public UnitDialog() {
+        JPanel panel = new JPanel(new MigLayout());
         panel.add(new JLabel("Name: *"), "grow");
         panel.add(unitName, "grow, wmin 150lp, wrap");
 

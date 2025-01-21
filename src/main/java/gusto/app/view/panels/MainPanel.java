@@ -1,7 +1,7 @@
 package gusto.app.view.panels;
 
 import gusto.AppContext;
-import gusto.app.view.interfaces.HasRefreshableFooter;
+import gusto.app.view.interfaces.Refreshable;
 import gusto.business.facades.RecipeFacadeImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
 
@@ -15,7 +15,7 @@ import java.awt.event.MouseEvent;
 /**
  * Main Panel used as a single tab inside JTabbedPane
  */
-public class MainPanel extends JPanel implements HasRefreshableFooter {
+public class MainPanel extends JPanel implements Refreshable {
     public final JPopupMenu popupMenu;
     public final JToolBar toolBar;
     public final JLabel footerLabel;
@@ -24,6 +24,8 @@ public class MainPanel extends JPanel implements HasRefreshableFooter {
     public Action addAction;
     public Action editAction;
     public Action deleteAction;
+    private boolean blockedUpdate = false;
+    private boolean wasEdit = false;
     public JScrollPane tableScrollPane;
     public int lastSelectedIndex = -1;
 
@@ -41,14 +43,8 @@ public class MainPanel extends JPanel implements HasRefreshableFooter {
         this.setLayout(new SpringLayout());
 
         this.footerLabel = new JLabel();
-        refreshFooter();
-    }
 
-    /**
-     * Update number of Recipes present (called after execution of Add and Delete actions)
-     */
-    public void refreshFooter() {
-        this.footerLabel.setText("Number of Recipes: " + facadeFactory.createFacade(RecipeFacadeImpl.class).getAll().discardError().get().size());
+        refresh();
     }
 
     /**
@@ -113,7 +109,7 @@ public class MainPanel extends JPanel implements HasRefreshableFooter {
         var selectionModel = (DefaultListSelectionModel) e.getSource();
 
         this.editAction.setEnabled(selectionModel.getSelectedItemsCount() == 1);
-        this.deleteAction.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
+        this.deleteAction.setEnabled(selectionModel.getSelectedItemsCount() >= 1 && !blockedUpdate);
     }
 
     protected void setTableUnselect(JTable table) {
@@ -127,5 +123,41 @@ public class MainPanel extends JPanel implements HasRefreshableFooter {
                 }
             }
         });
+
+        this.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                table.clearSelection();
+                lastSelectedIndex = -1;
+            }
+        });
     }
+
+    @Override
+    public void refresh() {
+        this.footerLabel.setText("Number of Recipes: " + facadeFactory.createFacade(RecipeFacadeImpl.class).getAll().discardError().get().size());
+    }
+
+    public void blockUpdate(boolean block) {
+        blockedUpdate = block;
+
+        addAction.setEnabled(!block);
+        deleteAction.setEnabled(!block);
+    }
+
+    public boolean isBlockedUpdate() {
+        return blockedUpdate;
+    }
+
+    public void notifyEdit() {
+        wasEdit = true;
+    }
+
+    public boolean consumeEdit() {
+        boolean temp = wasEdit;
+        wasEdit = false;
+        return temp;
+    }
+
+
 }

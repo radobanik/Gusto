@@ -2,9 +2,11 @@ package gusto.app.actions;
 
 import gusto.app.model.tableModels.MainTableModel;
 import gusto.app.utils.Icons;
+import gusto.app.view.interfaces.Refreshable;
 import gusto.app.view.panels.MainPanel;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
@@ -31,10 +33,18 @@ public final class AddAction extends AbstractAction {
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        var dialog = tableModel.getDialog( null);
-        var instance = dialog.showDialog(frame, "Add");
+        var dialogController = tableModel.getDialog(null, false);
+        var instance = dialogController.showDialog(frame, "Add");
         instance.ifPresent(tableModel::addRow);
-        this.panel.refreshFooter();
+
+        if (instance.isPresent()) {
+            for (Component p : this.panel.getParent().getComponents()) {
+                if (p instanceof Refreshable) {
+                    ((Refreshable) p).refresh();
+                }
+            }
+        }
+
         panel.lastSelectedIndex = -1;
     }
 }

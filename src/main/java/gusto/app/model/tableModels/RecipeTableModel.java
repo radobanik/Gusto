@@ -15,10 +15,12 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class RecipeTableModel extends MainTableModel {
 
+    private final RecipeFacadeImpl facade;
     private final List<Column<RecipeListModel, ?>> columns = List.of(
             Column.readonly("Name", String.class, RecipeListModel::name),
             Column.readonly("Preparation time", Integer.class, RecipeListModel::preparationTime),
@@ -26,11 +28,9 @@ public class RecipeTableModel extends MainTableModel {
             Column.readonly("Nutrition value", Double.class, this::computeNutritionValue),
             Column.readonly("Category", CategoryModel.class, RecipeListModel::category)
     );
-    private final RecipeFacadeImpl facade;
-    private List<RecipeListModel> recipes;
-
     public RecipeFilterModel filterModel;
     public boolean hasFilter;
+    private List<RecipeListModel> recipes;
 
     public RecipeTableModel(FacadeFactory facadeFactory) {
         this.facade = facadeFactory.createFacade(RecipeFacadeImpl.class);
@@ -81,9 +81,9 @@ public class RecipeTableModel extends MainTableModel {
     }
 
     @Override
-    public ModelDialogController<?, ?> getDialog(Object baseInstance) {
+    public ModelDialogController<?, ?> getDialog(Object baseInstance, boolean blockedUpdate) {
         var instance = (RecipeListModel) baseInstance;
-        var controller = RecipeDialogController.build();
+        var controller = RecipeDialogController.build(blockedUpdate);
         if (instance != null) {
             controller.setModel(instance.id());
         }
@@ -105,7 +105,7 @@ public class RecipeTableModel extends MainTableModel {
     @Override
     public void updateRow(int row, Object instance) {
         recipes = facade.getAll().discardError().get();
-        fireTableCellUpdated(recipes.size() - 1, recipes.size() - 1);
+        fireTableCellUpdated(recipes.size() - 1, columns.size() - 1);
     }
 
     @Override
@@ -114,7 +114,7 @@ public class RecipeTableModel extends MainTableModel {
             RecipeListModel instance = (RecipeListModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format(((Result.Error<Void,String>) response).error());
+                var message = String.format(((Result.Error<Void, String>) response).error());
                 JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }
@@ -125,10 +125,19 @@ public class RecipeTableModel extends MainTableModel {
 
     @Override
     public void refresh() {
-        List<String> recipeDetails =  facade.getFiltered(this.filterModel).discardError().get().stream().map(RecipeDetailModel::name).toList();
+        Set<String> recipeDetailNames = facade.getFiltered(this.filterModel)
+                .discardError()
+                .get()
+                .parallelStream()
+                .map(RecipeDetailModel::name)
+                .collect(Collectors.toSet());
+
         recipes = facade.getAll().discardError().get();
+
         if (hasFilter) {
-            recipes = recipes.stream().filter(r -> recipeDetails.contains(r.name())).collect(Collectors.toList());
+            recipes = recipes.parallelStream()
+                    .filter(r -> recipeDetailNames.contains(r.name()))
+                    .collect(Collectors.toList());
         }
         fireTableDataChanged();
     }

@@ -8,9 +8,10 @@ import java.util.Optional;
 
 public abstract class ModelDialogController<E, D extends EntityDialog> {
     protected final D dialog;
-    protected JFrame parentFrame;
     private final JPanel dialogButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    protected JFrame parentFrame;
     private Optional<E> modelToReturn = Optional.empty();
+    protected JButton ok = new JButton("OK");
 
     public ModelDialogController(D dialog) {
         this.dialog = dialog;
@@ -19,7 +20,6 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
     public Optional<E> showDialog(JFrame parentFrame, String title) {
         this.parentFrame = parentFrame;
 
-        JButton ok = new JButton("OK");
         JButton cancel = new JButton("Cancel");
         addButton(ok);
         addButton(cancel);
@@ -61,6 +61,10 @@ public abstract class ModelDialogController<E, D extends EntityDialog> {
 
     protected void showWarning(String warning) {
         JOptionPane.showMessageDialog(this.parentFrame, warning, "Warning", JOptionPane.WARNING_MESSAGE);
+    }
+
+    protected void showError(String error) {
+        JOptionPane.showMessageDialog(this.parentFrame, error, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
     public abstract boolean validateAndSave();

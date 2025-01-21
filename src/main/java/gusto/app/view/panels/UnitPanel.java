@@ -17,8 +17,11 @@ import java.awt.event.MouseEvent;
  * Panel for Units tab
  */
 public class UnitPanel extends MainPanel {
+    private UnitTableModel unitTableModel;
+
     public UnitPanel(UnitTableModel model, JFrame frame) {
         super(frame);
+        unitTableModel = model;
 
         var table = new BasePanelTable(model);
         table.getSelectionModel().addListSelectionListener(this::rowSelectionChanged);
@@ -57,5 +60,14 @@ public class UnitPanel extends MainPanel {
 
         // Edit should not be available to Units
         editAction.setEnabled(false);
+    }
+
+    @Override
+    public void refresh() {
+        super.refresh();
+
+        if (unitTableModel != null) {
+            unitTableModel.refresh();
+        }
     }
 }

@@ -29,6 +29,15 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         recipeMapper = RecipeMapper.INSTANCE;
     }
 
+    public static Double getOverallNutritionValue(List<RecipeIngredientModel> ingredients) {
+        double total = 0;
+        for (RecipeIngredientModel ing : ingredients) {
+            total += ing.quantity() * ing.unit().quantityBaseUnit() * ing.ingredient().kcal();
+        }
+
+        return total;
+    }
+
     @Override
     public Result<Void, String> delete(int id) {
         final var userErrorMessage = "Error deleting Recipe";
@@ -234,15 +243,6 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
         return new Result.Error<>(userErrorMessage);
     }
 
-    public static Double getOverallNutritionValue(List<RecipeIngredientModel> ingredients) {
-        double total = 0;
-        for (RecipeIngredientModel ing : ingredients) {
-            total += ing.quantity() * ing.unit().quantityBaseUnit() * ing.ingredient().kcal();
-        }
-
-        return total;
-    }
-
     public Result<List<RecipeDetailModel>, String> getFiltered(RecipeFilterModel filter) {
         List<RecipeDetailModel> recipes = getAll() instanceof Result.Success<List<RecipeListModel>, String> success
                 ? success.result().stream()
@@ -289,14 +289,14 @@ public class RecipeFacadeImpl extends FacadeBaseImpl implements gusto.business.f
 
         if (!filterIngredientNames.isEmpty()) {
 
-                recipes = recipes.stream()
-                        .filter(r -> {
-                            Set<String> recipeIngredientNames = r.recipeIngredients().stream()
+            recipes = recipes.stream()
+                    .filter(r -> {
+                        Set<String> recipeIngredientNames = r.recipeIngredients().stream()
                                 .map(i -> i.ingredient().name())
                                 .collect(Collectors.toSet());
-                return recipeIngredientNames.stream().anyMatch(filterIngredientNames::contains);
-            })
-                        .collect(Collectors.toList());
+                        return recipeIngredientNames.stream().anyMatch(filterIngredientNames::contains);
+                    })
+                    .collect(Collectors.toList());
 
         }
         return new Result.Success<>(recipes);

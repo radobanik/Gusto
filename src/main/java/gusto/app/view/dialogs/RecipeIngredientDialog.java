@@ -10,13 +10,13 @@ import net.miginfocom.swing.MigLayout;
 import javax.swing.*;
 
 public class RecipeIngredientDialog extends EntityDialog {
-    private final JPanel panel = new JPanel(new MigLayout());
     private final JComboBox<IngredientModel> ingredient = new JComboBox<>();
     private final JTextField ingredientQuantity = new JTextField();
     private final JComboBox<UnitModel> unit = new JComboBox<>();
     private final ActionContainer add = new ActionContainer("+");
 
     public RecipeIngredientDialog() {
+        JPanel panel = new JPanel(new MigLayout());
         panel.add(new JLabel("Ingredient: *"), "grow");
         panel.add(ingredient, "grow, wmin 150lp");
         panel.add(new JButton(add), "wrap");

@@ -9,7 +9,7 @@ import java.util.List;
 
 public abstract class MainTableModel extends AbstractTableModel implements Refreshable {
 
-    public abstract ModelDialogController<?, ?> getDialog(Object baseInstance);
+    public abstract ModelDialogController<?, ?> getDialog(Object baseInstance, boolean blockedUpdate);
 
     public abstract Object getEntity(int row);
 

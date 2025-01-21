@@ -62,9 +62,9 @@ public class CategoryTableModel extends MainTableModel {
     }
 
     @Override
-    public ModelDialogController<?, ?> getDialog(Object baseInstance) {
+    public ModelDialogController<?, ?> getDialog(Object baseInstance, boolean blockedUpdate) {
         var instance = (CategoryModel) baseInstance;
-        var controller = CategoryDialogController.build();
+        var controller = CategoryDialogController.build(blockedUpdate);
         if (instance != null) {
             controller.setModel(instance.id());
         }
@@ -95,7 +95,7 @@ public class CategoryTableModel extends MainTableModel {
             CategoryModel instance = (CategoryModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format(((Result.Error<Void,String>) response).error());
+                var message = String.format(((Result.Error<Void, String>) response).error());
                 JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }

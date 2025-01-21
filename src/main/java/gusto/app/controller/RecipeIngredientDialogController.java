@@ -20,10 +20,10 @@ import java.util.Objects;
 @Controller
 @Scope("prototype")
 public class RecipeIngredientDialogController extends DatabaseModelDialogController<RecipeIngredientModel, RecipeIngredientDialog> {
+    private final FacadeFactory factory;
     private RecipeIngredientModel recipeIngredientModel = null;
     private RecipeListModel recipe = null;
     private RecipeIngredientFacade recipeIngredientFacade;
-    private FacadeFactory factory;
     private DefaultComboBoxModel<IngredientModel> ingredientListModel;
     private ComboBoxModel<UnitModel> unitListModel;
 
@@ -150,7 +150,7 @@ public class RecipeIngredientDialogController extends DatabaseModelDialogControl
     }
 
     private void addAction() {
-        IngredientDialogController idc = IngredientDialogController.build();
+        IngredientDialogController idc = IngredientDialogController.build(false);
         var result = idc.showDialog(null, "New ingredient");
         if (result.isEmpty()) {
             return;

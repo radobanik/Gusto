@@ -2,6 +2,7 @@ package gusto.business.loaders;
 
 import com.github.sviperll.result4j.Result;
 import gusto.AppContext;
+import gusto.app.model.ImportMode;
 import gusto.business.converters.DtoToModelConverter;
 import gusto.business.converters.ModelToDtoConverter;
 import gusto.business.dtos.RecipeDataDto;
@@ -11,8 +12,6 @@ import gusto.business.models.*;
 import gusto.business.services.interfaces.DataExporterService;
 import gusto.business.services.interfaces.DataImporterService;
 import gusto.common.utils.logger.interfaces.Logger;
-import gusto.app.model.ImportMode;
-import gusto.persistence.database.exceptions.BackupException;
 import gusto.persistence.database.interfaces.DbBackupManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -26,14 +25,12 @@ public class RecipeLoader {
 
     private final DataImporterService importer;
     private final DataExporterService exporter;
-
+    private final FacadeFactory facadeFactory;
     private UnitFacadeImpl unitFacadeImpl;
     private CategoryFacadeImpl categoryFacadeImpl;
     private IngredientFacadeImpl ingredientFacadeImpl;
     private RecipeFacadeImpl recipeFacadeImpl;
     private RecipeIngredientFacadeImpl recipeIngredientFacadeImpl;
-
-    private FacadeFactory facadeFactory;
 
     @Autowired
     public RecipeLoader(Logger logger, DataImporterService importer, DataExporterService exporter, FacadeFactory facadeFactory) {
@@ -171,7 +168,7 @@ public class RecipeLoader {
             if (exists instanceof Result.Success<UnitModel, String> success) {
                 var existing = success.result();
 
-                if (unit.isBaseUnit() && options == ImportMode.ABORT) {
+                if (existing.isBaseUnit() && options == ImportMode.ABORT) {
                     idMap.put(unit.id(), existing.id());
                     continue;
                 }
@@ -180,7 +177,7 @@ public class RecipeLoader {
                     return null;
                 }
 
-                if (options == ImportMode.OVERWRITE) {
+                if (options == ImportMode.OVERWRITE && !existing.isBaseUnit()) {
                     var updatedModel = new UnitModel(
                             existing.id(),
                             unit.name(),
@@ -255,8 +252,8 @@ public class RecipeLoader {
     }
 
     private boolean insertIntoDbRecipe(List<RecipeDetailModel> recipes, ImportMode options,
-                                    Map<Integer, Integer> categoriesIdMap, Map<Integer, Integer> unitsIdMap,
-                                    Map<Integer, Integer> ingredientsIdMap) {
+                                       Map<Integer, Integer> categoriesIdMap, Map<Integer, Integer> unitsIdMap,
+                                       Map<Integer, Integer> ingredientsIdMap) {
 
         for (var recipe : recipes) {
             var exists = recipeFacadeImpl.getByName(recipe.name());
@@ -311,7 +308,7 @@ public class RecipeLoader {
                             recipe.description(),
                             allNewIngredients,
                             null,
-                            recipe.categoryId(),
+                            categoryId,
                             recipe.instructions(),
                             recipe.portions(),
                             recipe.preparationTime(),

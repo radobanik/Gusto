@@ -10,7 +10,6 @@ import gusto.business.models.IngredientModel;
 
 import javax.swing.*;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class IngredientTableModel extends MainTableModel {
@@ -59,9 +58,9 @@ public class IngredientTableModel extends MainTableModel {
     }
 
     @Override
-    public ModelDialogController<?, ?> getDialog(Object baseInstance) {
+    public ModelDialogController<?, ?> getDialog(Object baseInstance, boolean blockedUpdate) {
         var instance = (IngredientModel) baseInstance;
-        var controller = IngredientDialogController.build();
+        var controller = IngredientDialogController.build(blockedUpdate);
         if (instance != null) {
             controller.setModel(instance.id());
         }
@@ -91,7 +90,7 @@ public class IngredientTableModel extends MainTableModel {
             IngredientModel instance = (IngredientModel) o;
             var response = facade.delete(instance.id());
             if (response.isError()) {
-                var message = String.format(((Result.Error<Void,String>) response).error());
+                var message = String.format(((Result.Error<Void, String>) response).error());
                 JOptionPane.showMessageDialog(parentFrame, message, "Error", JOptionPane.WARNING_MESSAGE);
                 return;
             }

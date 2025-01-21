@@ -22,7 +22,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class RecipeDialog extends EntityDialog {
-    private final JPanel panel = new JPanel();
     private final JTextField recipeName = new JTextField();
     private final JTextArea description = new JTextArea();
     private final JComboBox<CategoryModel> categoryComboBox = new JComboBox<>();
@@ -36,6 +35,8 @@ public class RecipeDialog extends EntityDialog {
     private final ActionContainer delete = new ActionContainer("Delete", Icons.DELETE_ICON);
     private final JCheckBox calculateToBaseUnits = new JCheckBox("Convert to base units");
     private int lastSelectedRowIndex = -1;
+    private final JPanel panel = new JPanel();
+    private boolean blockedUpdate = false;
 
 
     public RecipeDialog() {
@@ -128,6 +129,14 @@ public class RecipeDialog extends EntityDialog {
             }
         });
 
+        panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                ingredientsTable.clearSelection();
+                lastSelectedRowIndex = -1;
+            }
+        });
+
         panel.add(new JLabel("Instructions:"), "grow, wrap");
 
         panel.add(new JScrollPane(recipeInstructions), "w 400lp!, h 150!");
@@ -137,8 +146,12 @@ public class RecipeDialog extends EntityDialog {
         add(panel);
     }
 
+    public JPanel getPanel() {
+        return panel;
+    }
+
     public void setUnitInlineEditor(ListModel<UnitModel> unitListModel) {
-        var editorComboBox = new JComboBox<UnitModel>(new ComboBoxModelAdapter<>(unitListModel));
+        var editorComboBox = new JComboBox<>(new ComboBoxModelAdapter<>(unitListModel));
         editorComboBox.setRenderer(new UnitRenderer(false));
         ingredientsTable.setDefaultEditor(UnitModel.class, new DefaultCellEditor(editorComboBox));
     }
@@ -241,7 +254,14 @@ public class RecipeDialog extends EntityDialog {
     private void rowSelectionChanged(ListSelectionEvent e) {
         var selectionModel = (DefaultListSelectionModel) e.getSource();
 
-        edit.setEnabled(selectionModel.getSelectedItemsCount() == 1);
-        delete.setEnabled(selectionModel.getSelectedItemsCount() >= 1);
+        edit.setEnabled(selectionModel.getSelectedItemsCount() == 1 && !blockedUpdate);
+        delete.setEnabled(selectionModel.getSelectedItemsCount() >= 1 && !blockedUpdate);
+    }
+
+    public void blockUpdate() {
+        this.blockedUpdate = true;
+        add.setEnabled(false);
+        edit.setEnabled(false);
+        delete.setEnabled(false);
     }
 }

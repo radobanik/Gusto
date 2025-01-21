@@ -1,12 +1,18 @@
 package gusto.app.actions;
 
+import gusto.AppContext;
 import gusto.app.controller.ImportController;
+import gusto.app.model.ImportMode;
+import gusto.app.model.ImportModel;
 import gusto.app.utils.Icons;
 import gusto.app.view.MainWindow;
+import gusto.business.loaders.RecipeLoader;
+import gusto.business.models.RecipeDataModel;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.util.Optional;
 
 public class ImportAction extends AbstractAction {
     private final MainWindow mainWindow;
@@ -21,7 +27,40 @@ public class ImportAction extends AbstractAction {
     @Override
     public void actionPerformed(ActionEvent e) {
         var importController = new ImportController();
-        importController.showDialog(this.mainWindow.frame, "Import");
-        mainWindow.refresh();
+        Optional<ImportModel> result = importController.showDialog(this.mainWindow.frame, "Import");
+        if (result.isEmpty()) {
+            return;
+        }
+
+        ImportModel importModel = result.get();
+        mainWindow.startImportExport();
+        var loader = AppContext.getClass(RecipeLoader.class);
+        try {
+            new SwingWorker<Void, Integer>() {
+                private boolean successfulImport = true;
+                @Override
+                protected Void doInBackground() throws Exception {
+                    // Thread.sleep(5000);
+                    RecipeDataModel res = loader.importRecipes(importModel.path(), importModel.mode(), false);
+                    if (importModel.mode() == ImportMode.ABORT && res == null) {
+                        JOptionPane.showMessageDialog(mainWindow.frame, "Import aborted, conflicting entities", "Error", JOptionPane.ERROR_MESSAGE);
+                        successfulImport = false;
+                    }
+                    return null;
+                }
+
+                @Override
+                protected void done() {
+                    if (successfulImport) {
+                        JOptionPane.showMessageDialog(mainWindow.frame, "Import completed!", "Info", JOptionPane.INFORMATION_MESSAGE);
+                    }
+
+                    mainWindow.finishImportExport();
+                }
+            }.execute();
+        } catch (Exception exception) {
+            JOptionPane.showMessageDialog(mainWindow.frame, exception.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            mainWindow.finishImportExport();
+        }
     }
 }

@@ -5,6 +5,7 @@ import gusto.app.actions.ImportAction;
 import gusto.app.actions.QuitAction;
 import gusto.app.model.tableModels.*;
 import gusto.app.utils.Icons;
+import gusto.app.view.interfaces.Refreshable;
 import gusto.app.view.panels.*;
 import gusto.business.facades.factories.FacadeFactoryImpl;
 import gusto.business.facades.factories.interfaces.FacadeFactory;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Main window of CookBook app.
@@ -27,9 +29,10 @@ public class MainWindow {
     public final Action quitAction;
     public final Action importAction;
     public final Action exportAction;
-
+    private boolean importExportActive = false;
     private final Map<Integer, MainTableModel> tabModels = new HashMap<>();
     private final FacadeFactory facadeFactory;
+    private final JMenu addMenu = new JMenu("Add");
 
     public MainWindow() {
         facadeFactory = new FacadeFactoryImpl();
@@ -62,7 +65,7 @@ public class MainWindow {
         tabbedPane.add("Categories", panels.get(2));
         tabbedPane.add("Units", panels.get(3));
         tabbedPane.add("Statistics", panels.get(4));
-        tabbedPane.addChangeListener(e -> refresh());
+//        tabbedPane.addChangeListener(e -> refresh());
         frame.add(tabbedPane);
 
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
@@ -80,7 +83,6 @@ public class MainWindow {
 
         menuBar.add(fileMenu);
 
-        var addMenu = new JMenu("Add");
         addMenu.setMnemonic('A');
         var addRecipe = createAddMenuItem("Add Recipe", tabModels.get(0));
         addRecipe.setIcon(Icons.ADD_RECIPE);
@@ -102,27 +104,40 @@ public class MainWindow {
     private JMenuItem createAddMenuItem(String name, MainTableModel model) {
         var addItem = new JMenuItem(name);
         addItem.addActionListener(e -> {
-            var dialog = model.getDialog(null);
+            var dialog = model.getDialog(null, false);
             var instance = dialog.showDialog(null, "Add");
             instance.ifPresent(model::addRow);
 
-            var panel = MainWindow.this.panels.get(tabbedPane.getSelectedIndex());
-            if (panel instanceof MainPanel) {
-                ((MainPanel) panel).refreshFooter();
-            }
+            Refreshable panel = (Refreshable) panels.get(tabbedPane.getSelectedIndex());
+            panel.refresh();
         });
         return addItem;
     }
 
     public void refresh() {
-        for (int i = 0; i < panels.size(); i++) {
-            if (i == panels.size() - 1) {
-                ((StatisticsPanel) panels.get(i)).refresh();
-                continue;
-            }
-            tabModels.get(i).refresh();
-            ((MainPanel) panels.get(i)).refreshFooter();
+        // On active import/export user can work only with old entities - on export we can come up with better solution
+        if (importExportActive) {
+            return;
         }
+
+//        int selectedPanelIdx = tabbedPane.getSelectedIndex();
+//        boolean toRefresh = false;
+//        for (JPanel panel : panels) {
+//            if (panel instanceof MainPanel p) {
+//                toRefresh = toRefresh || p.consumeEdit();
+//            }
+//        }
+
+//        if (toRefresh) {
+        for (JPanel panel : panels) {
+            Refreshable panelRef = (Refreshable) panel;
+            panelRef.refresh();
+        }
+
+        for (MainTableModel model : tabModels.values()) {
+            model.refresh();
+        }
+//        }
     }
 
     public void show() {
@@ -130,5 +145,41 @@ public class MainWindow {
         frame.setLocationRelativeTo(null);
         frame.setResizable(false);
         frame.setVisible(true);
+    }
+
+    public void startImportExport() {
+        importExportActive = true;
+
+        importAction.setEnabled(false);
+        exportAction.setEnabled(false);
+        addMenu.setEnabled(false);
+
+        for (JPanel panel : panels) {
+            if (panel instanceof StatisticsPanel) {
+                continue;
+            }
+            ((MainPanel) panel).blockUpdate(true);
+        }
+    }
+
+    public void finishImportExport() {
+        importExportActive = false;
+
+        importAction.setEnabled(true);
+        exportAction.setEnabled(true);
+        addMenu.setEnabled(true);
+
+        for (JPanel panel : panels) {
+            if (panel instanceof StatisticsPanel) {
+                continue;
+            }
+            ((MainPanel) panel).blockUpdate(false);
+        }
+
+        int selectedPanelIdx = tabbedPane.getSelectedIndex();
+        if (selectedPanelIdx >= 0 && selectedPanelIdx < tabModels.size()) {
+            tabModels.get(selectedPanelIdx).refresh();
+            ((MainPanel) tabbedPane.getComponent(selectedPanelIdx)).refresh();
+        }
     }
 }

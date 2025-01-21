@@ -27,9 +27,9 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
     private final Set<IngredientModel> allIngredients = new TreeSet<>(Comparator.comparing(IngredientModel::name));
     private final SortedListModel<IngredientModel> availableItemsListModel = new SortedListModel<>(Comparator.comparing(IngredientModel::name));
     private final ArrayList<IngredientModel> selectedIngredients = new ArrayList<>();
+    private final FacadeFactory factory;
     private RecipeFilterModel filterModel = null;
     private ComboBoxModelAdapter<CategoryModel> categoryAdapter;
-    private FacadeFactory factory;
 
     @Autowired
     private FilterDialogController(FacadeFactory factory) {
@@ -136,12 +136,12 @@ public class FilterDialogController extends ModelDialogController<RecipeFilterMo
 
     @Override
     public boolean validateAndSave() {
-        List<Optional<Integer>> values = new ArrayList();
+        List<Optional<Integer>> values = new ArrayList<>();
         values.add(null);
         values.add(null);
         values.add(null);
         values.add(null);
-        String names[] = {"Portion from", "Portion to", "Preparation time from", "Preparation time to"};
+        String[] names = {"Portion from", "Portion to", "Preparation time from", "Preparation time to"};
         List<Supplier<String>> calls = List.of(dialog::getPortionsFrom, dialog::getPortionsTo, dialog::getPreparationTimeFrom, dialog::getPreparationTimeTo);
 
         for (int i = 0; i < calls.size(); i++) {

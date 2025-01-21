@@ -1,7 +1,7 @@
 package gusto.app.utils;
 
-import java.awt.*;
 import javax.swing.filechooser.FileFilter;
+import java.awt.*;
 import java.io.File;
 import java.util.Collection;
 import java.util.Optional;
@@ -63,9 +63,8 @@ public class utils {
     }
 
     public static String colorToHexConvertor(Color color) {
-        String hex = String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
 
-        return hex;
+        return String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
     }
 
     public static <E> String optionalToString(Optional<E> optional) {

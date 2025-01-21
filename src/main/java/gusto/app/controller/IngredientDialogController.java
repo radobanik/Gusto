@@ -16,9 +16,9 @@ import java.util.Objects;
 @Controller
 @Scope("prototype")
 public class IngredientDialogController extends DatabaseModelDialogController<IngredientModel, IngredientDialog> {
+    private final FacadeFactory factory;
     private IngredientModel ingredientModel = null;
     private IngredientFacade ingredientFacade;
-    private FacadeFactory factory;
 
     @Autowired
     private IngredientDialogController(FacadeFactory factory) {
@@ -26,9 +26,10 @@ public class IngredientDialogController extends DatabaseModelDialogController<In
         this.factory = factory;
     }
 
-    public static IngredientDialogController build() {
+    public static IngredientDialogController build(boolean blockedUpdate) {
         IngredientDialogController ingredientController = AppContext.getClass(IngredientDialogController.class);
         ingredientController.init();
+        ingredientController.ok.setEnabled(!blockedUpdate);
         return ingredientController;
     }
 
@@ -57,10 +58,23 @@ public class IngredientDialogController extends DatabaseModelDialogController<In
     @Override
     public boolean validateAndSave() {
         String name = dialog.getName();
-        int nutritionValue = dialog.getNutritionValue().intValue();
+        String nutritionStringValue = dialog.getNutritionValue();
 
         if (name.isEmpty()) {
             showWarning("Ingredient name can not be empty");
+            return false;
+        }
+
+        if (nutritionStringValue.isEmpty()) {
+            showWarning("Nutrition value must be entered");
+            return false;
+        }
+
+        int nutritionValue;
+        try {
+            nutritionValue = Integer.parseInt(nutritionStringValue);
+        } catch (NumberFormatException e) {
+            showWarning("Nutrition value must be number");
             return false;
         }
 

@@ -19,9 +19,9 @@ import java.util.Objects;
 @Scope("prototype")
 public class UnitDialogController extends DatabaseModelDialogController<UnitModel, UnitDialog> {
     private final ComboBoxModel<BaseUnit> baseUnitModel = new DefaultComboBoxModel<>(BaseUnit.values());
+    private final FacadeFactory factory;
     private UnitModel unitModel = null;
     private UnitFacade unitFacade;
-    private FacadeFactory factory;
 
     @Autowired
     private UnitDialogController(FacadeFactory factory) {
@@ -29,9 +29,10 @@ public class UnitDialogController extends DatabaseModelDialogController<UnitMode
         this.factory = factory;
     }
 
-    public static UnitDialogController build() {
+    public static UnitDialogController build(boolean blockedUpdate) {
         UnitDialogController unitController = AppContext.getClass(UnitDialogController.class);
         unitController.init();
+        unitController.ok.setEnabled(!blockedUpdate);
         return unitController;
     }
 

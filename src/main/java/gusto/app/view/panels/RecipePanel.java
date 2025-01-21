@@ -23,7 +23,7 @@ import java.util.Optional;
  * Panel for Recipe tab
  */
 public class RecipePanel extends MainPanel {
-    private RecipeTableModel recipeTableModel;
+    private final RecipeTableModel recipeTableModel;
 
     public RecipePanel(RecipeTableModel model, JFrame frame) {
         super(frame);
@@ -69,7 +69,7 @@ public class RecipePanel extends MainPanel {
         toolBar.add(deleteAction);
 
         this.popupMenu.addSeparator();
-        this.popupMenu.add(new RecipeDetailAction(table, this));
+        this.popupMenu.add(new RecipeDetailAction(table));
 
 
         table.setComponentPopupMenu(popupMenu);
@@ -81,9 +81,7 @@ public class RecipePanel extends MainPanel {
         toolBar.add(filterButton);
 
         var cancelFilterButton = new JButton("Cancel Filter");
-        cancelFilterButton.addActionListener(e -> {
-            this.recipeTableModel.resetFilter();
-        });
+        cancelFilterButton.addActionListener(e -> this.recipeTableModel.resetFilter());
         toolBar.add(cancelFilterButton);
 
         SpringLayout sl = (SpringLayout) this.getLayout();
@@ -106,4 +104,12 @@ public class RecipePanel extends MainPanel {
         return filterButton;
     }
 
+    @Override
+    public void refresh() {
+        super.refresh();
+
+        if (recipeTableModel != null) {
+            this.recipeTableModel.refresh();
+        }
+    }
 }

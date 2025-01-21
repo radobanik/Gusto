@@ -9,12 +9,11 @@ import java.awt.*;
 public class CategoryDialog extends EntityDialog {
     private static final Border highlightBorder = BorderFactory.createLineBorder(Color.LIGHT_GRAY, 2);
     private static final Border normalBorder = BorderFactory.createLineBorder(Color.BLACK, 2);
-    private final JPanel panel = new JPanel(new MigLayout());
     private final JTextField categoryName = new JTextField();
     private final JPanel colorBox = new JPanel();
 
-
     public CategoryDialog() {
+        var panel = new JPanel(new MigLayout());
         panel.add(new JLabel("Name: *"), "grow");
         panel.add(categoryName, "grow, wmin 150lp, wrap");
 

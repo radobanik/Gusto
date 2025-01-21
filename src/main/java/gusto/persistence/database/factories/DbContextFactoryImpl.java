@@ -17,10 +17,10 @@ public class DbContextFactoryImpl implements DbContextFactory<DbContext> {
     public DbContextFactoryImpl(ConfigLoader configLoader, DatabaseSeeder databaseSeeder) {
         this.configLoader = configLoader;
         this.databaseSeeder = databaseSeeder;
-        SeedDatabase();
+        seedDatabase();
     }
 
-    public DbContext CreateDbContext() {
+    public DbContext createDbContext() {
         return new H2DbContext(configLoader);
     }
 
@@ -29,9 +29,9 @@ public class DbContextFactoryImpl implements DbContextFactory<DbContext> {
         this.configLoader = configLoader;
     }
 
-    private void SeedDatabase() {
+    private void seedDatabase() {
         if (configLoader.getDatabaseConfig().shouldSeedInitialData()) {
-            var dbContext = CreateDbContext();
+            var dbContext = createDbContext();
 
             dbContext.initializeDatabase();
 

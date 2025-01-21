@@ -4,10 +4,10 @@ import javax.swing.*;
 import java.awt.*;
 
 public class ColorPickerDialog extends EntityDialog {
-    private final JPanel panel = new JPanel();
     private final JColorChooser colorChooser = new JColorChooser();
 
     public ColorPickerDialog() {
+        JPanel panel = new JPanel();
         panel.add(colorChooser);
         add(panel);
     }

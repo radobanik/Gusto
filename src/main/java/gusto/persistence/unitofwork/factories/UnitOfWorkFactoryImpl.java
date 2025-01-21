@@ -19,6 +19,6 @@ public class UnitOfWorkFactoryImpl implements UnitOfWorkFactory {
     }
 
     public UnitOfWork Create() throws UnitOfWorkException {
-        return new UnitOfWorkImpl(_dbContextFactory.CreateDbContext(), new RepositoryFactoryImpl());
+        return new UnitOfWorkImpl(_dbContextFactory.createDbContext(), new RepositoryFactoryImpl());
     }
 }
