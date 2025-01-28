@@ -6,10 +6,12 @@ import gusto.app.model.ImportMode;
 import gusto.app.model.ImportModel;
 import gusto.app.utils.Icons;
 import gusto.app.view.MainWindow;
+import gusto.app.view.interfaces.Refreshable;
 import gusto.business.loaders.RecipeLoader;
 import gusto.business.models.RecipeDataModel;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.Optional;
@@ -40,7 +42,6 @@ public class ImportAction extends AbstractAction {
                 private boolean successfulImport = true;
                 @Override
                 protected Void doInBackground() throws Exception {
-                    // Thread.sleep(5000);
                     RecipeDataModel res = loader.importRecipes(importModel.path(), importModel.mode(), false);
                     if (importModel.mode() == ImportMode.ABORT && res == null) {
                         JOptionPane.showMessageDialog(mainWindow.frame, "Import aborted, conflicting entities", "Error", JOptionPane.ERROR_MESSAGE);
@@ -56,6 +57,11 @@ public class ImportAction extends AbstractAction {
                     }
 
                     mainWindow.finishImportExport();
+                    for (Component p : mainWindow.panels) {
+                        if (p instanceof Refreshable) {
+                            ((Refreshable) p).refresh();
+                        }
+                    }
                 }
             }.execute();
         } catch (Exception exception) {
