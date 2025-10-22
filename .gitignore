@@ -1,6 +1,11 @@
-# Maven specific
-/target/
-pom.xml.versionsBackup
+# Default ignored files
+/shelf/
+/.idea/workspace.xml
+# Editor-based HTTP Client requests
+/httpRequests/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
 
 # IntelliJ IDEA specific
 *.iml
@@ -11,3 +16,9 @@ pom.xml.versionsBackup
 
 # JVM crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
+
+# db
+/data/*
+/target/*
+/src/main/resources/configuration/config.properties
+/Logs/*
